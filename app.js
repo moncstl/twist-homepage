@@ -145,6 +145,27 @@
   try { DATA = JSON.parse((document.getElementById('site-data') || {}).textContent || '{}'); } catch (e) { DATA = {}; }
   var IDX = DATA.search_index || [];
   var CAL = DATA.cal_days || [];
+
+  /* v5 P0(2026-11-29) 단일 원천 바인딩 — 같은 지표를 화면 두 곳에 박아 두면 값이 갈린다(타일 MDD 0.00% vs 표 −1.84%).
+     정적 HTML 값은 생성 시점 사본일 뿐이고, 여기서 인라인 데이터 한 필드로 다시 채운다. 값이 없으면 '—'(0 으로 대체하지 않음). */
+  (function bindSingleSource() {
+    function signed(v) { return v == null || isNaN(v) ? '—' : (v < 0 ? '−' : (v > 0 ? '+' : '')) + Math.abs(v).toFixed(2) + '%'; }
+    var rows = ((DATA.scorecard || {}).bench || {}).rows || [];
+    var k100 = rows.filter(function (r) { return r.strategy === 'kospi100' && r.horizon === 'T1'; })[0] || {};
+    document.querySelectorAll('[data-bind="mdd-kospi100"]').forEach(function (el) { el.textContent = signed(k100.corrected_mdd_pct); });
+    var calAsOf = (DATA.calendar || {}).as_of;
+    document.querySelectorAll('[data-bind="calendar.as_of"]').forEach(function (el) { el.textContent = calAsOf ? '기준 ' + calAsOf : '기준 —'; });
+  })();
+
+  /* v5 P0: 모바일 첫 화면의 지표별 기준 시각 — 한 줄 칩을 누르면 펼친다(목록은 지우지 않고 접기만). */
+  document.querySelectorAll('.ds-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = b.closest('.ds-strip');
+      var open = !box.classList.contains('open');
+      box.classList.toggle('open', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
   var form = document.getElementById('searchForm');
   var input = document.getElementById('q');
   var box = document.getElementById('sres');
@@ -383,7 +404,7 @@
       body += '<div class="sm-row"><span>선점 타점</span><div>#' + p.rank + ' · ' + esc(p.grade || '')
         + ' · ' + (p.sc != null ? p.sc.toFixed(1) + '점' : '')
         + '<br>1차 ' + comma(p.e1, 0) + ' · 목표 ' + comma(p.tgt, 0)
-        + ' · 손절 ' + comma(p.stop, 0) + (p.rr ? ' · R:R ' + p.rr : '') + '</div></div>';
+        + ' · 무효가 ' + comma(p.stop, 0) + (p.rr ? ' · 손익비(진입가·무효가 기준) ' + Number(p.rr).toFixed(2) : '') + '</div></div>';
     }
     if (e.rs) body += '<div class="sm-row"><span>리서치</span><div>' + esc(e.rs) + '</div></div>';
     if (e.etf && e.etf.length) {
@@ -440,7 +461,8 @@
     }
     if ((d.events || []).length) {
       body += '<div class="sm-row"><span>일정</span><div>'
-        + d.events.map(function (e) { return esc((e.t ? e.t + ' ' : '') + e.n); }).join('<br>') + '</div></div>';
+        /* v5 P0: 칸 날짜는 한국장 반영일 — 발표 시각은 al(발표일·시각·반영일) 로 따로 적는다. */
+        + d.events.map(function (e) { return esc(e.n) + (e.al ? ' <em class="ev-at">' + esc(e.al) + '</em>' : (e.t ? ' ' + esc(e.t) : '')); }).join('<br>') + '</div></div>';
     }
     var chips = '';
     if (d.kind === 'past' && d.iso) chips += '<a class="sm-chip link" href="#cal-' + esc(d.iso) + '" data-jump="1">목록에서 보기</a>';
@@ -509,10 +531,13 @@
   function kv(label, value, sub) {
     return '<div><span>' + esc(label) + '</span><b>' + value + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>';
   }
-  function calcBox(entry, stop, atrPct, atrStop, note) {
+  /* v5 P0(2026-11-29): 산출물이 없는 검증 표기를 지우고, 계산기가 실제로 쓰는 손절 기준을 이름으로 적는다.
+     basis — 'plan'이면 타점 카드 무효가(신호가 깨지는 가격), 'atr'이면 타점이 없는 종목이라 ATR 손절밴드로 대신 계산. */
+  function calcBox(entry, stop, atrPct, atrStop, note, basis, atrRr) {
     if (!entry || !stop) return '';
+    var bName = basis === 'atr' ? 'ATR 손절밴드' : '무효가';
     return '<div class="poscalc" data-entry="' + entry + '" data-stop="' + stop + '" data-price="' + entry + '">'
-      + '<div class="pc-head"><b>포지션 계산기</b><span>백테스트 기준 · 권유 아님</span></div>'
+      + '<div class="pc-head"><b>포지션 계산기</b><span>' + bName + ' 기준 · 권유 아님</span></div>'
       + '<div class="pc-fields">'
       + '<label>총 투자금<input type="text" inputmode="numeric" class="pc-cap" value="10,000,000" aria-label="총 투자금"></label>'
       + '<label>1회 허용 손실<input type="number" step="0.1" min="0.1" max="10" class="pc-risk" value="0.5" aria-label="1회 허용 손실률">%</label>'
@@ -520,8 +545,11 @@
       + '<div class="pc-out" aria-live="polite"><span>매수 가능 수량 <b class="pc-qty">—</b></span>'
       + '<span>예상 손실 <b class="pc-loss">—</b></span><span>주문 금액 <b class="pc-amt">—</b></span>'
       + '<span>총 투자금 대비 <b class="pc-w">—</b></span></div>'
-      + (atrPct ? '<span class="pc-note">20일 ATR ' + atrPct.toFixed(2) + '% · 변동성 기준 손절 참고폭 ' + pct2(atrStop) + '</span>' : '')
-      + '<p class="pc-note">' + (note || ('기준 ' + won(entry) + '원 · 무효 ' + won(stop) + '원. 허용 손실을 넘지 않는 수량만 계산합니다(수수료·세금 제외).')) + '</p>'
+      + (atrPct ? '<span class="pc-note">20일 ATR ' + atrPct.toFixed(2) + '% · ATR 손절밴드(변동성 기준 참고폭) ' + pct2(atrStop)
+        + (atrRr != null ? ' · ATR 밴드 기준 손익비 ' + Number(atrRr).toFixed(2) : '')
+        + (basis === 'atr' ? '' : ' — 수량 계산에는 쓰지 않습니다') + '</span>' : '')
+      + '<p class="pc-note">1회 허용 손실은 <b>' + bName + '</b> 기준입니다 — '
+      + (note || ('진입 ' + won(entry) + '원 · ' + bName + ' ' + won(stop) + '원')) + '. 허용 손실을 넘지 않는 수량만 계산합니다(수수료·세금 제외).</p>'
       + '</div>';
   }
 
@@ -621,17 +649,26 @@
       h += '<div class="d-kv">'
         + kv('ATR20', a.atr20 != null ? won(a.atr20) + '원' : '—', a.atr_pct != null ? a.atr_pct.toFixed(2) + '%' : '')
         + kv('변동성 국면', a.regime || '—', a.rank20 != null ? '20일 백분위 ' + a.rank20.toFixed(0) : '')
-        + kv('손절 참고밴드', a.stop_band != null ? won(a.stop_band) : '—', a.stop_dist != null ? pct2(a.stop_dist) + ' (1.5×ATR)' : '')
-        + kv('목표 참고밴드', a.target_band != null ? won(a.target_band) : '—', a.target_dist != null ? pct2(a.target_dist) + ' (2.5×ATR)' : '')
-        + kv('손익비', a.rr != null ? a.rr.toFixed(2) : '—', '밴드 기준')
+        /* v5 P0: 손익비를 두 기준으로 계산하므로 기준을 이름 안에 넣는다(카드·상세 동일 규칙). */
+        + kv('ATR 손절밴드', a.stop_band != null ? won(a.stop_band) : '—', a.stop_dist != null ? pct2(a.stop_dist) + ' (1.5×ATR · 변동성 참고폭)' : '')
+        + kv('ATR 목표밴드', a.target_band != null ? won(a.target_band) : '—', a.target_dist != null ? pct2(a.target_dist) + ' (2.5×ATR)' : '')
+        + kv('ATR 밴드 기준 손익비', a.rr != null ? a.rr.toFixed(2) : '—', '목표밴드 ÷ 손절밴드')
+        + (d.pick && d.pick.rr != null ? kv('진입가·무효가 기준 손익비', Number(d.pick.rr).toFixed(2), '타점 카드·계산기와 같은 값') : '')
         + kv('산출 근거', a.bars != null ? a.bars + '봉' : '—', a.date || '')
         + '</div>';
     } else {
       h += '<p class="d-hint">ATR 데이터가 아직 없습니다.</p>';
     }
     var plan = d.plan || {};
+    /* 타점이 있으면 카드 무효가로, 없으면 ATR 손절밴드로 계산한다 — 어느 쪽인지 basis 로 넘겨 화면에 적는다. */
+    var basis = plan.stop ? 'plan' : 'atr';
     h += calcBox(plan.entry || d.px, plan.stop || (a && a.stop_band), a && a.atr_pct, a && a.stop_dist,
-      d.pick ? ('타점 카드 기준 · 1차 관찰 ' + won(plan.entry) + '원 · 무효 ' + won(plan.stop) + '원') : '')
+      d.pick ? ('타점 카드 기준 · 1차 관찰 ' + won(plan.entry) + '원 · 무효가 ' + won(plan.stop) + '원') : '',
+      basis, a && a.rr)
+      + (d.pick && plan.stop && plan.entry && a && a.atr_pct
+        ? '<p class="d-hint">무효가(신호가 깨지는 가격)는 1차 관찰가 대비 ' + pct2((plan.stop / plan.entry - 1) * 100)
+          + ' — ATR 대비 ' + (Math.abs(plan.stop / plan.entry - 1) * 100 / a.atr_pct).toFixed(2) + '배입니다. '
+          + 'ATR 손절밴드 ' + pct2(a.stop_dist) + '는 변동성 기준 참고폭이며 무효가와 다른 값입니다.</p>' : '')
       + '</section>';
 
     /* 수급·유통비율 */
@@ -674,7 +711,7 @@
       }
       if ((tl.future || []).length) {
         h += '<div class="d-hint">다가오는 일정: '
-          + (tl.future || []).map(function (e) { return esc(e.date + ' ' + (e.time || '') + ' ' + e.name); }).join(' / ') + '</div>';
+          + (tl.future || []).map(function (e) { return esc((e.announce_label || (e.date + ' ' + (e.time || ''))) + ' ' + e.name); }).join(' / ') + '</div>';
       }
       h += '</section>';
     }
@@ -1199,7 +1236,7 @@
           if (al) { var as = alertState(al, px); badges += '<span class="wp-badge ' + as.k + '">조건 · ' + esc(as.t) + '</span>'; }
           var line = pl ? '<div class="wp-planline"><span>진입 <b>' + won(pl.entry) + '</b></span><span>무효 <b>' + won(pl.stop) + '</b></span>' +
             '<span>목표 <b>' + won(pl.target) + '</b></span><span>수량 <b>' + won(pl.qty) + '주</b></span>' +
-            '<span>손익비 <b>' + (pl.rr != null ? Number(pl.rr).toFixed(2) : '—') + '</b></span></div>' : '';
+            '<span>손익비(진입·무효 기준) <b>' + (pl.rr != null ? Number(pl.rr).toFixed(2) : '—') + '</b></span></div>' : '';
           return '<article class="wp-item" data-item="' + escAttr(code) + '">' + itemHead(code, info, px) +
             '<div class="wp-badges">' + (badges || '<span class="wp-badge">계획 없음</span>') + '</div>' + line +
             '<div class="wp-actions">' +
@@ -1226,7 +1263,7 @@
             '<div class="wp-planline"><span>진입 <b>' + won(p.entry) + '</b> <em>' + (px != null ? pct2((px / p.entry - 1) * 100) : '') + '</em></span>' +
             '<span>무효 <b>' + won(p.stop) + '</b></span><span>목표 <b>' + won(p.target) + '</b></span>' +
             '<span>수량 <b>' + won(p.qty) + '주</b></span><span>예상 손실 <b>' + won(p.loss) + '원</b></span>' +
-            '<span>손익비 <b>' + (p.rr != null ? Number(p.rr).toFixed(2) : '—') + '</b></span></div>' +
+            '<span>손익비(진입·무효 기준) <b>' + (p.rr != null ? Number(p.rr).toFixed(2) : '—') + '</b></span></div>' +
             '<div class="wp-actions"><a class="btn" href="#detail/stock/' + escAttr(p.code) + '">상세</a>' +
             '<button class="btn" type="button" data-plan="' + escAttr(p.code) + '" data-planid="' + escAttr(p.id) + '">수정</button>' +
             '<button class="btn danger" type="button" data-delplan="' + escAttr(p.id) + '">삭제</button></div></article>';
@@ -1350,7 +1387,7 @@
         '<div><span>투자금 대비</span><b>' + (r.weight ? r.weight.toFixed(1) : '0') + '%</b></div>' +
         '<div><span>예상 손실(무효 시)</span><b>' + won(r.loss) + '원</b></div>' +
         '<div><span>목표 시 이익</span><b>' + won(r.gain) + '원</b></div>' +
-        '<div><span>손익비</span><b>' + (r.rr != null ? r.rr.toFixed(2) + ' : 1' : '—') + '</b></div>';
+        '<div><span>손익비(진입·무효 기준)</span><b>' + (r.rr != null ? r.rr.toFixed(2) + ' : 1' : '—') + '</b></div>';
       var w = $('#planWarn');
       if (r.warn) { w.textContent = r.warn; w.hidden = false; w.className = 'plan-warn' + (r.ok ? '' : ' bad'); }
       else w.hidden = true;
@@ -1446,29 +1483,61 @@
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
   }
-  function exportIcs(name, date, time) {
-    var d = String(date || '').replace(/-/g, '');
-    if (!d) { toast('날짜가 없어 일정 파일을 만들 수 없습니다'); return; }
-    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, 'Z');
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//twist-the-world//market-radar//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:' + d + '-' + Math.abs(String(name).split('').reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) | 0; }, 7)) + '@moncstl.github.io',
-      'DTSTAMP:' + stamp];
-    if (time && /^\d{1,2}:\d{2}/.test(time)) {
-      var t = time.slice(0, 5).replace(':', '');
-      if (t.length === 3) t = '0' + t;
-      lines.push('DTSTART;TZID=Asia/Seoul:' + d + 'T' + t + '00');
-      lines.push('DTEND;TZID=Asia/Seoul:' + d + 'T' + t + '00');
+  /* v5 P0(2026-11-29) — RFC 5545 규격으로 다시 씀.
+     예전 출력은 ① DTEND = DTSTART(길이 0분) ② 종일 DTEND = 같은 날(DTEND 는 배타적이라 0일) ③ TZID 만 있고 VTIMEZONE 없음.
+     이제 입력은 발표 시각 원천(announce_at, KST ISO 8601) 하나뿐이다.
+       - 'YYYY-MM-DDTHH:MM+09:00' → UTC(Z)로 출력, 종료 = 시작 +30분, 30분 전 알림
+       - 'YYYY-MM-DD'(시각 미확인)  → 종일 일정, DTEND = 다음 날, 알림 없음
+     UTC 로만 내보내므로 TZID 를 쓰지 않고, 따라서 VTIMEZONE 도 필요 없다. */
+  function icsUtc(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
+  function icsDate(d) { return d.toISOString().slice(0, 10).replace(/-/g, ''); }
+  /* 75옥텟 폴딩 — UTF-8 바이트 기준으로 자르고, 이어지는 줄은 공백 한 칸으로 시작한다(한글 한 글자를 쪼개지 않음). */
+  function icsFold(line) {
+    var out = [], cur = '', bytes = 0, limit = 75;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i], code = line.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < line.length) { ch += line[++i]; }
+      var b = new TextEncoder().encode(ch).length;
+      if (bytes + b > limit) { out.push(cur); cur = ' '; bytes = 1; limit = 75; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function buildIcs(name, at, now) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2})?([+-]\d{2}:?\d{2}|Z))?$/.exec(String(at || ''));
+    if (!m) return null;
+    var key = m[1] + m[2] + m[3];
+    var uid = key + (m[4] ? m[4] + m[5] : '') + '-' + Math.abs(String(name).split('').reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) | 0; }, 7)) + '@moncstl.github.io';
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//twist-the-world//market-radar//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + icsUtc(now || new Date())];
+    if (m[4]) {
+      // 시각 일정 — 오프셋을 그대로 해석해 UTC 로 바꾼다(브라우저 시간대와 무관).
+      var start = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00' + (m[6] === 'Z' ? 'Z' : m[6].replace(/^([+-]\d{2})(\d{2})$/, '$1:$2')));
+      if (isNaN(start.getTime())) return null;
+      var end = new Date(start.getTime() + 30 * 60 * 1000);
+      lines.push('DTSTART:' + icsUtc(start), 'DTEND:' + icsUtc(end));
+      lines.push('SUMMARY:' + icsEscape(name));
+      lines.push('DESCRIPTION:' + icsEscape('세상을비틀다 시장 레이더의 공개 시장 일정입니다. 발표 시각(KST) ' + m[4] + ':' + m[5] + '.'));
       lines.push('BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(name), 'END:VALARM');
     } else {
-      lines.push('DTSTART;VALUE=DATE:' + d);
-      lines.push('DTEND;VALUE=DATE:' + d);
+      // 종일 일정 — DTEND 는 배타적이므로 다음 날. 알림은 넣지 않는다.
+      var day = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      var next = new Date(day.getTime() + 86400000);
+      lines.push('DTSTART;VALUE=DATE:' + icsDate(day), 'DTEND;VALUE=DATE:' + icsDate(next));
+      lines.push('SUMMARY:' + icsEscape(name));
+      lines.push('DESCRIPTION:' + icsEscape('세상을비틀다 시장 레이더의 공개 시장 일정입니다. 발표 시각 미확인 — 날짜만 저장합니다.'));
     }
-    lines.push('SUMMARY:' + icsEscape(name));
-    lines.push('DESCRIPTION:세상을비틀다 시장 레이더의 공개 시장 일정입니다.');
     lines.push('END:VEVENT', 'END:VCALENDAR');
-    download(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), 'market-event-' + d + '.ics');
+    return { text: lines.map(icsFold).join('\r\n') + '\r\n', key: key };
+  }
+  function exportIcs(name, at) {
+    var r = buildIcs(name, at);
+    if (!r) { toast('발표 시각이 확인되지 않아 일정 파일을 만들 수 없습니다'); return; }
+    download(new Blob([r.text], { type: 'text/calendar;charset=utf-8' }), 'market-event-' + r.key + '.ics');
     toast('일정 파일을 내려받았습니다 — 캘린더 앱에서 열어 추가하세요');
   }
+  MR.buildIcs = buildIcs;  // 검증용 노출(화면 동작에는 쓰지 않음)
 
   /* ── 11) 공유 링크 복사 ─────────────────────────────────── */
   function shareLink(path) {
@@ -1539,7 +1608,7 @@
     }
     if ((el = t.closest('[data-ics-name]'))) {
       ev.preventDefault();
-      exportIcs(el.getAttribute('data-ics-name'), el.getAttribute('data-ics-date'), el.getAttribute('data-ics-time'));
+      exportIcs(el.getAttribute('data-ics-name'), el.getAttribute('data-ics-at'));
       return;
     }
     if ((el = t.closest('[data-set-theme]'))) {
