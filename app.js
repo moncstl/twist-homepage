@@ -313,7 +313,10 @@
   function jumpEntry(e) {
     // v6 W2: 상세 파일을 아직 못 받았으면 받은 뒤에 다시 판단한다(상세/요약 모달 선택이 DET 에 달려 있다)
     if (e.k !== 'event' && e.k !== 'sector' && !PART_OK.detail) {
-      loadPart('detail').then(function () { jumpEntry(e); });
+      loadPart('detail').then(function (ok) {
+        if (ok) jumpEntry(e);
+        else openStock(e);
+      });
       return;
     }
     if (e.k === 'event') {
@@ -329,12 +332,12 @@
     // 2026-11-27: 종목·ETF는 상세페이지로, 상세 데이터가 없으면 요약 모달로
     if (e.m === 'ETF' && (DET.etfs || {})[e.t]) {
       hideSearch();
-      location.hash = '#detail/etf/' + e.t;
+      window.SiteCore.bus.onEntitySelect('etf:' + e.t, 'search');
       return;
     }
     if ((DET.stocks || {})[e.t]) {
       hideSearch();
-      location.hash = '#detail/stock/' + e.t;
+      window.SiteCore.bus.onEntitySelect('stock:' + e.t, 'search');
       return;
     }
     openStock(e);
@@ -1233,7 +1236,67 @@
 
   /* v6 W3(2026-11-30) 5화면 — home·market·explore·verify·my. 'watch' 는 옛 이름(MY)으로 받아 준다.
      화면이 바뀌면 열린 L2 폴드를 닫고 맨 위로(한 화면 폴드 1개 규칙), 화면 이름은 sessionStorage 에 남긴다. */
-  var SCREENS = ['home', 'market', 'explore', 'verify', 'my'];
+  // 생성기가 전달한 뷰 목록으로 루트·최근 leaf·현재 위치를 결정한다.
+  var siteViews = JSON.parse(document.getElementById('site-views').textContent);
+  var siteViewIds = Object.keys(siteViews);
+  var SCREENS = Array.from(new Set(siteViewIds.map(function (id) { return siteViews[id].root; })));
+  var lastView = Object.create(null);
+  try { lastView = JSON.parse(sessionStorage.getItem('mr:lastView')) || lastView; } catch (e) {}
+
+  function rootView(root) {
+    var prior = siteViews[lastView[root]];
+    return prior && prior.root === root ? lastView[root] : siteViewIds.find(function (id) {
+      return siteViews[id].root === root;
+    });
+  }
+
+  function toggleTree(button, on) {
+    button.setAttribute('aria-expanded', String(on));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !on;
+  }
+
+  $$('.tree-toggle').forEach(function (button) {
+    button.addEventListener('click', function () {
+      toggleTree(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+
+  function selectView(id) {
+    var view = siteViews[id];
+    if (!view || !view.section) return;
+    var changed = document.body.dataset.siteView !== id;
+    var keep = document.getElementById(view.section);
+    setScreen(view.root);
+    document.body.dataset.siteView = id;
+    $$('#main > section[data-tab]').forEach(function (section) {
+      section.hidden = section !== keep;
+    });
+    $$('.tree-leaf').forEach(function (link) {
+      if (link.dataset.leaf === id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    if (!changed) return;
+    var toggle = $('.tree-toggle[aria-controls="tnav-' + view.root + '"]');
+    if (toggle) toggleTree(toggle, true);
+    var path = document.getElementById('breadcrumb');
+    var parent = document.createElement('a');
+    parent.href = '#' + view.root;
+    parent.textContent = view.labels[0];
+    if (view.root === 'home') path.textContent = view.labels[0];
+    else path.replaceChildren(parent, document.createTextNode(' / ' + view.labels[1]));
+    if (keep && !$('#' + view.section + ' details.l2-fold[open]')) {
+      var fold = $('#' + view.section + ' details.l2-fold');
+      if (fold) fold.open = true;
+    }
+    lastView[view.root] = id;
+    try { sessionStorage.setItem('mr:lastView', JSON.stringify(lastView)); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  function directView(hash) {
+    if (hash.indexOf('view/') === 0) return hash.slice(5);
+    return hash.indexOf('/') >= 0 && Object.hasOwn(siteViews, hash) ? hash : null;
+  }
   function setScreen(name) {
     name = name === 'watch' ? 'my' : name;
     if (SCREENS.indexOf(name) < 0) name = 'home';
@@ -1310,19 +1373,53 @@
     var i = (DET.indices || {})[code]; return i ? (i.n || code) : code;
   }
 
-  function openDrawer(kind, code, push) {
-    if (!drawer) return;
-    if (MR.ready && !MR.ready('detail')) {           // v6 W2: 상세 파일을 받은 뒤 다시 연다
-      MR.load('detail').then(function () { MR.load('board').then(function () { openDrawer(kind, code, push); }); });
+  function openDrawer(kind, code) {
+    if (!drawer || (!drawer.hidden && drawer.dataset.route === location.hash)) return;
+    var instrument = ['stock', 'etf', 'index'].includes(kind);
+    if (instrument && MR.ready && (!MR.ready('detail') || !MR.ready('board'))) {
+      // 뒤로 가거나 다른 종목을 열었다면 비동기 응답이 패널을 덮지 않는다.
+      var requested = location.hash;
+      Promise.all([MR.load('detail'), MR.load('board')]).then(function (ok) {
+        if (requested !== location.hash) return;
+        if (ok.every(Boolean)) openDrawer(kind, code);
+        else showDrawer(kind, code, esc(entityLabels['entity.unavailable']));
+      });
       return;
     }
-    var html = renderDetail(kind, code);
+    if (kind === 'sector' || kind === 'theme') {
+      var currentHash = location.hash;
+      MR.load('master').then(function () {
+        if (location.hash === currentHash) showDrawer(kind, code, relatedHtml(kind, code));
+      });
+      return;
+    }
+    var html = instrument ? renderDetail(kind, code) : null;
     if (!html) {
       html = '<div class="wrap"><p class="wp-empty"><b>데이터가 없는 종목입니다</b>' + esc(nameOf(code)) +
              ' — 상세 데이터를 아직 수집하지 못했습니다. 검색 색인 값으로만 확인할 수 있습니다.</p></div>';
     }
+    showDrawer(kind, code, html);
+  }
+  function showDrawer(kind, code, html) {
+    if (!drawer.hidden && drawer.dataset.route === location.hash) return;
+    var instrument = ['stock', 'etf', 'index'].includes(kind);
+    drawer.dataset.route = location.hash;
     dBody.innerHTML = html;
-    dTitle.textContent = detailName(kind, code);
+    if (kind === 'stock' || kind === 'etf') {
+      dBody.append(pfButton(pfText('add'), function () {
+        history.pushState({ portfolio: true }, '', '#portfolio');
+        routeV4();
+        pfEdit({ c: code }, null);
+      }));
+    }
+    if (instrument) {
+      var chart = document.createElement('p');
+      chart.className = 'wrap mini-note';
+      chart.textContent = entityLabels['entity.chart_unavailable'];
+      dBody.prepend(chart);
+    }
+    dTitle.textContent = entityName(kind, code);
+    dFull.hidden = !instrument;
     dFull.setAttribute('href', '#detail/' + kind + '/' + code);
     dFull.setAttribute('data-nodrawer', '1');
     drawer.hidden = false;
@@ -1330,8 +1427,16 @@
     document.body.classList.add('drawer-open');
     try { MR.bindCalc(dBody); } catch (e) {}
     injectTools(dBody, kind, code);
-    if (push) { try { history.pushState({ panel: 1 }, '', '#panel/' + kind + '/' + code); } catch (e) {} }
     dBody.scrollTop = 0;
+    dTitle.focus({ preventScroll: true });
+    if (instrument && !location.hash.startsWith('#panel/')) {
+      var selectedHash = location.hash;
+      MR.load('master').then(function (ok) {
+        if (ok && location.hash === selectedHash && !drawer.hidden) {
+          dBody.insertAdjacentHTML('beforeend', relatedHtml(kind, code));
+        }
+      });
+    }
   }
   function closeDrawer(pop) {
     if (!drawer || drawer.hidden) return;
@@ -1339,23 +1444,276 @@
     dScrim.hidden = true;
     dBody.innerHTML = '';
     document.body.classList.remove('drawer-open');
-    if (!pop && history.state && history.state.panel) { try { history.back(); } catch (e) {} }
+    if (entityTrigger?.isConnected) entityTrigger.focus({ preventScroll: true });
+    entityTrigger = null;
+    if (!pop && location.hash.indexOf('#e/') === 0) {
+      var current = document.body.dataset.siteView;
+      if (history.state?.entity) history.back();
+      else location.replace(siteViews[current].route);
+    } else if (!pop && location.hash.startsWith('#panel/')) {
+      if (history.state?.panel) history.back();
+      else location.replace(siteViews[document.body.dataset.siteView].route);
+    }
   }
   if ($('#drawerClose')) $('#drawerClose').addEventListener('click', function () { closeDrawer(false); });
   if (dScrim) dScrim.addEventListener('click', function () { closeDrawer(false); });
 
-  /* 링크 클릭: PC에서는 상세 페이지 대신 우측 패널 */
+  // 렌더된 카드와 나중에 추가되는 상세 링크가 같은 선택 이벤트를 사용한다.
+  var ENTITY_TYPES = JSON.parse($('#site-entities').textContent);
+  var entityLabels = JSON.parse($('#site-entity-labels').textContent);
+  var listeners = new Map(), entityTrigger = null;
+  var bus = {
+    on: function (type, fn) {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      var group = listeners.get(type);
+      group.add(fn);
+      return function () { group.delete(fn); };
+    },
+    emit: function (type, payload) {
+      Array.from(listeners.get(type) || []).forEach(function (fn) { fn(payload); });
+    },
+    onEntitySelect: function (entity, source) {
+      if (parseEntity(entity)) bus.emit('entity:select', { entity: entity, source: source });
+    }
+  };
+  // 기존 공개 마스터 엣지를 양방향으로 읽되 출처가 붙은 실재 대상만 링크한다.
+  function entityName(kind, code) {
+    var master = DATA.master || {};
+    if (kind === 'sector') return master.sectors?.[code]?.n || code;
+    if (kind === 'theme') return master.themes?.find(function (item) { return String(item.id) === code; })?.n || code;
+    if (kind === 'stock') return master.instruments?.[code]?.[0] || detailName(kind, code);
+    return ['etf', 'index'].includes(kind) ? detailName(kind, code) : code;
+  }
+
+  function relatedHtml(kind, code) {
+    var master = DATA.master || {};
+    var entity = kind + ':' + code, rows = new Map();
+    (master.edges || []).forEach(function (edge) {
+      var peer = edge.from === entity ? edge.to : edge.to === entity ? edge.from : null;
+      if (!peer || !edge.src || !edge.as_of || rows.has(peer) || rows.size >= 16) return;
+      var parts = parseEntity(peer);
+      if (!parts) return;
+      var dest = '#e/' + parts.join('/');
+      rows.set(peer, '<li><a data-entity="' + escAttr(peer) + '" href="' + escAttr(dest) + '">' +
+        esc(entityName(parts[0], parts[1])) + '</a> <small>' + esc(edge.src + ' · ' + edge.as_of) + '</small></li>');
+    });
+    return '<section class="wrap"><h3>' + esc(entityLabels['entity.related']) + '</h3>' +
+      (rows.size ? '<ul>' + Array.from(rows.values()).join('') + '</ul>' :
+       '<p>' + esc(entityLabels['entity.no_related']) + '</p>') + '</section>';
+  }
+
+  function parseEntity(entity) {
+    if (typeof entity !== 'string') return null;
+    var colon = entity.indexOf(':');
+    var kind = entity.slice(0, colon), id = entity.slice(colon + 1);
+    return colon > 0 && Object.hasOwn(ENTITY_TYPES, kind) &&
+      new RegExp('^(?:' + ENTITY_TYPES[kind] + ')$').test(id) ? [kind, id] : null;
+  }
+  window.SiteCore = { bus: bus, drawer: { open: function (entity) {
+    var parts = parseEntity(entity);
+    if (!parts) return;
+    var hash = '#e/' + parts.join('/');
+    if (location.hash !== hash) history.pushState({ entity: true }, '', hash);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  } } };
+  bus.on('entity:select', function (event) { window.SiteCore.drawer.open(event.entity); });
   document.addEventListener('click', function (ev) {
-    var a = ev.target.closest ? ev.target.closest('a[href^="#detail/"]') : null;
-    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return;
-    if (a.hasAttribute('data-nodrawer') || a.closest('[data-nodrawer]')) return;
-    if (!wide()) return;
-    var m = (a.getAttribute('href') || '').match(/^#detail\/(stock|etf|index)\/([A-Za-z0-9._-]+)/);
-    if (!m) return;
+    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+    var link = ev.target.closest && ev.target.closest('[data-entity], a[href^="#detail/"]');
+    if (!link || link.closest('[data-nodrawer]')) return;
+    var legacy = (link.getAttribute('href') || '').match(/^#detail\/(stock|etf|index)\/([A-Za-z0-9._-]+)$/);
+    var entity = link.dataset.entity || (legacy && legacy[1] + ':' + legacy[2]);
+    if (!entity || !parseEntity(entity)) return;
     ev.preventDefault();
-    ev.stopPropagation();
-    openDrawer(m[1], m[2], true);
+    entityTrigger = link;
+    bus.onEntitySelect(entity, link.closest('[data-site-view]')?.dataset.siteView || 'detail');
   }, true);
+
+  /* v6.1 X5 — 입력은 mr:pf 한 칸과 메모리에서만 다룬다. */
+  var pfDialog = $('#portfolio'), pfForm = $('#pfForm'), pfEditing = null, pfSessionOnly = false;
+  var pfKey = 'mr:pf', pfRows = [];
+  function pfText(id) { return entityLabels['pf.' + id]; }
+
+  function pfValid(row) {
+    return row && /^[0-9]{6}$/.test(row.c) &&
+      [row.qty, row.avg, row.qty * row.avg].every(function (n) { return Number.isFinite(n) && n > 0; }) &&
+      row.qty <= 1e12 && row.avg <= 1e12 && typeof row.note === 'string' && row.note.length <= 240;
+  }
+  try {
+    var savedPf = JSON.parse(localStorage.getItem(pfKey));
+    if (savedPf?.v === 1 && Array.isArray(savedPf.rows)) pfRows = savedPf.rows.filter(pfValid).slice(0, 30);
+  } catch (e) { pfSessionOnly = true; }
+
+  function pfStore(rows) {
+    var serialized = JSON.stringify({ v: 1, rows: rows });
+    if (rows.length > 30 || new TextEncoder().encode(serialized).length > 20480) {
+      $('#pfStatus').textContent = pfText('limit');
+      return false;
+    }
+    pfRows = rows;
+    try {
+      if (rows.length) localStorage.setItem(pfKey, serialized);
+      else localStorage.removeItem(pfKey);
+      pfSessionOnly = false;
+    } catch (e) { pfSessionOnly = true; }
+    paintPortfolio();
+    return true;
+  }
+
+  function pfPublic(code) {
+    var detail = DET.stocks?.[code] || DET.etfs?.[code], master = DATA.master || {};
+    var instrument = master.instruments?.[code];
+    var index = MR.IDX.find(function (item) { return item.t === code; });
+    return { name: detail?.n || instrument?.[0] || index?.n || code,
+      sector: detail?.sec || master.sectors?.[instrument?.[2]]?.n,
+      kind: (DET.etfs?.[code] || index?.m === 'ETF') ? 'etf' : 'stock',
+      detail: detail };
+  }
+
+  function pfAllocation(rows, lookup, edges) {
+    // 종가가 없는 종목은 단가 원가로 계산하며 구분을 화면에 표시한다.
+    var holdings = rows.map(function (row) {
+      var info = lookup(row.c);
+      return { code: row.c, info: info, value: row.qty * (info.detail?.px > 0 ? info.detail.px : row.avg) };
+    });
+    var total = holdings.reduce(function (sum, holding) { return sum + holding.value; }, 0);
+    var groups = new Map(), warnings = [], themes = new Map(), weights = new Map();
+    holdings.forEach(function (holding) {
+      var sector = holding.info.sector || null;
+      holding.weight = 100 * holding.value / total;
+      weights.set(holding.info.kind + ':' + holding.code, holding.weight);
+      groups.set(sector, (groups.get(sector) || 0) + holding.weight);
+    });
+    var sorted = Array.from(groups, function (entry) {
+      return { sector: entry[0], raw: entry[1], share: Math.floor(entry[1] * 100) };
+    }).sort(function (a, b) { return b.raw - a.raw; });
+    if (sorted.length) sorted[0].share += 10000 - sorted.reduce(function (sum, row) { return sum + row.share; }, 0);
+    if (sorted.some(function (row) { return row.sector && row.raw >= 40; })) warnings.push('w1');
+    var top3 = Array.from(weights.values()).sort(function (a, b) { return b - a; }).slice(0, 3);
+    if (top3.reduce(function (sum, weight) { return sum + weight; }, 0) >= 60) warnings.push('w2');
+    edges.forEach(function (edge) {
+      if (edge.type === 'theme_stock' && weights.has(edge.to)) {
+        if (!themes.has(edge.from)) themes.set(edge.from, new Set());
+        themes.get(edge.from).add(edge.to);
+      }
+    });
+    if (Array.from(themes.values()).some(function (codes) { return codes.size >= 3; })) warnings.push('w3');
+    if (edges.some(function (edge) {
+      return edge.type === 'stock_etf' && edge.weight >= 5 && weights.has(edge.to) && weights.has(edge.from);
+    })) warnings.push('w4');
+    if (groups.get(null) >= 20) warnings.push('w5');
+    if (top3[0] >= 30) warnings.push('w6');
+    return { holdings: holdings, sectors: sorted, warnings: warnings };
+  }
+  window.SiteCore.portfolio = { allocation: pfAllocation };
+
+  function pfButton(text, handler) {
+    var button = document.createElement('button');
+    button.className = 'btn';
+    button.type = 'button';
+    button.textContent = text;
+    button.addEventListener('click', handler);
+    return button;
+  }
+  function pfEdit(row, index) {
+    pfEditing = index;
+    $('#pfCode').value = row.c;
+    $('#pfQty').value = row.qty || '';
+    $('#pfAvg').value = row.avg || '';
+    $('#pfNote').value = row.note || '';
+    $('#pfCode').focus();
+  }
+  function paintPortfolio() {
+    var predicted = pfAllocation(pfRows, pfPublic, DATA.master?.edges || []);
+    var body = $('#pfRows'), sectors = $('#pfSectors'), warnings = $('#pfWarnings');
+    body.replaceChildren(); sectors.replaceChildren(); warnings.replaceChildren();
+    $('#pfStatus').textContent = pfSessionOnly ? pfText('session') : pfRows.length ? '' : pfText('empty');
+    $('#pfClear').disabled = !pfRows.length;
+    predicted.holdings.forEach(function (holding, index) {
+      var row = pfRows[index], item = document.createElement('li');
+      item.append(document.createTextNode(holding.info.name + ' · ' + holding.weight.toFixed(2) + '%'));
+      if (row.note) item.append(document.createTextNode(' · ' + row.note));
+      item.append(pfButton(pfText('edit'), function () { pfEdit(row, index); }));
+      item.append(pfButton(pfText('remove'), function () {
+        if (pfStore(pfRows.filter(function (_, i) { return i !== index; }))) { pfEditing = null; pfForm.reset(); }
+      }));
+      if (holding.info.detail) item.append(pfButton(pfText('detail'), function () {
+        // 상세는 공개 식별자만 사용하며 로컬 평가 창을 닫고 이동한다.
+        pfDialog.close();
+        pfForm.reset();
+        pfEditing = null;
+        history.replaceState(null, '', siteViews[document.body.dataset.siteView].route);
+        bus.onEntitySelect(holding.info.kind + ':' + row.c, 'portfolio');
+      }));
+      body.append(item);
+    });
+    predicted.sectors.forEach(function (sector) {
+      var item = document.createElement('li');
+      item.textContent = (sector.sector || pfText('unknown')) + ' · ' + (sector.share / 100).toFixed(2) + '%';
+      sectors.append(item);
+    });
+    predicted.warnings.forEach(function (warning) {
+      var item = document.createElement('li');
+      item.textContent = pfText(warning);
+      warnings.append(item);
+    });
+  }
+  function updatePfOptions() {
+    var options = $('#pfOptions');
+    options.replaceChildren();
+    MR.IDX.filter(function (item) { return /^[0-9]{6}$/.test(item.t) && !item.nd; }).forEach(function (item) {
+      var option = document.createElement('option');
+      option.value = item.t;
+      option.label = item.n + ' ' + (item.hs || '');
+      options.append(option);
+    });
+  }
+  function openPortfolio() {
+    if (pfDialog.open) return;
+    updatePfOptions();
+    paintPortfolio();
+    pfDialog.showModal();
+  }
+  function closePortfolio() {
+    pfDialog.close();
+    pfForm.reset();
+    pfEditing = null;
+    if (location.hash !== '#portfolio') return;
+    var view = siteViews[document.body.dataset.siteView];
+    if (history.state?.portfolio) history.back();
+    else history.replaceState(null, '', view.route);
+  }
+  $('#pfClose').addEventListener('click', closePortfolio);
+  pfDialog.addEventListener('cancel', function (event) { event.preventDefault(); closePortfolio(); });
+  $('#pfClear').addEventListener('click', function () {
+    if (window.confirm(pfText('confirm'))) { pfStore([]); pfForm.reset(); pfEditing = null; }
+  });
+  pfForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var query = $('#pfCode').value.trim();
+    var match = MR.IDX.find(function (item) { return item.t === query || item.n === query || item.hs === query; });
+    var row = { c: match?.t || query, qty: $('#pfQty').valueAsNumber,
+      avg: $('#pfAvg').valueAsNumber, note: $('#pfNote').value.trim() };
+    if (!pfValid(row) || (!match && !pfPublic(row.c).detail && !pfRows.some(function (old) { return old.c === row.c; }))) {
+      $('#pfStatus').textContent = pfText('invalid'); return;
+    }
+    var rows = pfRows.filter(function (_, index) { return index !== pfEditing; });
+    var existing = rows.findIndex(function (item) { return item.c === row.c; });
+    if (existing >= 0) {
+      var previous = rows[existing], combined = previous.qty + row.qty;
+      row.avg = (previous.avg * previous.qty + row.avg * row.qty) / combined;
+      row.qty = combined;
+      row.note = row.note || previous.note;
+      rows[existing] = row;
+    } else rows.push(row);
+    if (!pfValid(row)) { $('#pfStatus').textContent = pfText('limit'); return; }
+    if (pfStore(rows)) { pfForm.reset(); pfEditing = null; }
+  });
+  document.addEventListener('mr:data', function (event) {
+    if (!pfDialog.open) return;
+    if (event.detail === 'search') updatePfOptions();
+    if (event.detail === 'detail' || event.detail === 'master') paintPortfolio();
+  });
 
   /* ── 6) 사용자 도구(관심·계획·조건·공유) ───────────────── */
   function watchBtnHtml(code, info) {
@@ -1909,34 +2267,53 @@
     if (!a) return;
     var href = a.getAttribute('href') || '';
     var w = href.charAt(0) === '#' ? href.slice(1) : '';
-    if (SCREENS.indexOf(w) >= 0 || w === 'watch') {
-      ev.preventDefault(); setScreen(w);
-      try { history.pushState(null, '', '#' + w); } catch (e) { location.hash = '#' + w; }
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (w === 'portfolio') {
+      ev.preventDefault();
+      if (location.hash !== '#portfolio') history.pushState({ portfolio: true }, '', '#portfolio');
+      routeV4();
+      return;
+    }
+    if (directView(w) || SCREENS.indexOf(w) >= 0) {
+      ev.preventDefault();
+      var id = directView(w) || rootView(w);
+      if (!Object.hasOwn(siteViews, id)) return;
+      if (a.closest('#sheetBody')) closeSheet();
+      if (location.hash !== siteViews[id].route) history.pushState(null, '', siteViews[id].route);
+      routeV4();
       return;
     }
     if (href === '#help') { ev.preventDefault(); openHelp(); return; }
-    if (w && w.indexOf('detail/') !== 0 && w.indexOf('panel/') !== 0) {
-      var sc = screenOf(w);                         // v6 W3: 대상 섹션이 있는 탭으로 먼저 바꾼다
-      if (sc && sc !== document.body.getAttribute('data-screen')) setScreen(sc);
-    }
   }, true);
 
   function routeV4() {
     var h = '';
     try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
+    if (h === 'portfolio') {
+      closeDrawer(true);
+      openPortfolio();
+      return;
+    }
+    if (pfDialog.open) closePortfolio();
+    var selected = h.match(/^e\/([^/]+)\/([^/]+)$/);
+    var entity = selected && parseEntity(selected[1] + ':' + selected[2]);
+    if (entity) { openDrawer(entity[0], entity[1]); return; }
     var m = h.match(/^panel\/(stock|etf|index)\/([A-Za-z0-9._-]+)$/);
     if (m) {
-      if (wide()) { openDrawer(m[1], m[2], false); }
+      if (wide()) { openDrawer(m[1], m[2]); }
       else { location.hash = '#detail/' + m[1] + '/' + m[2]; }
       return;
     }
-    if (h !== '' && h.indexOf('detail/') !== 0) closeDrawer(true);
-    if (SCREENS.indexOf(h) >= 0 || h === 'watch') { setScreen(h); return; }
+    closeDrawer(true);
     if (h === 'help') { openHelp(); return; }
-    if (h && h.indexOf('detail/') !== 0) {
-      var sc = screenOf(h);
-      if (sc) setScreen(sc);
+    var id = directView(h);
+    if (SCREENS.indexOf(h) >= 0) {
+      id = rootView(h);
+      history.replaceState(history.state, '', siteViews[id].route);
     }
+    if (id) { selectView(id); return; }
+    if (!h) selectView(rootView('home'));
+    else if (h.indexOf('/') < 0) routeAlias(h);
   }
   window.addEventListener('hashchange', routeV4);
   window.addEventListener('popstate', routeV4);
@@ -2171,31 +2548,22 @@
     top5: 'explore', picks: 'explore', sectors: 'market', flow: 'explore', etf: 'explore', content: 'verify',
     watch: 'my', explore: 'explore'
   };
-  /* 앵커 → 탭: 별칭표 우선, 없으면 그 요소를 품은 섹션의 data-tab(카드·표 행 같은 하위 앵커) */
-  function screenOf(id) {
-    if (!id) return null;
-    if (ANCHOR_SCREEN[id]) return ANCHOR_SCREEN[id];
+  // 기존 별칭은 실제 섹션을 우선하고, 데이터가 생략되면 해당 루트를 연다.
+  function viewOf(id) {
     var el = document.getElementById(id);
-    var sec = el && el.closest ? el.closest('section[data-tab]') : null;
-    return sec ? sec.getAttribute('data-tab') : null;
+    var section = el && el.closest('section[data-site-view]');
+    return section ? section.dataset.siteView :
+      (Object.hasOwn(ANCHOR_SCREEN, id) ? rootView(ANCHOR_SCREEN[id]) : null);
   }
-  // 기본 스크립트의 jumpTo(검색·사이드 메뉴)가 숨은 탭의 요소로 갈 때 먼저 탭을 바꾸게 한다
   window.__MRscreenFor = function (el) {
-    var sec = el && el.closest ? el.closest('section[data-tab]') : null;
-    var sc = sec ? sec.getAttribute('data-tab') : null;
-    if (sc && sc !== document.body.getAttribute('data-screen')) setScreen(sc);
+    var id = viewOf(el.id);
+    if (id) selectView(id);
   };
-  function routeAlias() {
-    var h = '';
-    try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
-    var scr = screenOf(h);
-    if (!scr || h.indexOf('/') >= 0) return;
-    if ((document.body.getAttribute('data-screen') || 'home') !== scr) setScreen(scr);
-    var el = document.getElementById(h);
-    if (el && scr !== 'explore' && MR.jumpTo) MR.jumpTo(h);   // 접힌 폴드를 열고 스크롤 — 기존 jumpTo 재사용(openFolds 는 다른 스코프)
+  function routeAlias(hash) {
+    var id = viewOf(hash);
+    if (id) selectView(id);
+    if (id && document.getElementById(hash) && MR.jumpTo) MR.jumpTo(hash);
   }
-  window.addEventListener('hashchange', routeAlias);
-  setTimeout(routeAlias, 0);
 
   /* ── 18) P1-2 용어 툴팁 — 정의는 여기 한 곳. 숫자·수치는 넣지 않는다(기간 상수 '20일'·'1·5거래일' 제외) ── */
   var GLOSSARY = {
@@ -2297,12 +2665,8 @@
 
   /* ── 16) 초기 상태 ─────────────────────────────────────── */
   renderWatch();
-  // v6 W3: 해시가 없으면 이번 탭에서 보던 화면을 되살린다(sessionStorage), 해시가 있으면 라우터가 정한다
-  (function () {
-    var h = (location.hash || '').replace(/^#/, ''), saved = 'home';
-    try { saved = sessionStorage.getItem('mr:screen') || 'home'; } catch (e) {}
-    setScreen(h ? (SCREENS.indexOf(h) >= 0 ? h : (screenOf(h) || 'home')) : saved);
-  })();
+  // 상세 직행에서도 뒤에 열릴 기본 뷰를 먼저 설정한다.
+  selectView(rootView('home'));
   routeV4();
   syncThemeBtns();
 
@@ -2316,11 +2680,21 @@
   window.addEventListener('hashchange', function () { setTimeout(decorateDetailRoot, 60); });
   setTimeout(decorateDetailRoot, 120);
 
-  /* ESC: 시트 → 패널 순서로 닫기 */
+  /* 키보드 초점이 드로어 뒤 화면으로 빠지지 않게 한다. */
   document.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape') return;
+    if (ev.key === 'Tab' && drawer && !drawer.hidden && !pfDialog.open && (sheet?.hidden ?? true)) {
+      var controls = Array.from(drawer.querySelectorAll('a[href],button,input,select,textarea,summary'))
+        .filter(function (el) { return !el.disabled && el.getClientRects().length; });
+      var boundary = ev.shiftKey ? controls[0] : controls[controls.length - 1];
+      if (document.activeElement === boundary || !drawer.contains(document.activeElement)) {
+        ev.preventDefault();
+        (ev.shiftKey ? controls[controls.length - 1] : controls[0])?.focus();
+      }
+    }
+    if (ev.key !== 'Escape' || pfDialog.open) return;
     if (sheet && !sheet.hidden) { closeSheet(); return; }
-    if (drawer && !drawer.hidden) closeDrawer(false);
+    if (drawer && !drawer.hidden) { closeDrawer(false); return; }
+    if (side?.classList.contains('open')) { openSide(false); menuBtn?.focus(); }
   });
 
   /* 화면 폭이 넓어지면 열린 패널 유지, 좁아지면 전체 페이지로 */
@@ -2328,7 +2702,7 @@
     if (!wide() && drawer && !drawer.hidden) {
       var m = (location.hash || '').match(/^#panel\/(stock|etf|index)\/(.+)$/);
       if (m) location.hash = '#detail/' + m[1] + '/' + m[2];
-      else closeDrawer(true);
+      else if (!location.hash.startsWith('#e/')) closeDrawer(true);
     }
   });
 })();
