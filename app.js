@@ -104,6 +104,7 @@
   function jumpTo(id) {
     var el = document.getElementById(id);
     if (!el) return false;
+    if (window.__MRscreenFor) window.__MRscreenFor(el);   // v6 W3: 숨은 탭이면 먼저 그 탭으로
     openFolds(el);
     if (el.tagName === 'DETAILS') el.open = true;
     var top = el.getBoundingClientRect().top + window.pageYOffset - 72;
@@ -156,16 +157,55 @@
   /* 9) 종목 1초 검색 · 요약 모달 · 달력 칸 상세 */
   var DATA = {};
   try { DATA = JSON.parse((document.getElementById('site-data') || {}).textContent || '{}'); } catch (e) { DATA = {}; }
+  /* v6 W2(2026-11-30) 데이터 분리 — 인라인 #site-data 는 core 만 담는다. 나머지는 data/*.json 을 필요할 때 1회 받아
+     **같은 객체·배열에 채운다**(DET·IDX 를 쥔 기존 코드가 그대로 동작). 실패하면 빈 값 그대로 두고 1줄 안내만 한다.
+     content-type 이 html 이면 JSON 으로 파싱하지 않는다(서비스워커·404 페이지가 HTML 을 돌려주는 경우). */
   var IDX = DATA.search_index || [];
+  DATA.details = DATA.details || {};
+  var PARTS = {}, PART_OK = {};
+  function loadPart(name) {
+    if (PARTS[name]) return PARTS[name];
+    PARTS[name] = fetch('data/' + name + '.json', { cache: 'no-cache' }).then(function (r) {
+      var ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!r.ok || ct.indexOf('html') >= 0) throw new Error(name + ' ' + r.status);
+      return r.json();
+    }).then(function (part) {
+      part = part && typeof part === 'object' ? part : {};
+      if (name === 'detail') { Object.keys(part).forEach(function (k) { DATA.details[k] = part[k]; }); }
+      else if (name === 'search') { (part.search_index || []).forEach(function (e) { IDX.push(e); }); }
+      else if (name === 'search_rich') {
+        var rich = part.rich || {};
+        IDX.forEach(function (e) { var x = e && rich[e.t]; if (x) Object.keys(x).forEach(function (k) { e[k] = x[k]; }); });
+      } else { Object.keys(part).forEach(function (k) { DATA[k] = part[k]; }); }
+      PART_OK[name] = true;
+      try { document.dispatchEvent(new CustomEvent('mr:data', { detail: name })); } catch (e) {}
+      return true;
+    }).catch(function (err) {
+      PARTS[name] = null;                       // 다음 시도에서 다시 받는다
+      try { (window.__errs = window.__errs || []).push('data ' + name + ': ' + err.message); } catch (e) {}
+      return false;
+    });
+    return PARTS[name];
+  }
+  function partFailHtml(name) {
+    return '<p class="part-fail">불러오지 못했습니다 · <button type="button" class="linkbtn" data-retry="' + name + '">다시 시도</button></p>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-retry]') : null;
+    if (!b) return;
+    loadPart(b.getAttribute('data-retry')).then(function (ok) { if (ok) { try { routeDetail(); } catch (e) {} } });
+  });
+  window.__MRload = loadPart;
   var CAL = DATA.cal_days || [];
 
   /* v5 P0(2026-11-29) 단일 원천 바인딩 — 같은 지표를 화면 두 곳에 박아 두면 값이 갈린다(타일 MDD 0.00% vs 표 −1.84%).
      정적 HTML 값은 생성 시점 사본일 뿐이고, 여기서 인라인 데이터 한 필드로 다시 채운다. 값이 없으면 '—'(0 으로 대체하지 않음). */
   (function bindSingleSource() {
     function signed(v) { return v == null || isNaN(v) ? '—' : (v < 0 ? '−' : (v > 0 ? '+' : '')) + Math.abs(v).toFixed(2) + '%'; }
-    var rows = ((DATA.scorecard || {}).bench || {}).rows || [];
-    var k100 = rows.filter(function (r) { return r.strategy === 'kospi100' && r.horizon === 'T1'; })[0] || {};
-    document.querySelectorAll('[data-bind="mdd-kospi100"]').forEach(function (el) { el.textContent = signed(k100.corrected_mdd_pct); });
+    /* v6 W1: 공개 JSON 에는 내부 전략 ID 가 없다 — 표시용 뷰(bench.view)의 primary 행(코스피100 T+1) 한 필드만 쓴다 */
+    var rows = ((DATA.scorecard || {}).bench || {}).view || [];
+    var k100 = rows.filter(function (r) { return r.primary; })[0] || {};
+    document.querySelectorAll('[data-bind="mdd-kospi100"]').forEach(function (el) { el.textContent = signed(k100.mdd); });
     var calAsOf = (DATA.calendar || {}).as_of;
     document.querySelectorAll('[data-bind="calendar.as_of"]').forEach(function (el) { el.textContent = calAsOf ? '기준 ' + calAsOf : '기준 —'; });
   })();
@@ -252,6 +292,7 @@
         if (e.pk) tags.push('관찰');
         if (e.sh != null) tags.push('공매도');
         if (e.sq != null && e.sq >= 40) tags.push('물량잠김');
+        if (e.nd) tags.push('시세만');   // v6 W1: 상세 데이터가 없는 종목 — 상세 링크 대신 요약 모달만 연다
         var sub = (e.k === 'sector' ? '섹터' : (e.k === 'event' ? '일정 ' + (e.d || '') : e.m))
           + (e.p != null ? ' · ' + comma(e.p, 0) : '');
         if (e.c != null) sub += ' · ' + pct(e.c);
@@ -270,6 +311,11 @@
   }
   var box_last = -1;
   function jumpEntry(e) {
+    // v6 W2: 상세 파일을 아직 못 받았으면 받은 뒤에 다시 판단한다(상세/요약 모달 선택이 DET 에 달려 있다)
+    if (e.k !== 'event' && e.k !== 'sector' && !PART_OK.detail) {
+      loadPart('detail').then(function () { jumpEntry(e); });
+      return;
+    }
     if (e.k === 'event') {
       hideSearch();
       if (e.cal != null && e.cal >= 0) { openDay(e.cal); } else { location.hash = '#calendar'; }
@@ -302,6 +348,10 @@
   if (input) {
     input.addEventListener('input', search);
     input.addEventListener('focus', function () { if (input.value) search(); });
+    // v6 W2: 검색을 시작하면 결과 카드·상세에 필요한 파일을 그때 1회 받는다(첫 화면에서는 받지 않음)
+    function warm() { loadPart('search').then(function () { loadPart('search_rich'); loadPart('detail'); loadPart('board'); }); }
+    input.addEventListener('focus', warm);
+    document.addEventListener('mr:data', function (ev) { if (input.value && (ev.detail === 'search' || ev.detail === 'search_rich')) search(); });
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
@@ -615,6 +665,40 @@
       + '<div class="d-sub">이 항목의 상세 데이터가 아직 없습니다. 검색창에서 다른 종목을 찾아보세요.</div></div></div></div>';
   }
 
+  /* v6 W3 상세 허브 — 막다른 길(링크 3개)이던 상세에서 이어지는 곳. 대상이 문서·데이터에 있을 때만 링크로 만든다 */
+  function hubLinks(d) {
+    var out = [], has = function (id) { return !!document.getElementById(id); };
+    function a(href, t) { out.push('<a href="' + esc(href) + '">' + esc(t) + '</a>'); }
+    if (d.pick && has('pick-' + d.c)) a('#pick-' + d.c, '관찰 카드');
+    if (has('flow-st-' + d.c)) a('#flow-st-' + d.c, '오늘 수급 위치');
+    if (has('sq-' + d.c)) a('#sq-' + d.c, '유통물량 표');
+    (d.etfs || []).slice(0, 3).forEach(function (e) {
+      if (e && (DET.etfs || {})[e[0]]) a('#detail/etf/' + e[0], '관련 ETF · ' + e[1]);
+    });
+    var secIdx = -1;
+    (((DATA.sectors || {}).inflow) || []).forEach(function (s, i) { if (s && s.name === d.sec) secIdx = i; });
+    if (secIdx >= 0 && has('sec-' + secIdx)) a('#sec-' + secIdx, '업종 · ' + d.sec);
+    else if (d.sec) out.push('<span title="오늘 상위 업종 아님">업종 · ' + esc(d.sec) + '</span>');
+    // v6 W4: 같은 업종 종목(업종 마스터 조인 · 상세가 있는 종목만)과 오늘의 스토리
+    (d.peers || []).forEach(function (p) { if ((DET.stocks || {})[p[0]]) a('#detail/stock/' + p[0], '같은 업종 · ' + p[1]); });
+    (((DATA.stories || {}).items) || []).forEach(function (s) {
+      if ((s.links || []).indexOf('#detail/stock/' + d.c) >= 0) a('#story/' + s.id, '스토리 · ' + s.title);
+    });
+    if (has('calendar')) a('#calendar', '영향 일정(2주)');
+    if (has('scorecard')) a('#scorecard', '전략 성적표');
+    if (has('flow')) a('#flow', '수급·공매도 전체');
+    if (has('themes')) a('#themes', '테마 레이더');
+    if (has('top5')) a('#top5', '관찰 구간 TOP 5');
+    // 상세 데이터가 적은 종목도 막다른 길이 되지 않게 — 업종 자금이동·ETF 2안·글로벌 릴레이로 나가는 길(섹션이 있을 때만)
+    if (has('sectors')) a('#sectors', '업종 자금이동 전체');
+    if (has('etf')) a('#etf', 'ETF 2안');
+    if (has('global')) a('#global', '글로벌 릴레이');
+    a('#market', '시장 탭');
+    a('#my', 'MY 관심·계획');
+    return '<section class="card d-card wide d-hub"><h3>이 종목에서 이어 보기 <em>같은 화면 안 링크</em></h3>'
+      + '<div class="hub-links">' + out.join('') + '</div></section>';
+  }
+
   function renderStock(d) {
     var h = '<div class="wrap d-wrap"><div class="d-top">'
       + '<button class="d-back" type="button" data-dback="1">← 돌아가기</button>'
@@ -739,6 +823,7 @@
       });
       h += '</div></section>';
     }
+    h += hubLinks(d);                               // v6 W3: 상세 허브 링크 묶음
     h += '</div></div>';
     return h;
   }
@@ -863,6 +948,19 @@
 
   function openDetail(kind, code) {
     if (!dRoot) return;
+    // v6 W2: 상세·타임라인은 data/detail.json·board.json 에 있다 — 처음 열 때 1회 받고 다시 그린다
+    if (!PART_OK.detail || !PART_OK.board) {
+      dRoot.innerHTML = '<div class="wrap d-wrap"><p class="d-hint">상세 데이터를 불러오는 중…</p></div>';
+      dRoot.hidden = false;
+      document.body.classList.add('detail-open');
+      Promise.all([loadPart('detail'), loadPart('board')]).then(function (ok) {
+        var still = location.hash.indexOf('#detail/' + kind + '/' + code) === 0;
+        if (!still) return;
+        if (ok[0] && ok[1]) { openDetail(kind, code); }
+        else { dRoot.innerHTML = '<div class="wrap d-wrap">' + partFailHtml(ok[0] ? 'board' : 'detail') + '</div>'; }
+      });
+      return;
+    }
     if (typeof modalOpen === 'function' && modalOpen()) closeModal();
     var box, html;
     if (kind === 'stock') { box = (DET.stocks || {})[code]; html = box ? renderStock(box) : detailNotFound(kind, code); }
@@ -906,16 +1004,121 @@
     try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (err) { h = ''; }
     var m = h.match(/^detail\/(stock|etf|index)\/([A-Za-z0-9_-]+)$/);
     if (m) { openDetail(m[1], m[2]); return true; }
+    var sm = h.match(/^story\/([A-Za-z0-9_:.-]+)$/);
+    if (sm) { openStory(sm[1]); return true; }
     closeDetail();
     return false;
   }
+
+  /* v6 W4(2026-11-30) 스토리 오버레이 — data/stories/{기준일}.json 한 파일만 읽는다(core 에는 파일 이름만).
+     노드 6개(촉매→시장 반응→자금 검증→대상→조건·무효→사후 채점)마다 원천·기준일·확신도(관측/추론)를 함께 적는다. */
+  function openStory(id) {
+    if (!dRoot) return;
+    var ref = DATA.story_ref;
+    dRoot.hidden = false;
+    document.body.classList.add('detail-open');
+    if (!ref) { dRoot.innerHTML = '<div class="wrap d-wrap"><p class="d-hint">스토리 준비 중 — 오늘부터 이력 적재</p><button type="button" class="linkbtn" data-dback>← 돌아가기</button></div>'; bindBack(); return; }
+    if (!PART_OK[ref]) {
+      dRoot.innerHTML = '<div class="wrap d-wrap"><p class="d-hint">스토리를 불러오는 중…</p></div>';
+      loadPart(ref).then(function (ok) {
+        if (location.hash.indexOf('#story/') !== 0) return;
+        if (ok) openStory(id); else dRoot.innerHTML = '<div class="wrap d-wrap">' + partFailHtml(ref) + '</div>';
+      });
+      return;
+    }
+    var items = ((DATA.stories || {}).items) || [];
+    var s = items.filter(function (x) { return x.id === id; })[0];
+    if (!s) { dRoot.innerHTML = '<div class="wrap d-wrap"><p class="d-hint">이 스토리는 오늘 목록에 없습니다.</p><button type="button" class="linkbtn" data-dback>← 돌아가기</button></div>'; bindBack(); return; }
+    var conf = { observed: '관측', inferred: '추론' };
+    var h = '<div class="wrap d-wrap"><button type="button" class="linkbtn" data-dback>← 돌아가기</button>'
+      + '<h2 class="st-title">' + esc(s.title) + '</h2><p class="d-hint">' + esc(s.as_of) + ' 기준 · ' + esc((DATA.stories || {}).rule || '') + '</p><ol class="st-nodes">';
+    (s.nodes || []).forEach(function (n) {
+      h += '<li><b>' + esc(n.step) + '</b><p>' + esc(n.text) + '</p><small>' + esc(n.src) + ' · ' + esc(n.as_of) + ' · ' + (conf[n.confidence] || esc(n.confidence)) + '</small></li>';
+    });
+    h += '</ol><div class="hub-links st-links">';
+    (s.links || []).forEach(function (l) {
+      var t = String(l).replace(/^#/, ''), ok = false, dm = t.match(/^detail\/stock\/(.+)$/);
+      if (dm) ok = !!(DET.stocks || {})[dm[1]] || !PART_OK.detail; else ok = !!document.getElementById(t);
+      if (ok) h += '<a href="' + esc(l) + '">' + (dm ? '종목 상세' : (t === 'flow' ? '수급 표' : t === 'global' ? '글로벌 릴레이' : t === 'sectors' ? '업종 자금이동' : '본문 위치')) + ' →</a>';
+    });
+    h += '</div><p class="d-hint">이 글은 투자 권유가 아니며, 같은 날 확인된 공개 데이터를 순서대로 엮은 것입니다.</p></div>';
+    dRoot.innerHTML = h;
+    bindBack();
+    window.scrollTo(0, 0);
+    document.title = s.title + ' — ' + ((DATA.meta || {}).site || '');
+  }
+  function bindBack() {
+    var back = dRoot.querySelector('[data-dback]');
+    if (back) back.addEventListener('click', goBack);
+  }
+
+  /* v6 W4 원클릭 롱/숏 리그 — 서버·계정·식별자 없음. localStorage('mr:league')에만 저장하고
+     다음 거래일 KRX 확정 종가(DATA.league.closes, 상세와 같은 원천)로 채점한다. 피클 AI 기준선도 같은 규칙으로 채점. */
+  var LG = DATA.league || null, LKEY = 'mr:league';
+  function lgLoad() { try { return JSON.parse(localStorage.getItem(LKEY) || '[]') || []; } catch (e) { return []; } }
+  function lgSave(a) { try { localStorage.setItem(LKEY, JSON.stringify(a.slice(-60))); } catch (e) {} }
+  function lgJudge(dir, base, next) {
+    if (!dir || base == null || next == null) return null;
+    if (next === base) return 'draw';
+    return ((next > base) === (dir === 'long')) ? 'hit' : 'miss';
+  }
+  function lgGrade(a) {
+    var cl = (LG && LG.closes) || [];
+    a.forEach(function (v) {
+      if (v.resolved || v.code !== (LG || {}).code) return;
+      var nx = cl.filter(function (c) { return c[0] > v.date; })[0];
+      if (!nx) return;
+      v.resolved = true; v.next_date = nx[0]; v.next = nx[1];
+      v.result = lgJudge(v.direction, v.base, nx[1]);
+      v.ai_result = lgJudge((v.basis_snapshot || {}).ai_dir, v.base, nx[1]);
+    });
+    return a;
+  }
+  function lgRender() {
+    var a = lgGrade(lgLoad()); lgSave(a);
+    var today = a.filter(function (v) { return LG && v.date === LG.as_of && v.code === LG.code; })[0];
+    var st = document.getElementById('leagueState');
+    if (st) st.textContent = today ? ('내 표: ' + (today.direction === 'long' ? '롱' : '숏') + ' · 채점 대기') : '';
+    Array.prototype.forEach.call(document.querySelectorAll('#league [data-vote]'),function (b) { b.classList.toggle('on', !!today && b.getAttribute('data-vote') === today.direction); });
+    var box = document.getElementById('leagueMy');
+    var w = document.querySelector('#watch .wrap');
+    if (!box && w && LG) { box = document.createElement('div'); box.id = 'leagueMy'; box.className = 'league-my'; w.appendChild(box); }
+    if (!box) return;
+    var done = a.filter(function (v) { return v.resolved; });
+    var cnt = function (k, r) { return done.filter(function (v) { return v[k] === r; }).length; };
+    var rows = a.slice(-10).reverse().map(function (v) {
+      var lab = { hit: '적중', miss: '빗나감', draw: '무승부' };
+      return '<tr><td>' + esc(v.date) + '</td><td>' + (v.direction === 'long' ? '롱' : '숏') + '</td><td>' + (v.resolved ? (lab[v.result] || '—') : '채점 대기')
+        + '</td><td>' + (v.resolved ? (lab[v.ai_result] || '기준선 없음') : '—') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<h3>내 리그 기록 <em>이 브라우저에만 저장 · 서버로 보내지 않습니다</em></h3>'
+      + '<p class="d-hint">' + esc((LG || {}).rule || '') + '</p>'
+      + '<p>나 <b>' + cnt('result', 'hit') + '승 ' + cnt('result', 'miss') + '패</b> · 피클 AI 기준선 <b>' + cnt('ai_result', 'hit') + '승 ' + cnt('ai_result', 'miss') + '패</b> (채점 ' + done.length + '건)</p>'
+      + (rows ? '<table class="lg-tbl"><thead><tr><th>기준일</th><th>내 표</th><th>결과</th><th>피클 AI</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="d-hint">아직 표가 없습니다 — 홈의 "오늘의 한 표"에서 1클릭.</p>');
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('#league [data-vote]') : null;
+    if (!b || !LG || !LG.as_of) return;
+    var a = lgLoad().filter(function (v) { return !(v.date === LG.as_of && v.code === LG.code); });
+    var base = (LG.closes[LG.closes.length - 1] || [])[1];
+    a.push({ date: LG.as_of, code: LG.code, direction: b.getAttribute('data-vote'), base: base,
+             basis_snapshot: { ai_dir: (LG.ai || {}).dir || null, close_src: LG.src }, resolved: false });
+    lgSave(a); lgRender();
+  });
+  lgRender();
   window.addEventListener('hashchange', routeDetail);
   routeDetail();
+  // v6 W2: 검색 최소 색인은 첫 화면 직후, 탐색용 보드는 잠시 뒤(첫 로드 예산 밖) 1회 받는다
+  window.addEventListener('load', function () {
+    loadPart('search');
+    setTimeout(function () { loadPart('board'); }, 2500);
+  });
   bindCalc(document);
 
-  /* 11) v4 모듈(site_v4.js)에 넘기는 최소 인터페이스 — 화면 렌더 함수를 복사하지 않고 재사용한다 */
+  /* 11) v4 모듈(아래 'v4 개편 추가 모듈')에 넘기는 최소 인터페이스 — 화면 렌더 함수를 복사하지 않고 재사용한다 */
   window.__MR = {
     DATA: DATA, DET: DET, IDX: IDX,
+    load: loadPart, ready: function (n) { return !!PART_OK[n]; },
     openDetail: openDetail, closeDetail: closeDetail, goBack: goBack,
     renderStock: renderStock, renderEtf: renderEtf, renderIndex: renderIndex,
     bindCalc: bindCalc, openDay: openDay, openStock: openStock, jumpTo: jumpTo,
@@ -1028,19 +1231,22 @@
     if (f) f.open = true;
   }
 
+  /* v6 W3(2026-11-30) 5화면 — home·market·explore·verify·my. 'watch' 는 옛 이름(MY)으로 받아 준다.
+     화면이 바뀌면 열린 L2 폴드를 닫고 맨 위로(한 화면 폴드 1개 규칙), 화면 이름은 sessionStorage 에 남긴다. */
+  var SCREENS = ['home', 'market', 'explore', 'verify', 'my'];
   function setScreen(name) {
+    name = name === 'watch' ? 'my' : name;
+    if (SCREENS.indexOf(name) < 0) name = 'home';
     var cur = document.body.getAttribute('data-screen') || 'home';
-    document.body.setAttribute('data-screen', name || 'home');
-    $$('.tabbar .tb').forEach(function (a) {
-      var nav = a.getAttribute('data-nav');
-      var on = (name === 'explore' && nav === 'explore') || (name === 'watch' && nav === 'watch')
-            || ((!name || name === 'home') && nav === 'home');
-      a.classList.toggle('active', !!on);
-    });
-    if (name === 'explore' && cur !== 'explore') applyExplore(exTab);
-    if (name === 'explore') window.scrollTo(0, 0);
-    // v5 P1-1: 관심 화면(하단 탭·L1 '관심 →')은 관심 섹션만 보이므로 접기를 펼친다
-    if (name === 'watch' && $('#fold-watch')) $('#fold-watch').open = true;
+    document.body.setAttribute('data-screen', name);
+    $$('.tabbar .tb').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-nav') === name); });
+    if (cur !== name) {
+      $$('details.l2-fold[open]').forEach(function (d) { d.open = false; });
+      window.scrollTo(0, 0);
+    }
+    try { sessionStorage.setItem('mr:screen', name); } catch (e) {}
+    // MY 화면은 관심 섹션 하나뿐이라 접기를 펼친다
+    if (name === 'my' && $('#fold-watch')) $('#fold-watch').open = true;
   }
 
   $$('.ex-tab').forEach(function (b) {
@@ -1106,6 +1312,10 @@
 
   function openDrawer(kind, code, push) {
     if (!drawer) return;
+    if (MR.ready && !MR.ready('detail')) {           // v6 W2: 상세 파일을 받은 뒤 다시 연다
+      MR.load('detail').then(function () { MR.load('board').then(function () { openDrawer(kind, code, push); }); });
+      return;
+    }
     var html = renderDetail(kind, code);
     if (!html) {
       html = '<div class="wrap"><p class="wp-empty"><b>데이터가 없는 종목입니다</b>' + esc(nameOf(code)) +
@@ -1698,11 +1908,16 @@
     var a = ev.target.closest ? ev.target.closest('a[href]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (href === '#explore') { ev.preventDefault(); setScreen('explore'); try { history.pushState(null, '', '#explore'); } catch (e) { location.hash = '#explore'; } return; }
-    if (href === '#watch') { setScreen('watch'); return; }
-    if (href === '#help' || href === '#guide') { ev.preventDefault(); openHelp(); return; }
-    if (href.charAt(0) === '#' && href.length > 1) {
-      if (document.body.getAttribute('data-screen') !== 'home') setScreen('home');
+    var w = href.charAt(0) === '#' ? href.slice(1) : '';
+    if (SCREENS.indexOf(w) >= 0 || w === 'watch') {
+      ev.preventDefault(); setScreen(w);
+      try { history.pushState(null, '', '#' + w); } catch (e) { location.hash = '#' + w; }
+      return;
+    }
+    if (href === '#help') { ev.preventDefault(); openHelp(); return; }
+    if (w && w.indexOf('detail/') !== 0 && w.indexOf('panel/') !== 0) {
+      var sc = screenOf(w);                         // v6 W3: 대상 섹션이 있는 탭으로 먼저 바꾼다
+      if (sc && sc !== document.body.getAttribute('data-screen')) setScreen(sc);
     }
   }, true);
 
@@ -1716,11 +1931,11 @@
       return;
     }
     if (h !== '' && h.indexOf('detail/') !== 0) closeDrawer(true);
-    if (h === 'explore') { setScreen('explore'); return; }
-    if (h === 'watch') { setScreen('watch'); return; }
-    if (h === 'help' || h === 'guide') { openHelp(); return; }
-    if (h === '' || h === 'top' || (h.indexOf('detail/') !== 0)) {
-      if (!h || document.getElementById(h)) setScreen('home');
+    if (SCREENS.indexOf(h) >= 0 || h === 'watch') { setScreen(h); return; }
+    if (h === 'help') { openHelp(); return; }
+    if (h && h.indexOf('detail/') !== 0) {
+      var sc = screenOf(h);
+      if (sc) setScreen(sc);
     }
   }
   window.addEventListener('hashchange', routeV4);
@@ -1732,8 +1947,10 @@
       var qs = new URLSearchParams(location.search);
       var code = qs.get('code');
       if (code && !location.hash) {
-        var kind = (DET.etfs || {})[code] ? 'etf' : 'stock';
-        location.replace(location.pathname + location.search + '#detail/' + kind + '/' + code.replace(/[^A-Za-z0-9._-]/g, ''));
+        (MR.load ? MR.load('detail') : Promise.resolve()).then(function () {
+          var kind = (DET.etfs || {})[code] ? 'etf' : 'stock';
+          location.replace(location.pathname + location.search + '#detail/' + kind + '/' + code.replace(/[^A-Za-z0-9._-]/g, ''));
+        });
       }
     } catch (e) {}
   })();
@@ -1828,7 +2045,7 @@
     setL('mood-sub', wv ? '큰손 유동성 · ' + esc(wv) : '—');
   }
 
-  /* ② 내 계좌 위험도 — 계좌 값은 없다. 공개 지표 3개를 각자 데이터가 말하는 그대로 판정하고,
+  /* ② 시장 위험도 — 계좌 값은 없다. 공개 지표 3개를 각자 데이터가 말하는 그대로 판정하고,
      종합은 합성 점수 없이 '가장 강한 신호 1개'를 인용한다. 강도는 판정 단계(변동성 낮음0·보통1·높음2 / 빚투 완화0·경계1 /
      공매도 부담 완화0·부담 확대1)로만 비교하고, 같으면 변동성 → 빚투 → 공매도 순서로 앞의 것을 고른다. */
   function paintRisk() {
@@ -1923,14 +2140,62 @@
   try { paintRisk(); } catch (e) { window.__errs.push('L1 risk: ' + e.message); }
   try { paintL2(); } catch (e) { window.__errs.push('L2: ' + e.message); }
 
+  /* v6 W2 지연 데이터가 도착하면 그 데이터를 쓰는 화면만 다시 그린다(검색 색인·관심 목록·L1·L2 요약·상세 도구) */
+  document.addEventListener('mr:data', function (ev) {
+    var n = ev.detail;
+    if (n === 'search' || n === 'search_rich') IDX.forEach(function (e) { if (e && e.t) idxBy[e.t] = e; });
+    try { renderWatch(); } catch (e) {}
+    try { paintL2(); paintCheck(); } catch (e) {}
+    if (n === 'detail' || n === 'board') { try { decorateDetailRoot(); } catch (e) {} }
+  });
+
   /* 접힘 상태를 섹션 여백에 반영(접힌 섹션은 한 줄 카드처럼 촘촘하게). 상태는 저장하지 않는다 —
      새로 열면 첫 화면은 언제나 압축 상태(첫 방문자 기준). */
   $$('details.l2-fold').forEach(function (d) {
     var s = d.closest('section');
     function sync() { if (s) s.classList.toggle('l2-open', d.open); }
     d.addEventListener('toggle', sync);
+    // v6 W1(2026-11-30) 아코디언 — 한 화면에 L2 폴드는 하나만 열린다(탐색 전환 뒤 23,519px 로 늘던 문제).
+    //   앵커 점프·탐색 탭·검색이 모두 폴드를 '여는' 쪽으로 오므로, 열릴 때 나머지를 닫는 한 곳이면 된다.
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      $$('details.l2-fold[open]').forEach(function (o) { if (o !== d) o.open = false; });
+    });
     sync();
   });
+
+  /* v6 W1 별칭 → 화면 매핑표(코드 1곳). 기존 섹션 앵커 14개로 들어와도 해당 화면으로 바꾼 뒤 섹션을 연다.
+     스모크(8번)가 이 표의 키 14개와 대상 id 를 검사한다 — 표 이름(ANCHOR_SCREEN)을 바꾸지 않는다. */
+  var ANCHOR_SCREEN = {
+    top: 'home', guide: 'verify', scorecard: 'verify', global: 'market', calendar: 'market', whale: 'market',
+    top5: 'explore', picks: 'explore', sectors: 'market', flow: 'explore', etf: 'explore', content: 'verify',
+    watch: 'my', explore: 'explore'
+  };
+  /* 앵커 → 탭: 별칭표 우선, 없으면 그 요소를 품은 섹션의 data-tab(카드·표 행 같은 하위 앵커) */
+  function screenOf(id) {
+    if (!id) return null;
+    if (ANCHOR_SCREEN[id]) return ANCHOR_SCREEN[id];
+    var el = document.getElementById(id);
+    var sec = el && el.closest ? el.closest('section[data-tab]') : null;
+    return sec ? sec.getAttribute('data-tab') : null;
+  }
+  // 기본 스크립트의 jumpTo(검색·사이드 메뉴)가 숨은 탭의 요소로 갈 때 먼저 탭을 바꾸게 한다
+  window.__MRscreenFor = function (el) {
+    var sec = el && el.closest ? el.closest('section[data-tab]') : null;
+    var sc = sec ? sec.getAttribute('data-tab') : null;
+    if (sc && sc !== document.body.getAttribute('data-screen')) setScreen(sc);
+  };
+  function routeAlias() {
+    var h = '';
+    try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = ''; }
+    var scr = screenOf(h);
+    if (!scr || h.indexOf('/') >= 0) return;
+    if ((document.body.getAttribute('data-screen') || 'home') !== scr) setScreen(scr);
+    var el = document.getElementById(h);
+    if (el && scr !== 'explore' && MR.jumpTo) MR.jumpTo(h);   // 접힌 폴드를 열고 스크롤 — 기존 jumpTo 재사용(openFolds 는 다른 스코프)
+  }
+  window.addEventListener('hashchange', routeAlias);
+  setTimeout(routeAlias, 0);
 
   /* ── 18) P1-2 용어 툴팁 — 정의는 여기 한 곳. 숫자·수치는 넣지 않는다(기간 상수 '20일'·'1·5거래일' 제외) ── */
   var GLOSSARY = {
@@ -2032,8 +2297,12 @@
 
   /* ── 16) 초기 상태 ─────────────────────────────────────── */
   renderWatch();
-  setScreen(location.hash === '#explore' ? 'explore' : (location.hash === '#watch' ? 'watch' : 'home'));
-  if (location.hash === '#explore') applyExplore(exTab);
+  // v6 W3: 해시가 없으면 이번 탭에서 보던 화면을 되살린다(sessionStorage), 해시가 있으면 라우터가 정한다
+  (function () {
+    var h = (location.hash || '').replace(/^#/, ''), saved = 'home';
+    try { saved = sessionStorage.getItem('mr:screen') || 'home'; } catch (e) {}
+    setScreen(h ? (SCREENS.indexOf(h) >= 0 ? h : (screenOf(h) || 'home')) : saved);
+  })();
   routeV4();
   syncThemeBtns();
 

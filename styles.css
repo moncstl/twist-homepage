@@ -7,7 +7,7 @@
   --warn:#F2B669; --ok:#4CBF9B; --long:#4CBF9B; --short:#EF9F7A;
   --radius:16px; --radius-sm:12px;
   --shadow:0 18px 40px -24px rgba(0,0,0,.8);
-  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif;
   /* v5 P0(2026-11-29) 상태 칩·배지 잉크 토큰 — 다크는 기존 색(6.2~8.8:1)을 그대로 쓴다. */
   --ink-up:var(--up); --ink-down:var(--down);
   --st-lag-ink:#F2B669; --st-lag-bg:transparent; --st-lag-line:rgba(242,182,105,.45);
@@ -1318,11 +1318,89 @@ body[data-screen="explore"] .exbar{display:block; position:sticky; top:64px; z-i
 .ex-tab{flex:0 0 auto; min-height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--line);
   background:transparent; color:var(--muted); font-size:12.5px; font-weight:700; cursor:pointer}
 .ex-tab.on{background:var(--text); color:var(--bg); border-color:transparent}
-body[data-screen="explore"] #main>section:not(.ex-active){display:none!important}
-body[data-screen="watch"] #main>section:not(#watch){display:none!important}
-body[data-screen="explore"] .section .wrap,
-body[data-screen="watch"] .section .wrap{padding-top:8px}
-body[data-screen="explore"] #main,body[data-screen="watch"] #main{padding-bottom:40px}
+/* v6 W3(2026-11-30) 5탭 — 섹션마다 data-tab(생성기 assign_tabs)이 있고, 화면은 그 탭의 섹션만 보여 준다 */
+body[data-screen="home"] #main>section:not([data-tab="home"]),
+body[data-screen="market"] #main>section:not([data-tab="market"]),
+body[data-screen="explore"] #main>section:not([data-tab="explore"]),
+body[data-screen="verify"] #main>section:not([data-tab="verify"]),
+body[data-screen="my"] #main>section:not([data-tab="my"]){display:none!important}
+body:not([data-screen="home"]) .section .wrap{padding-top:8px}
+body:not([data-screen="home"]) #main{padding-bottom:40px}
+body[data-screen="explore"] .exbar{display:none}
+/* 모바일: 푸터의 바로가기·데이터 기준 시점 표는 '검증' 탭에서만(투자 유의 문구는 모든 탭에 남긴다) */
+@media (max-width:760px){
+  body:not([data-screen="verify"]) .footer .foot-grid,
+  body:not([data-screen="verify"]) .footer .copy{display:none}
+  .footer{padding-top:10px}
+  .footer .disclaimer p{font-size:11.5px; line-height:1.45}
+  /* 카드 다이어트(390 기준 0.6화면) — 구간 표는 3열, 보조 설명은 한 줄 말줄임 */
+  .pick .plan{grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+  .pick .plan .cell{padding:5px 7px; min-width:0}
+  .pick .plan .cell span{font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pick .plan .cell em{display:none}   /* 1줄 표 — 산출 근거(분봉·VWAP)와 괴리율은 상세에서 */
+  .pick .plan .cell.rr{grid-column:span 1}
+  .pick .weight{padding:6px 8px; font-size:12px}
+  .pick .pick-tags{gap:4px}
+  .pick .pick-head h3{font-size:17px}
+  .pick{grid-template-columns:34px minmax(0,1fr); gap:8px; padding:12px}
+  .pick .pick-head{gap:4px 8px}
+  .pick .pick-price{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .pick .pick-price b{display:inline; font-size:18px}
+  /* 비중 설명 문장은 섹션 끝 안내(sec-note)와 같은 문장 — 카드마다 되풀이하지 않는다 */
+  .pick .weight-note{display:none}
+  .pick .weight{margin-top:8px}
+  .pick .hold-strip{padding:4px 8px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* 배지는 한 줄 말줄임(전체 문구는 title·상세에) — 카드 머리가 3줄로 늘지 않게 */
+  .pick .pick-tags .badge{max-width:46%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 7px}
+  .pick .pick-tags .gl-q{display:none}
+  .pick .px-when{font-size:11.5px}
+  .pick .plan .cell b{font-size:15px}
+  .pick .weight-head b{font-size:15px}
+  .pick .pick-why>summary{min-height:28px}
+}
+.side-group{margin:10px 12px 2px; font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--muted)}
+.tabbar .tb span svg{width:20px; height:20px}
+/* 스토리 슬롯(홈) · 테마 레이더(탐색) */
+.story-slot{margin:0 0 10px; padding:8px 12px; border:1px dashed var(--line); border-radius:var(--radius-sm); background:var(--surface)}
+.story-slot h2{font-size:15px; margin:0 0 2px}
+.story-slot p{margin:0; font-size:12.5px; color:var(--muted)}
+/* v6 W4 스토리·리그 */
+.story-slot .story-main{font-weight:800; color:var(--accent-2)}
+.story-slot .story-more{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.league{margin-top:6px; padding-top:6px; border-top:1px dashed var(--line)}  /* 홈 1,600px 예산 안 */
+.league .lg-q{color:var(--text)}
+.lg-btns{display:flex; align-items:center; gap:8px; margin:4px 0 2px}
+.lg-b{min-height:36px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); font-weight:800; cursor:pointer; color:inherit}
+.lg-b.on{outline:2px solid var(--accent-2)}
+.lg-state{font-size:12px; color:var(--muted)}
+.league .lg-rule{font-size:11px}
+.st-title{font-size:20px; margin:10px 0 4px}
+.st-nodes{margin:12px 0; padding-left:20px}
+.st-nodes li{margin:0 0 10px}
+.st-nodes li p{margin:2px 0}
+.st-nodes li small{color:var(--muted); font-size:11.5px}
+.st-links{display:flex; flex-wrap:wrap; gap:6px}
+.st-links a{display:inline-flex; align-items:center; min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:8px; font-weight:700}
+.league-my{margin-top:14px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm)}
+.league-my h3{font-size:15px; margin:0 0 4px}
+.league-my h3 em{font-size:11px; font-style:normal; color:var(--muted); margin-left:6px}
+.lg-tbl{width:100%; font-size:12.5px; border-collapse:collapse}
+.lg-tbl td,.lg-tbl th{padding:4px 6px; border-bottom:1px solid var(--line); text-align:left}
+.theme-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.theme-card{padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface)}
+.theme-card h4{margin:0 0 4px; font-size:14px}
+.theme-card .tc-n{display:flex; gap:10px; font-size:12.5px}
+.theme-card ul{margin:6px 0 0; padding:0; list-style:none; font-size:12.5px}
+.theme-card small{color:var(--muted); font-size:11.5px}
+@media (max-width:900px){ .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 카드 다이어트 — 근거는 한 줄 접기, 상세 허브 링크 묶음 */
+.pick-why>summary{cursor:pointer; font-size:12.5px; color:var(--muted); min-height:32px; display:flex; align-items:center}
+.pick-more{display:inline; font-size:12.5px; font-weight:700; color:var(--accent-2)}
+.d-hub .hub-links{display:flex; flex-wrap:wrap; gap:6px}
+.d-hub .hub-links a,.d-hub .hub-links span{display:inline-flex; align-items:center; min-height:36px; padding:0 10px;
+  border:1px solid var(--line); border-radius:8px; font-size:12.5px; font-weight:700}
+.d-hub .hub-links span{color:var(--muted); border-style:dashed}
+@media (max-width:760px){ .d-hub .hub-links a{min-height:44px} }
 
 /* ── 모바일 하단 탭 (5개) ───────────────────────────────── */
 @media (max-width:900px){
@@ -1710,4 +1788,21 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
   .topbar .wrap{padding:0 12px}
   .brand{font-size:15px}
   .brand .logo{width:26px; height:26px}
+}
+
+/* ── v6 W1(2026-11-30) 360px 폭 — L1 3번째 카드 하단이 뷰포트(780)를 63px 넘던 것을 줄인다.
+   터치 영역 44px 는 그대로 두고 여백·부제 줄 수만 줄인다(부제는 2줄까지, 나머지는 말줄임). ── */
+@media (max-width:380px){
+  .hero{padding:4px 0 8px}
+  .hero-pills{margin-bottom:4px}
+  .hero h1{font-size:20px; margin-bottom:4px}
+  .hero h1 .h1-sub{font-size:13px}
+  .l1-board{gap:6px; margin-bottom:8px}
+  .l1-card{gap:2px; padding:6px 10px 3px}
+  .l1-head h2{font-size:14px}
+  .l1-verdict{font-size:14px}
+  .l1-sub{font-size:12px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .l1-num{padding:4px 6px}
+  .l1-row{padding:1px 0}
+  .l1-links{gap:6px}
 }
