@@ -89,9 +89,22 @@
   });
 
   /* 6) 크로스 점프 — 화면 안 링크는 부드럽게 이동하고 대상 카드를 1.5초 강조한다 */
+  /* v5 P1-1(2026-11-30) 접힌 L2 섹션 자동 펼침 — 해시·사이드 메뉴·통합 검색·뒤로가기가 모두 jumpTo 를 지나므로 여기 한 곳에서 연다.
+     대상을 감싼 <details>(L2 접기·보는 법·타임라인)를 바깥까지 전부 열고, 대상이 섹션 자체(#calendar)나
+     섹션 앞 별칭(#top5)이면 그 섹션의 L2 접기를 연다. 히어로(#top)는 L1 상황판이 곧 본문이라 열지 않는다. */
+  function openFolds(el) {
+    var d = el.parentElement ? el.parentElement.closest('details') : null;
+    while (d) { d.open = true; d = d.parentElement ? d.parentElement.closest('details') : null; }
+    if (!el.closest('details.l2-fold')) {
+      var sec = el.closest('section.l2');
+      var f = sec ? sec.querySelector('details.l2-fold') : null;
+      if (f) f.open = true;
+    }
+  }
   function jumpTo(id) {
     var el = document.getElementById(id);
     if (!el) return false;
+    openFolds(el);
     if (el.tagName === 'DETAILS') el.open = true;
     var top = el.getBoundingClientRect().top + window.pageYOffset - 72;
     try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
@@ -1010,6 +1023,9 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     try { sessionStorage.setItem(K.ex, exTab); } catch (e) {}
+    // v5 P1-1: 탐색 탭으로 섹션 하나만 볼 때는 그 섹션의 L2 접기를 펼친다(제목만 덩그러니 남지 않게)
+    var f = $('#' + exTab + ' details.l2-fold');
+    if (f) f.open = true;
   }
 
   function setScreen(name) {
@@ -1023,6 +1039,8 @@
     });
     if (name === 'explore' && cur !== 'explore') applyExplore(exTab);
     if (name === 'explore') window.scrollTo(0, 0);
+    // v5 P1-1: 관심 화면(하단 탭·L1 '관심 →')은 관심 섹션만 보이므로 접기를 펼친다
+    if (name === 'watch' && $('#fold-watch')) $('#fold-watch').open = true;
   }
 
   $$('.ex-tab').forEach(function (b) {
@@ -1304,6 +1322,8 @@
           '<span class="rw-chg ' + cls(i && i.chg) + '">' + (i && i.chg != null ? pct2(i.chg) : '') + '</span></a>';
       }).join('');
     }
+    // v5 P1-1: 관심·계획·조건이 바뀌면 L1 '오늘 확인할 것'과 관심 섹션 요약 줄도 같은 상태로 다시 그린다
+    paintWatchBits();
   }
 
   $$('#watch-tabs button').forEach(function (b) {
@@ -1763,6 +1783,251 @@
                  hs: choseong(e.name), d: iso.slice(5).replace('-', '/'),
                  cal: calIdx[iso] != null ? calIdx[iso] : -1 });
     });
+  })();
+
+  /* ══ v5 P1(2026-11-30) ════════════════════════════════════════════
+     17) L1 3질문 상황판 · L2 요약 줄 · 용어 툴팁
+     · 새 점수·새 지표를 만들지 않는다 — site-data 에 이미 있는 필드와 그 단순 비교만 쓴다.
+     · 값이 없으면 '—'(0 으로 대체하지 않음). 같은 지표는 한 필드에서만 읽는다(P0 bindSingleSource 원칙).
+     ═══════════════════════════════════════════════════════════════ */
+  function isNum(v) { return v != null && v !== '' && !isNaN(v); }
+  function sgnPct(v, d) { return isNum(v) ? (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(d == null ? 2 : d) + '%' : '—'; }
+  function sgnNum(v) { return isNum(v) ? (v > 0 ? '+' : (v < 0 ? '−' : '')) + won(Math.abs(v)) : '—'; }
+  // 억 원 단위 값 → '25.0조' (잔액)
+  function joShort(v) { return isNum(v) ? (Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + '조' : won(v) + '억') : '—'; }
+  // 억 원 단위 증감 → '+2조 2,781억' · '−8,617억' (섹션 머리 칩과 같은 표기)
+  function joEok(v) {
+    if (!isNum(v)) return '—';
+    var a = Math.abs(Math.round(v)), jo = Math.floor(a / 10000), eok = a % 10000;
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + (jo ? jo + '조' + (eok ? ' ' + won(eok) + '억' : '') : won(eok) + '억');
+  }
+  function mdShort(s) { var m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[2]) + '/' + Number(m[3]) : '—'; }
+  function setL(key, html) { $$('[data-l1="' + key + '"]').forEach(function (el) { el.innerHTML = html; }); }
+  function setL2(key, html) { $$('[data-l2="' + key + '"]').forEach(function (el) { el.innerHTML = html; }); }
+  function mcard(k) { return (((DATA.market || {}).cards) || []).filter(function (c) { return c && c.key === k; })[0] || null; }
+  function cellHtml(label, value, sub, tone) {
+    return '<div class="l1-num"><span>' + esc(label) + '</span><b class="' + (tone || '') + '">' + value +
+      (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</b></div>';
+  }
+  function rowHtml(label, value, verdict, tone) {
+    return '<div class="l1-row"><span>' + label + '</span><b>' + value + '</b><i class="' + (tone || '') + '">' + esc(verdict || '') + '</i></div>';
+  }
+
+  /* ① 오늘 장 분위기 — 결론은 longshort.headline, 국면은 longshort 에서만(picks[].regime 은 종목별 값이라 쓰지 않음) */
+  function paintMood() {
+    var ls = DATA.longshort || {}, kr = (DATA.market || {}).kr || {};
+    var K = kr.KOSPI || {}, Q = kr.KOSDAQ || {}, V = mcard('VIX'), KC = mcard('KOSPI');
+    setL('mood-asof', KC && KC.as_of ? '기준 ' + esc(KC.as_of) : '기준 —');
+    setL('mood-head', esc(ls.headline || '—'));
+    setL('mood-nums',
+      cellHtml('코스피', sgnPct(K.pct), '', cls(K.pct)) +
+      cellHtml('코스닥', sgnPct(Q.pct), '', cls(Q.pct)) +
+      // VIX 는 칸이 좁아 등락률을 이름 줄에 붙인다(값 줄이 잘리지 않게)
+      cellHtml('VIX ' + (V ? sgnPct(V.pct) : ''), V && isNum(V.value) ? Number(V.value).toFixed(V.digits == null ? 2 : V.digits) : '—', ''));
+    var wv = (DATA.whale || {}).verdict;
+    setL('mood-sub', wv ? '큰손 유동성 · ' + esc(wv) : '—');
+  }
+
+  /* ② 내 계좌 위험도 — 계좌 값은 없다. 공개 지표 3개를 각자 데이터가 말하는 그대로 판정하고,
+     종합은 합성 점수 없이 '가장 강한 신호 1개'를 인용한다. 강도는 판정 단계(변동성 낮음0·보통1·높음2 / 빚투 완화0·경계1 /
+     공매도 부담 완화0·부담 확대1)로만 비교하고, 같으면 변동성 → 빚투 → 공매도 순서로 앞의 것을 고른다. */
+  function paintRisk() {
+    var V = mcard('VIX');
+    var liq = ((DATA.extra || {}).liquidity) || {};
+    var sk = ((((DATA.short || {}).markets) || []).filter(function (m) { return m && m.market === 'KOSPI'; })[0]) || {};
+    var ax = [];
+    var vOk = V && isNum(V.value);
+    var vLv = !vOk ? null : (V.value < 20 ? 0 : (V.value < 30 ? 1 : 2));
+    var vWord = vLv == null ? '—' : ['낮음', '보통', '높음'][vLv];
+    var vBand = vLv == null ? '' : ['20 미만', '20~30 구간', '30 이상'][vLv];
+    ax.push({ lv: vLv, quote: vOk ? vWord + ' — 변동성 ' + Number(V.value).toFixed(2) + '(' + vBand + ')' : null,
+      row: rowHtml('변동성 <small>' + esc(mdShort(V && V.as_of)) + '</small>',
+        vOk ? Number(V.value).toFixed(2) + ' <small>(' + sgnPct(V.pct) + ')</small>' : '—', vWord,
+        vLv == null ? '' : ['t-ok', 't-warn', 't-bad'][vLv]) });
+    var cOk = isNum(liq.credit) && isNum(liq.credit_5d);
+    var cLv = !cOk ? null : (liq.credit_5d < 0 ? 0 : (liq.credit_5d > 0 ? 1 : null));
+    var cWord = cLv == null ? '—' : ['완화', '경계'][cLv];
+    ax.push({ lv: cLv, quote: cLv == null ? null : cWord + ' — 빚투(신용융자) 5일 ' + joEok(liq.credit_5d),
+      row: rowHtml('빚투<button type="button" class="gl-q" data-gloss="credit" aria-label="신용융자 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button> <small>' + esc(mdShort(liq.date)) + '</small>',
+        cOk ? joShort(liq.credit) + ' · 5일 ' + joEok(liq.credit_5d) : '—', cWord, cLv == null ? '' : ['t-ok', 't-warn'][cLv]) });
+    var sOk = isNum(sk.ratio) && isNum(sk.avg20);
+    var sLv = !sOk ? null : (sk.ratio < sk.avg20 ? 0 : (sk.ratio > sk.avg20 ? 1 : null));
+    var sWord = sLv == null ? '—' : ['부담 완화', '부담 확대'][sLv];
+    ax.push({ lv: sLv, quote: sLv == null ? null : sWord + ' — 코스피 공매도 ' + Number(sk.ratio).toFixed(2) + '%(20일 평균 ' + Number(sk.avg20).toFixed(2) + '%)',
+      row: rowHtml('공매도<button type="button" class="gl-q" data-gloss="short" aria-label="공매도 비중 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button> <small>' + esc(mdShort((DATA.short || {}).as_of)) + '</small>',
+        sOk ? Number(sk.ratio).toFixed(2) + '% · 20일 평균 ' + Number(sk.avg20).toFixed(2) + '%' : '—', sWord, sLv == null ? '' : ['t-ok', 't-warn'][sLv]) });
+    setL('risk-nums', ax.map(function (a) { return a.row; }).join(''));
+    // 하나라도 비면 종합도 '—'(지시서 §2-2)
+    var full = ax.every(function (a) { return a.lv != null && a.quote; });
+    var top = null;
+    if (full) ax.forEach(function (a) { if (!top || a.lv > top.lv) top = a; });
+    setL('risk-head', top ? '위험도: ' + esc(top.quote) : '위험도: —');
+  }
+
+  /* ③ 오늘 확인할 것 — 행동 지시가 아니라 확인 항목. 새 계산 없이 이미 있는 값만 모은다. */
+  function nextEvent() {
+    var now = Date.now(), best = null;
+    ((DATA.schedule) || []).forEach(function (e) {
+      if (!e || Number(e.importance) !== 3 || !e.announce_at) return;   // 발표 시각(또는 날짜)이 없는 이벤트는 쓰지 않는다
+      var s = String(e.announce_at);
+      var t = Date.parse(s.indexOf('T') > -1 ? s : s + 'T23:59:59+09:00');
+      if (isNaN(t) || t < now) return;
+      if (!best || t < best.t) best = { t: t, e: e };
+    });
+    return best && best.e;
+  }
+  function paintCheck() {
+    var ev = nextEvent();
+    setL('check-head', ev ? esc(ev.name) : '예정된 중요 발표 —');
+    var sp = ((DATA.scorecard || {}).picks) || {};
+    // 관심 탭 '가격 조건'이 이미 계산한 상태(alertState)를 그대로 센다 — 새 판정 없음
+    var hit = alerts.filter(function (a) { return alertState(a, pxOf(a.code)).k === 'on'; }).length;
+    setL('check-nums',
+      rowHtml('발표', ev && ev.announce_label ? esc(ev.announce_label) : '—', '중요도 3', 't-warn') +
+      rowHtml('관심 조건', '조건 충족 ' + hit + '건', '가격 조건 ' + alerts.length + '개', '') +
+      rowHtml('성적표', isNum(sp.graded) && isNum(sp.pending) ? '채점 ' + sp.graded + '건 · 대기 ' + sp.pending + '건' : '—', '코스피100', ''));
+  }
+
+  /* L2 요약 줄 — 섹션마다 핵심 수치 2개(데이터 필드 그대로) */
+  function paintL2() {
+    var ls = DATA.longshort || {}, NQ = mcard('NQ');
+    setL2('top', '나스닥100 선물 <b>' + (NQ && isNum(NQ.value) ? won(NQ.value, NQ.digits || 0) : '—') + '</b> ' + (NQ ? sgnPct(NQ.pct) : '') +
+      ' · 매크로 <b>롱 ' + (isNum(ls.long) ? ls.long : '—') + ' : 숏 ' + (isNum(ls.short) ? ls.short : '—') + '</b>');
+    setL2('guide', '지표 <b>' + $$('#guide .g30-item').length + '개</b> · 항목마다 ‘? 보는 법’ 3줄 요약');
+    var sp = ((DATA.scorecard || {}).picks) || {};
+    setL2('scorecard', '코스피100 방향 적중 <b>' + (isNum(sp.hit_close) ? sp.hit_close + '/' + sp.graded + '건' : '—') + '</b> · 가상 체결 <b>' +
+      (isNum(sp.hit) ? sp.hit + '/' + sp.graded + '건' : '—') + '</b> · 대기 ' + (isNum(sp.pending) ? sp.pending + '건' : '—'));
+    var rg = ((DATA.relay || {}).regions) || [];
+    var r0 = rg[0], r1 = rg[rg.length - 1];
+    setL2('global', r0 ? esc(r0.label) + ' <b>' + sgnPct(r0.avg_pct) + '</b> → ' + esc(r1.label) + ' <b>' + sgnPct(r1.avg_pct) + '</b>' : '—');
+    var cal = DATA.calendar || {};
+    setL2('calendar', '지난 결과 <b>' + ((cal.history || []).length) + '일</b> · 조건부 콜·풋 <b>' + ((cal.future || []).length) + '일</b>');
+    var pk = DATA.picks || [];
+    setL2('picks', pk.length ? '<b>' + pk.length + '종목</b> · 1위 ' + esc(pk[0].name) + ' <b class="' + cls(pk[0].chg) + '">' + sgnPct(pk[0].chg) + '</b>' : '—');
+    var inf = ((DATA.sectors || {}).inflow) || [];
+    setL2('sectors', inf.length > 1 ? '유입 1위 ' + esc(inf[0].name) + ' <b>' + sgnPct(inf[0].chg) + '</b> · 2위 ' + esc(inf[1].name) + ' <b>' + sgnPct(inf[1].chg) + '</b>' : '—');
+    var sk = ((((DATA.short || {}).markets) || []).filter(function (m) { return m && m.market === 'KOSPI'; })[0]) || {};
+    setL2('flow', '외인+기관 <b>' + joEok((DATA.flow || {}).total_eok) + '</b> · 코스피 공매도 <b>' + (isNum(sk.ratio) ? Number(sk.ratio).toFixed(2) + '%' : '—') + '</b>');
+    var et = DATA.etf || {}, a1 = (et.an1 || [])[0], a2 = (et.an2 || [])[0];
+    setL2('etf', (a1 ? '거래대금형 ' + esc(a1.name) + ' <b>' + sgnPct(a1.change_pct) + '</b>' : '—') + ' · ' +
+      (a2 ? '집중형 ' + esc(a2.name) + ' <b>' + sgnPct(a2.change_pct) + '</b>' : '—'));
+    var ct = DATA.content || {};
+    setL2('content', '영상 <b>' + ((ct.items || []).length) + '편</b> · 분석 글 <b>' + ((ct.blogs || []).length + (ct.pending || []).length) + '편</b>');
+  }
+  function paintWatchBits() {
+    try { paintCheck(); } catch (e) {}
+    var c = counts();
+    setL2('watch', '관심 <b>' + c.w + '</b> · 투자계획 <b>' + c.p + '</b> · 가격 조건 <b>' + c.a + '</b> · 이 브라우저에만 저장');
+  }
+  try { paintMood(); } catch (e) { window.__errs.push('L1 mood: ' + e.message); }
+  try { paintRisk(); } catch (e) { window.__errs.push('L1 risk: ' + e.message); }
+  try { paintL2(); } catch (e) { window.__errs.push('L2: ' + e.message); }
+
+  /* 접힘 상태를 섹션 여백에 반영(접힌 섹션은 한 줄 카드처럼 촘촘하게). 상태는 저장하지 않는다 —
+     새로 열면 첫 화면은 언제나 압축 상태(첫 방문자 기준). */
+  $$('details.l2-fold').forEach(function (d) {
+    var s = d.closest('section');
+    function sync() { if (s) s.classList.toggle('l2-open', d.open); }
+    d.addEventListener('toggle', sync);
+    sync();
+  });
+
+  /* ── 18) P1-2 용어 툴팁 — 정의는 여기 한 곳. 숫자·수치는 넣지 않는다(기간 상수 '20일'·'1·5거래일' 제외) ── */
+  var GLOSSARY = {
+    mdd: ['MDD(최대 낙폭)', '건별 가상 체결 수익률을 신호 순서대로 누적했을 때, 고점에서 가장 크게 떨어진 폭입니다.'],
+    stop: ['무효가', '가격이 닿으면 그 시나리오가 틀린 것으로 보는 가격, 곧 신호가 깨지는 선입니다. ATR 손절밴드와는 다른 값입니다.'],
+    atr: ['ATR 손절밴드', '최근 20일 평균 변동폭(ATR)으로 잡은 참고 손절 폭입니다. 변동성 기준이라 무효가와 다른 값입니다.'],
+    rr: ['손익비', '목표가까지의 이익 폭을 무효가까지의 손실 폭으로 나눈 값입니다. 클수록 잃을 폭에 비해 얻을 폭이 큽니다.'],
+    ev: ['EV(기대값)', '채점이 끝난 건의 수익률을 평균한 값, 곧 건당 평균 수익률입니다.'],
+    alpha: ['α(초과수익률)', '같은 기간 코스피 단순 수익률을 뺀 값입니다. 위험을 조정한 값은 아닙니다.'],
+    tn: ['T+1 · T+5', '신호가 나온 뒤 1거래일·5거래일이 지난 시점의 결과로 채점한다는 뜻입니다.'],
+    pcr: ['풋/콜 비율', '풋(하락 베팅)을 콜(상승 베팅)로 나눈 비율입니다. 낮을수록 콜이 더 많이 쌓인 상태입니다.'],
+    stress: ['신용 스트레스', '하이일드(고위험 회사채) 금리가 얼마나 급하게 올랐는지를 한 점수로 압축한 신용 경계 지표입니다. 높을수록 경계합니다.'],
+    credit: ['신용융자(빚투)', '증권사에서 돈을 빌려 주식을 산 잔액입니다. 줄면 나중에 쏟아질 매물 부담이 가벼워집니다.'],
+    deposit: ['투자자 예탁금', '주식을 사려고 증권계좌에 대기 중인 현금입니다. 늘수록 매수 여력이 큽니다.'],
+    short: ['공매도 비중', '그날 거래량 가운데 공매도로 거래된 비율입니다. 시장 평균보다 높으면 하락 베팅이 몰린 상태입니다.'],
+    cover: ['숏커버', '공매도 비중이 줄어드는 흐름입니다. 빌려 판 주식을 되사서 갚는 움직임이라 가격 상승을 뒷받침할 수 있습니다.'],
+    netliq: ['순유동성', '시중에 풀린 유동성에서 흡수 요인을 뺀 순액입니다. 4주 증감으로 확장·축소를 판단합니다.'],
+    macro: ['매크로 방향 점수', '금리·물가·고용 같은 매크로 재료를 롱·숏 두 방향에 나눠 준 점수입니다. 두 점수를 더하면 만점이며 확률이 아닙니다.']
+  };
+  MR.GLOSSARY = GLOSSARY;   // 검증용 노출
+  (function glossary() {
+    var tip = document.createElement('div');
+    tip.id = 'glTip'; tip.className = 'gl-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+    document.body.appendChild(tip);
+    // 화면 읽기용 정의 — 버튼에 포커스가 가면 aria-describedby 로 바로 읽힌다(툴팁을 열지 않아도)
+    var defs = document.createElement('div');
+    defs.id = 'glDefs'; defs.hidden = true;
+    defs.innerHTML = Object.keys(GLOSSARY).map(function (k) {
+      return '<span id="gld-' + k + '">' + esc(GLOSSARY[k][0] + ' — ' + GLOSSARY[k][1]) + '</span>';
+    }).join('');
+    document.body.appendChild(defs);
+    function wire() {
+      $$('[data-gloss]').forEach(function (b) {
+        var k = b.getAttribute('data-gloss');
+        if (GLOSSARY[k]) b.setAttribute('aria-describedby', 'gld-' + k);
+      });
+    }
+    wire();
+    var cur = null, mode = '';
+    function place(b) {
+      var r = b.getBoundingClientRect();
+      tip.hidden = false;
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), Math.max(8, vw - w - 8));
+      var y = r.bottom + 6;
+      if (y + h > vh - 8) y = Math.max(8, r.top - h - 6);
+      tip.style.left = Math.round(x) + 'px';
+      tip.style.top = Math.round(y) + 'px';
+    }
+    function open(b, how) {
+      var g = GLOSSARY[b.getAttribute('data-gloss')];
+      if (!g) return;
+      if (cur && cur !== b) close();            // 동시에 열리는 툴팁은 1개
+      cur = b; mode = how;
+      tip.innerHTML = '<b>' + esc(g[0]) + '</b>' + esc(g[1]);
+      b.setAttribute('aria-expanded', 'true');
+      place(b);
+    }
+    function close() {
+      if (!cur) return;
+      cur.setAttribute('aria-expanded', 'false');
+      cur = null; mode = '';
+      tip.hidden = true;
+    }
+    MR.glossaryClose = close;
+    // 탭·클릭(모바일·키보드 Enter 포함): 열기/닫기 고정. 바깥을 누르면 닫는다.
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-gloss]') : null;
+      if (b) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (cur === b && mode === 'pin') close(); else open(b, 'pin');
+        return;
+      }
+      if (cur && !tip.contains(ev.target)) close();
+    }, true);
+    // PC 호버: 마우스가 올라가면 열고 벗어나면 닫는다(클릭으로 고정한 것은 유지)
+    var fine = window.matchMedia ? window.matchMedia('(hover:hover) and (pointer:fine)') : { matches: false };
+    document.addEventListener('mouseover', function (ev) {
+      if (!fine.matches || mode === 'pin') return;
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-gloss]') : null;
+      if (b && b !== cur) open(b, 'hover');
+    });
+    document.addEventListener('mouseout', function (ev) {
+      if (mode !== 'hover' || !cur) return;
+      if (ev.relatedTarget && cur.contains(ev.relatedTarget)) return;
+      if (ev.target === cur || cur.contains(ev.target)) close();
+    });
+    // Esc: 툴팁이 열려 있으면 툴팁만 닫고 버튼으로 포커스를 돌린다(모달·시트는 그대로)
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !cur) return;
+      var b = cur; close();
+      try { b.focus(); } catch (e) {}
+      ev.stopPropagation();
+    }, true);
+    window.addEventListener('scroll', function () { if (cur) place(cur); }, { passive: true });
+    window.addEventListener('resize', close);
   })();
 
   /* ── 16) 초기 상태 ─────────────────────────────────────── */
