@@ -1,6 +1,6 @@
 # WEB-20261129-v5-p1 결과
 
-결론 1줄: P1 4건(P1-1 첫 화면 압축·L2 접기, P1-2 용어 툴팁 15종, P1-3 모바일 44px, P1-4 tabular-nums 전수)을 PR #6(`boss/web/261129-v5-p1`, 커밋 `203b6aa`)으로 검수·머지했고, 1440·390·360 × 라이트·다크 6조합 렌더와 동작 검증을 통과했습니다. 생성기 패치는 이 문서와 별도 문서(`v5p1_generator_patch.md`)로 넘깁니다.
+결론 1줄: P1 4건(P1-1 첫 화면 압축·L2 접기, P1-2 용어 툴팁 15종, P1-3 모바일 44px, P1-4 tabular-nums 전수)을 PR #6(`boss/web/261129-v5-p1`, 커밋 `203b6aa`)으로 검수·머지했고(머지 커밋 `330adb3` · 원격 브랜치 삭제 · 라이브 200 확인), 1440·390·360 × 라이트·다크 6조합 렌더와 동작 검증을 통과했습니다. 생성기 패치는 이 문서와 별도 문서(`v5p1_generator_patch.md`)로 넘깁니다.
 
 생성기 경고: 생성기(`pickle-quant-ops/scripts/build_public_site.py`) 미반영 시 다음 평일 18:30 자동 발행에서 덮어써진다.
 
@@ -65,8 +65,8 @@
 - 중요도 3 이벤트가 하나도 없을 때 L1 ③의 `중요도 3` 라벨이 그대로 남는 가장자리 표기(값은 `—`).
 
 ## 남은 일
-- 생성기(`scripts/build_public_site.py`)에 이 변경 반영 — 미반영 시 다음 평일 18:30 자동 발행에서 덮어써짐.
-- 자동 발행 1회 뒤 P1 화면 재확인.
+- ~~생성기(`scripts/build_public_site.py`)에 이 변경 반영~~ → **완료**: `moncstl/pickle-quant-ops` PR #41 머지(머지 커밋 `55aae2d`, `scripts/build_public_site.py` + `scripts/site_v5p1.{css,js}`). 클라우드 실사용본 `work/build_public_site.py`·`work/site_v5p1.*` 동기화 완료. 머지된 사이트와 대조해 `styles.css`·`app.js`·`sw.js`가 생성기 산출물과 바이트 동일함을 확인.
+- 자동 발행 1회 뒤 P1 화면 재확인(다음 평일 18:30).
 
 ## P2로 넘김
 - 360 폭 L1 세 번째 카드의 첫 화면 노출(카드 여백·`l1-sub` 1줄 압축으로 640→약 580px 가능).
