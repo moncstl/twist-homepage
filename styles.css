@@ -1575,3 +1575,139 @@ body.detail-open .appshell,body.detail-open .rightrail,body.detail-open .sidenav
 }
 /* 히어로 우측 열을 300px 로 줄이면서 '2026-11-27' 날짜가 두 줄로 쪼개지지 않게 고정 */
 .ref-date{white-space:nowrap}
+
+/* ══════════════════════════════════════════════════════════════════
+   v5 P1(2026-11-30) — 첫 화면 압축 · 용어 툴팁 · 모바일 44px · 숫자 고정폭
+   · 색은 기존 토큰만 쓴다(새 토큰 2개도 기존 값에서 가져옴). 12px 미만 글자 없음.
+   ══════════════════════════════════════════════════════════════════ */
+/* L1 판정 글자 토큰 — 초록 '낮음·완화'는 라이트에서 --ok(#0E8A66)가 옅은 면 위 4.5:1 에 못 미쳐 P0 글로벌 모드의 짙은 초록을 쓴다 */
+:root{ --l1-ok-ink:var(--ok); --l1-warn-ink:var(--st-lag-ink); }
+html[data-theme="light"]{ --l1-ok-ink:#0B6E52; }
+
+/* ── P1-1 히어로 압축: 알약 → h1(한 줄) → L1 상황판 → L2 '지수·매크로 상세' 접기 ── */
+.hero{padding:20px 0 16px}
+.hero-pills{margin-bottom:10px}
+.hero h1{font-size:clamp(24px,2.5vw,32px); margin-bottom:12px}
+@media (min-width:761px){
+  /* PC 는 부제까지 한 줄로 — <br> 은 지우지 않고 화면에서만 접는다 */
+  .hero h1 br{display:none}
+  .hero h1 .h1-sub{margin-left:10px}
+}
+
+/* L1 상황판 — PC(>760) 3단 / 모바일(≤760) 1단 */
+.l1-board{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 12px}
+.l1-card{display:flex; flex-direction:column; gap:6px; min-width:0; padding:12px 14px;
+  border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); box-shadow:var(--shadow)}
+.l1-head{display:flex; align-items:baseline; justify-content:space-between; gap:2px 10px; flex-wrap:wrap}
+.l1-head h2{font-size:15px; display:flex; align-items:center; gap:7px; letter-spacing:-.02em}
+.l1-n{display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:12px; font-weight:850;
+  color:var(--text); background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.l1-asof,.l1-tag{font-size:12px; color:var(--muted); font-weight:650}
+.l1-verdict{font-size:15px; font-weight:800; line-height:1.35; color:var(--text);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.l1-sub{font-size:12.5px; color:var(--muted); line-height:1.4}
+.l1-nums{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+.l1-num{min-width:0; padding:5px 8px; border-radius:9px; background:var(--surface-2); border:1px solid var(--line-soft)}
+.l1-num span{display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.l1-num b{display:block; font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text)}
+.l1-num b small{font-size:12px; font-weight:700; color:var(--muted)}
+/* 위험 신호·확인 항목은 한 줄 한 축(축 이름 · 값 · 판정) */
+.l1-nums.rows{grid-template-columns:minmax(0,1fr); gap:3px}
+.l1-row{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:baseline; gap:8px;
+  padding:3px 0; border-top:1px dashed var(--line-soft); font-size:12.5px}
+.l1-row:first-child{border-top:0}
+.l1-row>span{color:var(--muted); white-space:nowrap}
+.l1-row>span small{font-size:12px}
+.l1-row>b{font-weight:750; color:var(--text); min-width:0}
+.l1-row>i{font-style:normal; font-size:12px; font-weight:800; white-space:nowrap; color:var(--muted)}
+.l1-card .up{color:var(--ink-up)} .l1-card .down{color:var(--ink-down)}
+.l1-card .t-ok{color:var(--l1-ok-ink)} .l1-card .t-warn{color:var(--l1-warn-ink)} .l1-card .t-bad{color:var(--ink-up)}
+.l1-links{display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:2px}
+.l1-links a{display:inline-flex; align-items:center; min-height:32px; padding:0 10px; border-radius:8px;
+  border:1px solid var(--line); font-size:12.5px; font-weight:700; color:var(--accent-2)}
+.l1-links a:hover{border-color:var(--accent-2)}
+
+/* ── P1-1 L2 접기: 제목 + 요약 1줄은 항상 보이고 본문은 첫 방문 시 접힘 ── */
+.section.l2{padding:5px 0; border-bottom:0; background:none; scroll-margin-top:72px}
+.section.l2.l2-open{padding:22px 0 40px; border-bottom:1px solid var(--line-soft)}
+.section.l2:first-of-type{padding-top:10px}
+.l2-fold{border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:color-mix(in srgb,var(--surface) 72%,transparent)}
+.l2-fold[open]{border-color:transparent; background:none}
+.l2-sum{list-style:none; cursor:pointer; display:flex; align-items:center; flex-wrap:wrap; gap:2px 14px;
+  min-height:52px; padding:8px 14px; border-radius:var(--radius-sm)}
+.l2-sum::-webkit-details-marker{display:none}
+.l2-sum:hover{background:color-mix(in srgb,var(--surface) 90%,transparent)}
+.l2-sum h2.l2-h{font-size:16px; display:flex; align-items:center; gap:9px; margin:0; letter-spacing:-.02em}
+.l2-sum h2.l2-h .sico{width:28px; height:28px; border-radius:9px}
+.l2-sum h2.l2-h .hd-note{font-size:12px}
+.l2-line{flex:1 1 240px; min-width:0; font-size:12.5px; color:var(--muted); font-weight:650; line-height:1.45}
+.l2-line b{color:var(--text); font-weight:800}
+.l2-more{margin-left:auto; font-size:12px; font-weight:750; color:var(--accent-2); white-space:nowrap}
+.l2-more::after{content:'펼치기 ▾'}
+.l2-fold[open]>.l2-sum .l2-more::after{content:'접기 ▴'}
+.l2-fold[open]>.l2-sum{padding-left:0; padding-right:0; margin-bottom:10px}
+.l2-fold[open]>.l2-sum h2.l2-h{font-size:clamp(20px,2.3vw,26px)}
+.l2-body{padding:0}
+.hero-fold{margin-top:2px}
+.hero-fold[open]>.l2-sum h2.l2-h{font-size:16px}
+
+/* ── P1-2 용어 툴팁 '?' — 정의는 app.js GLOSSARY 한 곳, 상자는 페이지에 1개 ── */
+.gl-q{position:relative; isolation:isolate; display:inline-grid; place-items:center; width:18px; height:18px;
+  margin:0 2px 0 4px; padding:0; vertical-align:1px; border-radius:50%; border:1px solid var(--line);
+  background:var(--surface-2); color:var(--muted); font:800 12px/1 var(--font); cursor:help; flex:none}
+.gl-q:hover,.gl-q[aria-expanded="true"]{color:var(--text); border-color:var(--accent-2)}
+.gl-tip[hidden]{display:none}
+.gl-tip{position:fixed; z-index:95; left:0; top:0; max-width:min(300px,calc(100vw - 24px)); padding:10px 12px;
+  border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--text);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.7); font-size:13px; line-height:1.55; font-weight:550}
+.gl-tip b{display:block; font-size:12.5px; font-weight:800; margin-bottom:2px; color:var(--text)}
+
+/* ── P1-4 숫자 고정폭 — 기본값을 상속으로 깔고(새로 그리는 JS 값까지 자동), 문장 영역만 비례폭으로 돌린다 ──
+   P0 선택자 목록(위)은 그대로 둔다. 'tnum' 기능 설정 같은 중복 수단은 만들지 않는다. */
+body,button,input,select,textarea{font-variant-numeric:tabular-nums}
+.lead,.mini-note,.note,.g-body,.g30-card p,.sec-head p,.card-head p{font-variant-numeric:normal}
+.lead .chg,.mini-note .num,.mini-note .chg{font-variant-numeric:tabular-nums}
+
+/* ── P1-3 모바일(≤760px) 터치 영역 44px — PC 밀도는 건드리지 않는다 ── */
+@media (max-width:760px){
+  .l1-board{grid-template-columns:minmax(0,1fr); gap:8px; margin-bottom:10px}
+  .l1-card{gap:4px; padding:9px 12px 6px}
+  .l1-row{padding:2px 0}
+  .l1-links{padding-top:0}
+  .l1-links a{min-height:44px; min-width:44px; padding:0 12px}
+  .hero{padding:8px 0 12px}
+  .hero-pills{margin-bottom:6px}
+  .hero h1{font-size:24px; margin-bottom:8px}
+  .hero h1 .h1-sub{font-size:15px}
+
+  .iconbtn{width:44px; height:44px; flex:0 0 44px}
+  /* 아이콘 버튼을 44px 로 키운 만큼 상단바 간격을 줄여 가로 넘침을 막는다(버튼 사이 간격은 8px 유지) */
+  .topbar .wrap{gap:8px}
+  .top-actions{gap:8px; margin-left:auto}
+  .brand{min-width:0; gap:8px}
+  .brand em{letter-spacing:.12em}
+  .cal-views{gap:8px}
+  .cal-v{min-height:44px; min-width:44px}
+  .ds-toggle{min-height:44px}
+  .pick-userbar{gap:8px}
+  .pick-userbar button{min-height:44px; min-width:44px}
+  .rail-ev .ics-btn{min-height:44px; min-width:44px}
+  .guide>summary,.tl-fold>summary,.sheet .guide summary{min-height:44px; display:flex; align-items:center}
+  .seg-tabs,.exbar-in,.wp-actions,.user-tools{gap:8px}
+  .wp-actions .btn{min-height:44px}
+  .l2-sum{min-height:52px}
+  /* 고정폭 숫자는 비례폭보다 조금 넓다 — 한 줄 고정 칩이 360px 에서 1px 넘치지 않게 줄바꿈을 허용 */
+  .asof-chip{white-space:normal; max-width:100%; border-radius:12px}
+  /* '?' — 보이는 원은 20px 그대로, 실제 버튼 상자만 44px(음수 여백으로 줄 높이는 그대로) */
+  .gl-q{width:44px; height:44px; margin:-13px -11px -13px -9px; border:0; background:none; vertical-align:middle}
+  .gl-q::before{content:''; position:absolute; left:50%; top:50%; width:20px; height:20px; transform:translate(-50%,-50%);
+    border-radius:50%; border:1px solid var(--line); background:var(--surface-2); z-index:-1}
+  .gl-q:hover::before,.gl-q[aria-expanded="true"]::before{border-color:var(--accent-2)}
+}
+@media (max-width:380px){
+  /* 360px 폭: 상단바 좌우 여백·로고만 줄인다(글자 12px 하한 유지) */
+  .topbar .wrap{padding:0 12px}
+  .brand{font-size:15px}
+  .brand .logo{width:26px; height:26px}
+}
