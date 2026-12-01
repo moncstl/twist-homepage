@@ -1,0 +1,110 @@
+# 세상을비틀다 — 시장 레이더 (https://moncstl.github.io/twist-the-world/)
+# 2026-12-01: AI 학습·요약·재배포 크롤러 차단 (스크래핑 방어 3중 중 ①)
+# 이 사이트는 사람이 직접 읽는 공개 대시보드입니다. 자동 수집·재배포는 허용하지 않습니다.
+
+User-agent: *
+Allow: /
+
+# AI 크롤러 — 차단
+User-agent: GPTBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: ChatGPT-User
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: OAI-SearchBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: ClaudeBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Claude-Web
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: anthropic-ai
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: CCBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: PerplexityBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Perplexity-User
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Google-Extended
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Bytespider
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Amazonbot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Meta-ExternalFetcher
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Applebot-Extended
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: cohere-ai
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: YouBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Diffbot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: omgili
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Timpibot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: ImagesiftBot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: AI2Bot
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Ai2Bot-Dolma
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: Scrapy
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: SemrushBot-OCOB
+Disallow: /
+
+# AI 크롤러 — 차단
+User-agent: MJ12bot
+Disallow: /
