@@ -2915,3 +2915,90 @@
 
   init();
 })();
+
+// === 2CH_ACTION_AND_PHOTO_WATCH_V1 ===
+```js
+(function () {
+    'use strict';
+
+    // 1. Dashboard Metrics Interaction
+    function initDashboardInteractions() {
+        const selectors = [
+            '[data-l1="mood-nums"]',
+            '[data-l1="risk-nums"]',
+            '[data-l1="check-nums"]',
+            '.stat-grid .stat',
+            '.l1-verdict'
+        ];
+
+        function resolveHash(text) {
+            if (!text) return null;
+            if (text.includes('코스피')) return '#detail/index/KOSPI';
+            if (text.includes('코스닥')) return '#detail/index/KOSDAQ';
+            if (text.includes('VIX') || text.includes('변동성') || text.includes('나스닥')) return '#global';
+            if (text.includes('빚투') || text.includes('신용') || text.includes('공매도')) return '#flow';
+            if (text.includes('유동성') || text.includes('큰손')) return '#whale';
+            if (text.includes('성적표') || text.includes('채점')) return '#scorecard';
+            if (text.includes('조건') || text.includes('관심')) return '#watch';
+            if (text.includes('발표') || text.includes('일정') || text.includes('구매관리자')) return '#calendar';
+            return null;
+        }
+
+        function processElements() {
+            selectors.forEach(function (selector) {
+                var elements = document.querySelectorAll(selector);
+                elements.forEach(function (el) {
+                    if (el.classList.contains('is-actionable')) return;
+
+                    var text = el.textContent || '';
+                    var targetHash = resolveHash(text);
+
+                    // Special case for .stat-grid .stat
+                    if (el.classList.contains('stat')) {
+                        var rowLink = el.querySelector('a.row-link');
+                        if (rowLink && rowLink.getAttribute('href')) {
+                            el.dataset.actionHref = rowLink.getAttribute('href');
+                        } else if (!targetHash) {
+                            el.dataset.actionHref = '#global';
+                        }
+                    }
+
+                    if (targetHash && !el.dataset.actionHref) {
+                        el.dataset.actionHref = targetHash;
+                    }
+
+                    if (el.dataset.actionHref) {
+                        el.classList.add('is-actionable');
+                        if (!el._hasActionClick) {
+                            el._hasActionClick = true;
+                            el.addEventListener('click', function (e) {
+                                var href = el.dataset.actionHref;
+                                if (href) {
+                                    if (href.startsWith('#')) {
+                                        location.hash = href;
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                    } else {
+                                        location.href = href;
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+            });
+        }
+
+        processElements();
+        setTimeout(processElements, 300);
+        setTimeout(processElements, 1000);
+
+        var observer = new MutationObserver(function () {
+            processElements();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    // 2. Watch Photo Batch Register Feature
+    function initWatchPhotoBox() {
+        var stockDict = {

@@ -2180,3 +2180,142 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
   margin-bottom: 0.35rem;
 }
 
+/* === 2CH_ACTION_AND_PHOTO_WATCH_V1 === */
+```css
+/* -------------------------------------------------
+   Editorial Paper‑Light Theme
+   Background: #FAF8F3
+   Text:       #1E1D1A
+   Accent:     #8A2B1F
+   Border:     #E6E2D8
+   ------------------------------------------------- */
+
+:root {
+    --bg-main:    #FAF8F3;
+    --text-main:  #1E1D1A;
+    --accent:     #8A2B1F;
+    --border:     #E6E2D8;
+    --chip-border:#DDD8CE;
+    --chip-bg-hover:#F2EFE7;
+    --radius:4px;
+    --transition:0.2s ease-in-out;
+}
+
+/* -------------------------------------------------
+   1️⃣ Actionable chips / rows
+   ------------------------------------------------- */
+.is-actionable,
+.l1-action-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    margin: 0.25rem 0;
+    background: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--chip-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+}
+
+/* tiny arrow indicator */
+.is-actionable::after,
+.l1-action-chip::after {
+    content: "→";
+    font-size: 0.85em;
+    margin-left: 0.5rem;
+    opacity: 0.6;
+    transition: var(--transition);
+}
+
+/* hover / focus state */
+.is-actionable:hover,
+.l1-action-chip:hover,
+.is-actionable:focus,
+.l1-action-chip:focus {
+    background: var(--chip-bg-hover);
+    border-color: var(--accent);
+    outline: none;
+}
+
+.is-actionable:hover::after,
+.l1-action-chip:hover::after,
+.is-actionable:focus::after,
+.l1-action-chip:focus::after {
+    opacity: 1;
+    transform: translateX(2px);
+}
+
+/* -------------------------------------------------
+   2️⃣ Watch Photo Card
+   ------------------------------------------------- */
+.watch-photo-box,
+#watchPhotoBox {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+}
+
+/* Dropzone */
+.watch-dropzone {
+    border: 2px dashed var(--chip-border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-main);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+/* Hover highlight for dropzone */
+.watch-dropzone:hover,
+.watch-dropzone:focus-within {
+    border-color: var(--accent);
+    background: var(--chip-bg-hover);
+}
+
+/* Photo preview */
+#watchPhotoPreview {
+    display: block;
+    max-width: 100%;
+    max-height: 180px;
+    margin: 0.5rem auto;
+    object-fit: contain;
+    border-radius: var(--radius);
+}
+
+/* Detected list – flex wrap chips with checkboxes */
+.watch-detected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* Individual chip inside the list */
+.watch-detected-list .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    background: var(--bg-main);
+    border: 1px solid var(--chip-border);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+}
+
+/* Checkbox inside chip */
+.watch-detected-list .chip input[type="checkbox"] {
+    margin-right: 0.35rem;
+}
+
+/* Primary button */
+#btnBatchAddWatch {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: var(--
