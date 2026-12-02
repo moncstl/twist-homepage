@@ -1,19 +1,23 @@
 
-/* ── 토큰 ─────────────────────────────────────────────── */
+/* ── 토큰 (v6.2 A안 — 에디토리얼 페이퍼 라이트 독자 아이덴티티) ── */
 :root{
-  --bg:#10151F; --bg-soft:#141B28; --surface:#1B2331; --surface-2:#161E2A;
-  --line:#2A3446; --line-soft:#232C3B; --text:#F1F5F9; --muted:#A1AEC1;
-  --accent:#4CBF9B; --accent-2:#78A9ED; --up:#EF8585; --down:#78A9ED;
-  --warn:#F2B669; --ok:#4CBF9B; --long:#4CBF9B; --short:#EF9F7A;
-  --radius:16px; --radius-sm:12px;
-  --shadow:0 18px 40px -24px rgba(0,0,0,.8);
+  /* A안: 종이 질감의 담백한 리서치 데스크 룩 */
+  --bg:#FAF8F3; --bg-soft:#F3EFE6; --surface:#FFFFFF; --surface-2:#F5F2EA;
+  --line:#DED9CD; --line-soft:#E8E4DA; --text:#16191C; --muted:#4B5259;
+  --accent:#8A2B1F; --accent-2:#1D4ED8; --up:#B3261E; --down:#1D4ED8;
+  --warn:#8A5600; --ok:#0E8A66; --long:#0E8A66; --short:#B3261E;
+  --radius:4px; --radius-sm:2px;
+  --shadow:0 2px 8px -2px rgba(22,25,28,.08), 0 1px 3px 0 rgba(22,25,28,.04);
   --font:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif;
-  /* v5 P0(2026-11-29) 상태 칩·배지 잉크 토큰 — 다크는 기존 색(6.2~8.8:1)을 그대로 쓴다. */
-  --ink-up:var(--up); --ink-down:var(--down);
-  --st-lag-ink:#F2B669; --st-lag-bg:transparent; --st-lag-line:rgba(242,182,105,.45);
-  --st-conf-ink:#78A9ED; --st-conf-bg:transparent; --st-conf-line:rgba(120,169,237,.45);
-  --hit-n-ink:#FFC9CF; --hit-n-bg:rgba(255,93,108,.18); --hit-n-line:rgba(255,93,108,.5);
-  --grade-a-ink:#04120c; --grade-a-bg:var(--accent);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: 'tnum';
+  font-feature-settings: 'tnum';
+
+  --ink-up:#B3261E; --ink-down:#1D4ED8;
+  --st-lag-ink:#8A5600; --st-lag-bg:rgba(138,86,0,.08); --st-lag-line:rgba(138,86,0,.25);
+  --st-conf-ink:#1D4ED8; --st-conf-bg:rgba(29,78,216,.08); --st-conf-line:rgba(29,78,216,.25);
+  --hit-n-ink:#B3261E; --hit-n-bg:rgba(179,38,30,.08); --hit-n-line:rgba(179,38,30,.25);
+  --grade-a-ink:#FFFFFF; --grade-a-bg:#8A2B1F;
 }
 html[data-theme="light"]{
   --bg:#F4F6FA; --bg-soft:#EDF1F7; --surface:#ffffff; --surface-2:#F8FAFD;
