@@ -2768,3 +2768,150 @@
 
   updateUI();
 })();
+
+
+// [2채널 무료 직원 구현] 대가 38사 인터랙션 · 모달 · 콤보 MTF 드로어
+(function() {
+  // 기본 데이터 폴백 (요청 실패 시 사용)
+  const fallbackGurus = [
+    { rank: 1, name: "워런 버핏", fund: "버크셔 해서웨이", badge: "가치투자", type: "가치", ytd_return_pct: 25.4, vs_ai: "AI 대비 -9.4%", top_holdings: ["AAPL", "BAC", "AXP"], cik: "0001067983", aum: "$350B" },
+    { rank: 2, name: "레이 달리오", fund: "브릿지워터", badge: "퀀트/매크로", type: "퀀트", ytd_return_pct: 38.2, vs_ai: "AI 대비 +3.4%", top_holdings: ["SPY", "VWO", "GLD"], cik: "0001350694", aum: "$150B" }
+  ];
+
+  // DOM 요소 참조
+  const grid = document.querySelector("#guruGrid");
+  const filterGroup = document.querySelector("#guruFilterGroup");
+  const modal = document.querySelector("#guruModal");
+  const modalClose = document.querySelector("#guruModalClose");
+  const modalBadge = document.querySelector("#guruModalBadge");
+  const modalTitle = document.querySelector("#guruModalTitle");
+  const modalSub = document.querySelector("#guruModalSub");
+  const modalBody = document.querySelector("#guruModalBody");
+
+  let gurusData = [];
+  let currentFilter = "all";
+
+  // 데이터 로드 및 초기화
+  async function init() {
+    try {
+      const res = await fetch("./data/guru_battleground.json");
+      if (!res.ok) throw new Error("Network response was not ok");
+      const json = await res.json();
+      gurusData = json.gurus || json;
+    } catch (e) {
+      gurusData = fallbackGurus;
+    }
+    renderGurus(gurusData);
+    setupEvents();
+  }
+
+  // 구루 카드 렌더링
+  function renderGurus(data) {
+    if (!grid) return;
+    grid.innerHTML = data.map((g, idx) => `
+      <button type="button" class="guru-card actionable" data-idx="${gurusData.indexOf(g)}">
+        <div class="guru-hd">
+          <span class="guru-rank">${g.rank}위</span>
+          <div class="guru-info">
+            <h3>${g.name}</h3>
+            <span>${g.fund}</span>
+          </div>
+          <span class="guru-badge">${g.badge}</span>
+        </div>
+        <div class="guru-metrics">
+          <div class="gm-row">YTD 수익률 <strong>+${g.ytd_return_pct}%</strong></div>
+          <div class="gm-row">AI 대비 <span>${g.vs_ai}</span></div>
+        </div>
+        <div class="guru-holdings">
+          ${g.top_holdings.map(h => `<span class="holding-badge">${h}</span>`).join("")}
+        </div>
+        <div class="guru-action-ft">상세 분석 · AI 대결 비교 →</div>
+      </button>
+    `).join("");
+  }
+
+  // 필터링 로직
+  function filterGurus(filter) {
+    currentFilter = filter;
+    return gurusData.filter(g => {
+      if (filter === "quant") return g.type.includes("퀀트") || g.type.includes("헤지");
+      if (filter === "value") return g.type.includes("가치") || g.type.includes("국부") || g.type.includes("연기금");
+      if (filter === "ai_win") return g.ytd_return_pct < 34.8;
+      return true;
+    });
+  }
+
+  // 이벤트 리스너 설정
+  function setupEvents() {
+    // 3. 필터 버튼 클릭 이벤트
+    if (filterGroup) {
+      filterGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-guru-filter]");
+        if (!btn) return;
+        filterGroup.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filterType = btn.getAttribute("data-guru-filter");
+        renderGurus(filterGurus(filterType));
+      });
+    }
+
+    // 4. 구루 카드 클릭 시 모달 오픈
+    if (grid) {
+      grid.addEventListener("click", (e) => {
+        const card = e.target.closest(".guru-card");
+        if (!card) return;
+        const idx = card.getAttribute("data-idx");
+        const g = gurusData[idx];
+        if (!g || !modal) return;
+
+        if (modalBadge) modalBadge.textContent = g.badge;
+        if (modalTitle) modalTitle.textContent = g.name;
+        if (modalSub) modalSub.textContent = g.fund;
+        if (modalBody) {
+          const aumStr = g.aum_usd_b ? `$${g.aum_usd_b}B` : (g.aum || "집계 중");
+          modalBody.innerHTML = `
+            <div style="display:grid;gap:0.6rem;font-size:0.9rem;">
+              <div><strong>SEC 13F CIK:</strong> <code>${g.cik || "-"}</code></div>
+              <div><strong>운용 규모(AUM):</strong> ${aumStr}</div>
+              <div><strong>YTD 수익률:</strong> <strong style="color:#8A2B1F;">+${g.ytd_return_pct}%</strong> (${g.vs_ai})</div>
+              <div><strong>전략 구분:</strong> ${g.type}</div>
+              <div><strong>핵심 보유 종목 (클릭 시 TOP5 이동):</strong>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
+                  ${(g.top_holdings || []).map(h => `<a href="#top5" class="etf-pill modal-jump">${h} →</a>`).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+          modalBody.querySelectorAll('.modal-jump').forEach(a => {
+            a.addEventListener('click', () => { modal.hidden = true; });
+          });
+        }
+        modal.hidden = false;
+      });
+    }
+
+    // 5. 모달 닫기 (버튼 또는 백드롭)
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal || (modalClose && modalClose.contains(e.target))) {
+          modal.hidden = true;
+        }
+      });
+    }
+
+    // 6. 타점 펼치기/접기 토글
+    document.addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest(".btn-expand-mtf");
+      if (!toggleBtn) return;
+      const stock = toggleBtn.getAttribute("data-stock");
+      const targetEl = document.getElementById("mtf-" + stock);
+      if (targetEl) {
+        targetEl.hidden = !targetEl.hidden;
+        const sub = toggleBtn.querySelector(".m-sub");
+        if (sub) sub.textContent = targetEl.hidden ? "(타점 펼치기 ▾)" : "(타점 접기 ▴)";
+      }
+    });
+  }
+
+  init();
+})();
