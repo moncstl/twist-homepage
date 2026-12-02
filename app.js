@@ -2981,3 +2981,52 @@
     document.addEventListener('mr:data', processDom);
   } catch (e) {}
 })();
+
+// === 2CH_PICKS_AND_STOCKS_ACTION_V3 ===
+(function(){
+  try {
+    function bindPicks() {
+      document.querySelectorAll('.pick').forEach(function(el) {
+        if (el.dataset.pickBound) return;
+        el.dataset.pickBound = '1';
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', function(e) {
+          if (e.target.closest('details, summary, button.gl-q, a')) return;
+          var code = '';
+          var idMatch = (el.id || '').match(/pick-(\d+)/);
+          if (idMatch) code = idMatch[1];
+          if (!code) {
+            var link = el.querySelector('a.row-link');
+            if (link) {
+              var href = link.getAttribute('href') || '';
+              var m = href.match(/stock\/(\d+)/);
+              if (m) code = m[1];
+            }
+          }
+          if (code) location.hash = '#detail/stock/' + code;
+        });
+      });
+
+      document.querySelectorAll('tr[data-code], [data-entity^="stock:"]').forEach(function(el) {
+        if (el.dataset.entityBound) return;
+        el.dataset.entityBound = '1';
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', function(e) {
+          if (e.target.closest('a, button')) return;
+          var code = el.getAttribute('data-code');
+          if (!code && el.hasAttribute('data-entity')) {
+            var m = (el.getAttribute('data-entity') || '').match(/stock:(\d+)/i);
+            if (m) code = m[1];
+          }
+          if (code) location.hash = '#detail/stock/' + code;
+        });
+      });
+    }
+
+    bindPicks();
+    setTimeout(bindPicks, 500);
+    setTimeout(bindPicks, 1500);
+    window.addEventListener('hashchange', function(){ setTimeout(bindPicks, 200); });
+    document.addEventListener('mr:data', function(){ setTimeout(bindPicks, 200); });
+  } catch (e) {}
+})();

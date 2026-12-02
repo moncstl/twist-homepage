@@ -2190,3 +2190,14 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 .l1-num:hover, .l1-row:hover { background: rgba(138, 43, 31, 0.06); outline: 1px solid rgba(138, 43, 31, 0.2); }
 .stat-grid .stat { cursor: pointer; }
 .stat-grid .stat:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-color: #8A2B1F; }
+
+/* === 2CH_PICKS_AND_STOCKS_ACTION_V3 === */
+.pick { cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease; }
+.pick:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.07) !important; border-color: #8A2B1F !important; }
+.pick:active { transform: scale(0.995); }
+.pick-head h3 a.row-link { color: #8A2B1F; text-decoration: underline; text-underline-offset: 3px; }
+.pick-tags .badge { cursor: pointer; }
+.plan .cell { cursor: pointer; border-radius: 3px; }
+.plan .cell:hover { background: rgba(138,43,31,0.04); }
+tr[data-code]:hover, [data-entity^="stock:"]:hover { background: rgba(138,43,31,0.04); }
+
