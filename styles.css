@@ -2182,3 +2182,11 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 
 /* === 2CH_ACTION_AND_PHOTO_WATCH_V1 === */
 
+/* === 2CH_EVERY_OBJECT_ACTION_V2 === */
+.act-object { cursor: pointer; transition: transform .1s, background-color .15s, box-shadow .15s; }
+.act-object:hover { background: rgba(138, 43, 31, 0.05) !important; outline: 1px solid rgba(138, 43, 31, 0.25); border-radius: 4px; }
+.act-object:active { transform: scale(0.99); }
+.l1-num, .l1-row { cursor: pointer; border-radius: 4px; padding: 2px 4px; }
+.l1-num:hover, .l1-row:hover { background: rgba(138, 43, 31, 0.06); outline: 1px solid rgba(138, 43, 31, 0.2); }
+.stat-grid .stat { cursor: pointer; }
+.stat-grid .stat:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-color: #8A2B1F; }

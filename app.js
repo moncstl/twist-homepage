@@ -2918,3 +2918,66 @@
 
 // === 2CH_ACTION_AND_PHOTO_WATCH_V1 ===
 
+// === 2CH_EVERY_OBJECT_ACTION_V2 ===
+(function() {
+  try {
+    const style = document.createElement('style');
+    style.textContent = '.act-object { cursor: pointer !important; position: relative; transition: opacity 0.2s; } .act-object:hover { opacity: 0.8; }';
+    document.head.appendChild(style);
+
+    const makeAction = (el, hash) => {
+      if (!el || el.dataset.actApplied) return;
+      el.dataset.actApplied = 'true';
+      el.classList.add('act-object');
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return;
+        window.location.hash = hash;
+      });
+    };
+
+    const processDom = () => {
+      try {
+        document.querySelectorAll('.l1-board .l1-num, .l1-board .l1-row, .l1-board .l1-card').forEach(el => {
+          const t = el.textContent || '';
+          if (/코스피/i.test(t)) makeAction(el, '#detail/index/KOSPI');
+          else if (/코스닥/i.test(t)) makeAction(el, '#detail/index/KOSDAQ');
+          else if (/VIX|변동성|나스닥/i.test(t)) makeAction(el, '#global');
+          else if (/빚투|신용|공매도/i.test(t)) makeAction(el, '#flow');
+          else if (/유동성|큰손/i.test(t)) makeAction(el, '#whale');
+          else if (/성적표|채점/i.test(t)) makeAction(el, '#scorecard');
+          else if (/조건|관심/i.test(t)) makeAction(el, '#watch');
+          else if (/발표|일정/i.test(t)) makeAction(el, '#calendar');
+          else makeAction(el, '#scorecard');
+        });
+
+        document.querySelectorAll('.stat-grid .stat').forEach(el => {
+          const link = el.querySelector('a.row-link');
+          if (link && link.getAttribute('href')) {
+            makeAction(el, link.getAttribute('href'));
+          } else {
+            makeAction(el, '#global');
+          }
+        });
+
+        const stockRegex = /\b(삼성전자|SK하이닉스|현대차|기아|LG유플러스|[0-9]{6})\b/g;
+        document.querySelectorAll('td, li, span, div').forEach(el => {
+          if (el.children.length === 0 && stockRegex.test(el.textContent) && !el.closest('a')) {
+            const match = el.textContent.match(stockRegex);
+            if (match) {
+              makeAction(el, `#detail/stock/${match[0]}`);
+            }
+          }
+        });
+      } catch (e) {}
+    };
+
+    let tries = 0;
+    const timer = setInterval(() => {
+      processDom();
+      if (++tries >= 10) clearInterval(timer);
+    }, 500);
+
+    window.addEventListener('hashchange', processDom);
+    document.addEventListener('mr:data', processDom);
+  } catch (e) {}
+})();
