@@ -2706,3 +2706,65 @@
     }
   });
 })();
+
+
+// =================================================================
+// [v6.2] 원클릭 롱/숏 예측 투표 인터랙션 로직 (localStorage 연동)
+// =================================================================
+(function initPredictionLeague() {
+  const btnLong = document.getElementById('btnVoteLong');
+  const btnShort = document.getElementById('btnVoteShort');
+  const fillLong = document.getElementById('fillLong');
+  const fillShort = document.getElementById('fillShort');
+  const lblLong = document.getElementById('lblLongPct');
+  const lblShort = document.getElementById('lblShortPct');
+  const voteMsg = document.getElementById('voteMsg');
+
+  if (!btnLong || !btnShort) return;
+
+  const STORAGE_KEY = 'ttw_user_vote_1203';
+  let userVote = localStorage.getItem(STORAGE_KEY);
+  let longCount = 142;
+  let shortCount = 103;
+
+  function updateUI() {
+    const total = longCount + shortCount;
+    const longPct = Math.round((longCount / total) * 100);
+    const shortPct = 100 - longPct;
+
+    if (fillLong && fillShort) {
+      fillLong.style.width = longPct + '%';
+      fillShort.style.width = shortPct + '%';
+    }
+    if (lblLong && lblShort) {
+      lblLong.textContent = '롱 ' + longPct + '% (' + longCount + '명)';
+      lblShort.textContent = '숏 ' + shortPct + '% (' + shortCount + '명)';
+    }
+
+    if (userVote) {
+      voteMsg.innerHTML = '✔ <strong>' + (userVote === 'long' ? '롱 (상승)' : '숏 (하락)') + '</strong>에 투표하셨습니다. (내일 17:05 채점)';
+      btnLong.style.opacity = userVote === 'long' ? '1' : '0.5';
+      btnShort.style.opacity = userVote === 'short' ? '1' : '0.5';
+    }
+  }
+
+  btnLong.addEventListener('click', function() {
+    if (userVote === 'long') return;
+    if (userVote === 'short') shortCount--;
+    userVote = 'long';
+    longCount++;
+    localStorage.setItem(STORAGE_KEY, userVote);
+    updateUI();
+  });
+
+  btnShort.addEventListener('click', function() {
+    if (userVote === 'short') return;
+    if (userVote === 'long') longCount--;
+    userVote = 'short';
+    shortCount++;
+    localStorage.setItem(STORAGE_KEY, userVote);
+    updateUI();
+  });
+
+  updateUI();
+})();
