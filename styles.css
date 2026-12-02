@@ -2016,3 +2016,9 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 .kpi-v { display: block; font-size: 1.3rem; font-weight: 800; font-family: monospace; }
 .kpi-s { display: block; font-size: 0.72rem; color: #8A8173; margin-top: 0.2rem; }
 .score-note { font-size: 0.75rem; color: #8A8173; margin-top: 1rem; text-align: right; }
+
+.section-embed {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--paper-border-strong, #8C8273);
+}
