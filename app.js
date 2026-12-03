@@ -785,7 +785,7 @@
       + '</div></section>';
 
     /* 공매도 5/20일 */
-    h += '<section class="card d-card"><h3>공매도 5·20일 추이 <em>' + esc(sh.date || '') + ' 기준</em></h3>'
+    h += '<section class="card d-card" id="sec-short"><h3>공매도 5·20일 추이 <em>' + esc(sh.date || '') + ' 기준</em></h3>'
       + '<div class="d-kv">'
       + kv('공매도 비중', sh.ratio != null ? sh.ratio.toFixed(2) + '%' : '—', '거래량 기준')
       + kv('5일 변화', '<span class="' + cls(sh.chg5) + '">' + pp(sh.chg5) + '</span>', '비중 증감')
@@ -818,7 +818,7 @@
 
     /* 연관 ETF */
     if ((d.etfs || []).length) {
-      h += '<section class="card d-card wide"><h3>연관 ETF <em>구성 비중 상위</em></h3><div class="d-chips">';
+      h += '<section class="card d-card wide" id="sec-etf"><h3>연관 ETF <em>구성 비중 상위</em></h3><div class="d-chips">';
       d.etfs.forEach(function (e) {
         h += '<a class="d-chip" href="#detail/etf/' + esc(e[0]) + '"><b>' + esc(e[1]) + '</b>'
           + '<span>' + (e[2] != null ? e[2].toFixed(2) + '%' : '') + '</span>'
@@ -878,7 +878,7 @@
     if ((d.sectors || []).length) {
       h += '<section class="card d-card wide"><h3>연관 섹터 흐름 <em>' + esc(d.flow_date || '') + '</em></h3><div class="d-chips">';
       d.sectors.forEach(function (x) {
-        h += '<a class="d-chip" href="#sectors"><b>' + esc(x.n) + '</b>'
+        h += '<a class="d-chip" href="#detail/sector/' + esc(encodeURIComponent(x.n)) + '"><b>' + esc(x.n) + '</b>'
           + (x.chg != null ? '<span class="' + cls(x.chg) + '">' + pct2(x.chg) + '</span>' : '')
           + (x.score != null ? '<em>자금점수 ' + x.score.toFixed(0) + '</em>' : '') + picta(x.state) + '</a>';
       });
@@ -943,13 +943,76 @@
       + kv('큰손 순유동성', wh.value != null ? won(wh.value) + 'bn$' : '—', wh.chg4w != null ? '4주 ' + (wh.chg4w > 0 ? '+' : '') + won(wh.chg4w) + 'bn$' : '')
       + '</div><div class="d-chips" style="margin-top:10px">'
       + '<a class="d-chip" href="#global">🌍 글로벌 릴레이</a><a class="d-chip" href="#top">롱·숏 게이지</a>'
+      + (function () {
+          var extra = '';
+          var evs = ((DATA.calendar || {}).events || []).slice(0, 2);
+          evs.forEach(function (ev) {
+            extra += '<a class="d-chip" href="#calendar">📅 ' + esc(ev.name || ev.title || '주요 일정') + ' (' + esc(ev.date || '') + ')</a>';
+          });
+          var secs = ((DATA.sectors || {}).sectors || []).slice(0, 2);
+          secs.forEach(function (sc) {
+            var sn = sc.name || sc.n || '';
+            if (sn) extra += '<a class="d-chip" href="#detail/sector/' + esc(encodeURIComponent(sn)) + '">🏷️ 강세 업종 · ' + esc(sn) + '</a>';
+          });
+          return extra;
+        })()
       + '<a class="d-chip" href="#sectors">섹터 레이더</a><a class="d-chip" href="#scorecard">성적표</a></div></section>';
 
     h += '</div></div>';
     return h;
   }
 
-  function openDetail(kind, code) {
+  var _savedScrollY = 0;
+
+  function renderSector(sectorKey) {
+    var sectorName = sectorKey;
+    try { sectorName = decodeURIComponent(sectorKey); } catch (e) {}
+    var matchedStocks = [];
+    Object.keys(DET.stocks || {}).forEach(function (c) {
+      var st = DET.stocks[c];
+      if (st && st.sec === sectorName) matchedStocks.push(st);
+    });
+    var matchedEtfs = [];
+    Object.keys(DET.etfs || {}).forEach(function (ec) {
+      var et = DET.etfs[ec];
+      if (et && Array.isArray(et.sectors) && et.sectors.some(function (x) { return x.n === sectorName; })) {
+        matchedEtfs.push(et);
+      }
+    });
+    var baseDate = (matchedStocks[0] && matchedStocks[0].d) || (matchedEtfs[0] && matchedEtfs[0].d) || '';
+    var h = '<div class="wrap d-wrap"><div class="d-top">'
+      + '<button class="d-back" type="button" data-dback="1">← 돌아가기</button>'
+      + '<div class="d-title"><h2>' + esc(sectorName) + '<span class="code">업종 상세</span></h2>'
+      + '<div class="d-sub">같은 업종 소속 (객체 기준)' + (baseDate ? ' · ' + esc(baseDate) + ' 기준' : '') + '</div></div>'
+      + '</div><div class="d-grid">';
+    h += '<section class="card d-card wide"><h3>소속 종목 <em>' + matchedStocks.length + '종목 · 클릭 시 종목 상세</em></h3><div class="d-chips">';
+    h += matchedStocks.length ? matchedStocks.map(function (st) {
+      return '<a class="d-chip" href="#detail/stock/' + esc(st.c) + '"><b>' + esc(st.n) + '</b>'
+        + '<span>' + (st.px != null ? won(st.px) + '원' : '') + '</span>'
+        + '<em class="' + cls(st.chg) + '">' + pct2(st.chg) + '</em></a>';
+    }).join('') : '<p class="d-hint">해당 업종 소속 종목 데이터가 없습니다.</p>';
+    h += '</div></section>';
+    h += '<section class="card d-card wide"><h3>관련 ETF <em>' + matchedEtfs.length + '개 · 왕복 연결</em></h3><div class="d-chips">';
+    h += matchedEtfs.length ? matchedEtfs.map(function (et) {
+      return '<a class="d-chip" href="#detail/etf/' + esc(et.c) + '"><b>' + esc(et.n) + '</b>'
+        + '<em class="' + cls(et.chg) + '">' + pct2(et.chg) + '</em></a>';
+    }).join('') : '<p class="d-hint">관련 ETF 데이터가 없습니다.</p>';
+    h += '</div></section></div></div>';
+    return h;
+  }
+
+  function focusDetailSection(sec) {
+    if (!sec || !dRoot) return;
+    var el = dRoot.querySelector('#sec-' + sec);
+    if (!el) return;
+    setTimeout(function () {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('d-sec-focus');
+      setTimeout(function () { el.classList.remove('d-sec-focus'); }, 1800);
+    }, 60);
+  }
+
+  function openDetail(kind, code, sec) {
     if (!dRoot) return;
     // v6 W2: 상세·타임라인은 data/detail.json·board.json 에 있다 — 처음 열 때 1회 받고 다시 그린다
     if (!PART_OK.detail || !PART_OK.board) {
@@ -959,15 +1022,17 @@
       Promise.all([loadPart('detail'), loadPart('board')]).then(function (ok) {
         var still = location.hash.indexOf('#detail/' + kind + '/' + code) === 0;
         if (!still) return;
-        if (ok[0] && ok[1]) { openDetail(kind, code); }
+        if (ok[0] && ok[1]) { openDetail(kind, code, sec); }
         else { dRoot.innerHTML = '<div class="wrap d-wrap">' + partFailHtml(ok[0] ? 'board' : 'detail') + '</div>'; }
       });
       return;
     }
+    if (dRoot.hidden) { _savedScrollY = window.scrollY || 0; }
     if (typeof modalOpen === 'function' && modalOpen()) closeModal();
     var box, html;
     if (kind === 'stock') { box = (DET.stocks || {})[code]; html = box ? renderStock(box) : detailNotFound(kind, code); }
     else if (kind === 'etf') { box = (DET.etfs || {})[code]; html = box ? renderEtf(box) : detailNotFound(kind, code); }
+    else if (kind === 'sector') { box = { n: decodeURIComponent(code) }; html = renderSector(code); }
     else { box = (DET.indices || {})[code]; html = box ? renderIndex(box) : detailNotFound(kind, code); }
     dRoot.innerHTML = html;
     dRoot.hidden = false;
@@ -975,7 +1040,8 @@
     bindCalc(dRoot);
     var back = dRoot.querySelector('[data-dback]');
     if (back) back.addEventListener('click', goBack);
-    window.scrollTo(0, 0);
+    if (typeof updateRailContext === 'function') updateRailContext(kind, code, box);
+    if (sec) { focusDetailSection(sec); } else { window.scrollTo(0, 0); }
     var ttl = box ? (box.n || code) : code;
     document.title = ttl + ' — ' + (DATA.meta || {}).site;
   }
@@ -987,6 +1053,8 @@
       dRoot.innerHTML = '';
       document.body.classList.remove('detail-open');
       document.title = ((DATA.meta || {}).site || '세상을비틀다') + ' — 시장 레이더';
+      if (typeof updateRailContext === 'function') updateRailContext('home', '', null);
+      if (_savedScrollY > 0) { var sy = _savedScrollY; _savedScrollY = 0; setTimeout(function () { window.scrollTo(0, sy); }, 20); }
     }
   }
 
@@ -1005,8 +1073,8 @@
   function routeDetail() {
     var h = '';
     try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (err) { h = ''; }
-    var m = h.match(/^detail\/(stock|etf|index)\/([A-Za-z0-9_-]+)$/);
-    if (m) { openDetail(m[1], m[2]); return true; }
+    var m = h.match(/^detail\/(stock|etf|index|sector)\/([^?]+?)(?:\?sec=([a-z0-9_-]+))?$/);
+    if (m) { openDetail(m[1], m[2], m[3]); return true; }
     var sm = h.match(/^story\/([A-Za-z0-9_:.-]+)$/);
     if (sm) { openStory(sm[1]); return true; }
     closeDetail();
@@ -2724,21 +2792,21 @@
 
   const STORAGE_KEY = 'ttw_user_vote_1203';
   let userVote = localStorage.getItem(STORAGE_KEY);
-  let longCount = 142;
-  let shortCount = 103;
+  let longCount = userVote === 'long' ? 1 : 0;
+  let shortCount = userVote === 'short' ? 1 : 0;
 
   function updateUI() {
     const total = longCount + shortCount;
-    const longPct = Math.round((longCount / total) * 100);
-    const shortPct = 100 - longPct;
+    const longPct = total > 0 ? Math.round((longCount / total) * 100) : 50;
+    const shortPct = total > 0 ? (100 - longPct) : 50;
 
     if (fillLong && fillShort) {
       fillLong.style.width = longPct + '%';
       fillShort.style.width = shortPct + '%';
     }
     if (lblLong && lblShort) {
-      lblLong.textContent = '롱 ' + longPct + '% (' + longCount + '명)';
-      lblShort.textContent = '숏 ' + shortPct + '% (' + shortCount + '명)';
+      lblLong.textContent = userVote === 'long' ? '내 선택: 롱 (상승)' : '롱 (개인 기록 · 예시)';
+      lblShort.textContent = userVote === 'short' ? '내 선택: 숏 (하락)' : '숏 (개인 기록 · 예시)';
     }
 
     if (userVote) {
@@ -3030,3 +3098,61 @@
     document.addEventListener('mr:data', function(){ setTimeout(bindPicks, 200); });
   } catch (e) {}
 })();
+
+// [P0] 홈 콤보 삼성전자 가격을 상세 원본(detail.json)과 동기화
+(function syncComboFromDetail() {
+  var el = document.getElementById('comboSamPrice');
+  if (!el) return;
+  fetch('./data/detail.json')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (det) {
+      var st = det && det.stocks && det.stocks['005930'];
+      if (!st || st.px == null) return;
+      var chg = st.chg != null ? Number(st.chg) : 0;
+      var sign = chg > 0 ? '+' : '';
+      var clsName = chg >= 0 ? 'up-txt' : 'dn-txt';
+      el.innerHTML = Number(st.px).toLocaleString('ko-KR') + '원 <span class="' + clsName + '">(' + sign + chg.toFixed(2) + '%) · ' + (st.d || '') + ' →</span>';
+    })
+    .catch(function () {});
+})();
+
+// [P2] 우측 패널(<aside class="rail">) 대상별 컨텍스트 전환
+function updateRailContext(kind, code, box) {
+  var rail = document.querySelector('aside.rail');
+  if (!rail) return;
+  var card = document.getElementById('railContextCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.className = 'rail-card';
+    card.id = 'railContextCard';
+    rail.insertBefore(card, rail.firstChild);
+  }
+  var title = '다음 일정 · 관심 변화';
+  var links = [];
+  if (kind === 'stock' && box) {
+    title = (box.n || code) + ' · 다음 볼 정보';
+    links.push({ href: '#detail/stock/' + code + '?sec=flow', label: '외인·기관 수급 보기', tag: '수급' });
+    links.push({ href: '#detail/stock/' + code + '?sec=short', label: '공매도 추이 보기', tag: '공매도' });
+    if (box.sec) links.push({ href: '#detail/sector/' + encodeURIComponent(box.sec), label: box.sec + ' 업종 상세', tag: '업종' });
+    if (box.etfs && box.etfs[0]) links.push({ href: '#detail/etf/' + box.etfs[0][0], label: box.etfs[0][1], tag: '대표 ETF' });
+  } else if (kind === 'etf' && box) {
+    title = (box.n || code) + ' · 왕복 연결';
+    if (box.sectors && box.sectors[0]) links.push({ href: '#detail/sector/' + encodeURIComponent(box.sectors[0].n), label: box.sectors[0].n + ' 업종', tag: '업종' });
+    if (box.top10 && box.top10[0] && box.top10[0].c) links.push({ href: '#detail/stock/' + box.top10[0].c, label: box.top10[0].n + ' 상세', tag: '비중 1위' });
+  } else if (kind === 'index') {
+    title = (code || '지수') + ' · 관련 경로';
+    links.push({ href: '#calendar', label: '다음 주요 이벤트', tag: '일정' });
+    links.push({ href: '#sectors', label: '같은 거래일 강세 업종', tag: '업종' });
+  } else if (kind === 'sector') {
+    title = (code || '업종') + ' · 업종 탐색';
+    links.push({ href: '#sectors', label: '전체 섹터 레이더', tag: '목록' });
+  } else {
+    links.push({ href: '#calendar', label: '다음 주요 이벤트 확인', tag: '일정' });
+    links.push({ href: '#detail/index/KOSPI', label: '코스피 상세 흐름', tag: '지수' });
+    links.push({ href: '#detail/stock/005930', label: '삼성전자 상세', tag: '종목' });
+  }
+  card.innerHTML = '<div class="rail-head"><h3>' + title + '</h3><span>대상 연동</span></div>'
+    + '<div class="rail-ctx-list">' + links.map(function (l) {
+      return '<a class="rail-ctx-link" href="' + l.href + '"><span>' + l.label + '</span><em>' + l.tag + '</em></a>';
+    }).join('') + '</div>';
+}
