@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const code=fs.readFileSync(path.join(__dirname,'..','chart.js'),'utf8');
+function element(){
+  return {hidden:true,disabled:false,attrs:{},events:{},dataset:{},textContent:'',setAttribute(k,v){this.attrs[k]=v},
+    addEventListener(k,f){this.events[k]=f},replaceChildren(){},append(){},insertAdjacentHTML() {},
+    click(){assert(!this.disabled);this.events.click?.()}};
+}
+function view(key){
+  const parts=new Map();
+  const node=s=>{if(!parts.has(s))parts.set(s,element());return parts.get(s)};
+  const buttons=['daily','5','10','15','30','60'].map(k=>Object.assign(element(),{dataset:{period:k}}));
+  const root={isConnected:true,dataset:{chart:key},querySelector:node,querySelectorAll:s=>s==='[data-period]'?buttons:[]};
+  node('.candle-plot').clientWidth=390;
+  node('.candle-plot').parentElement={querySelector:node};
+  return {scope:{querySelector:()=>root},node,buttons};
+}
+const bars=Array.from({length:1432},(_,i)=>[new Date(Date.UTC(2026,0,1)+(i*3600000)).toISOString().slice(0,16),10,13,9,11,100]);
+const daily=[['2026-01-01',10,12,9,11,100],['2026-12-03',11,13,10,12,200]];
+const fallback=[['2026-12-01',null,null,null,8,null]];
+let attempt=0, requests=[];
+const context={window:{RadarTechnical:{analyze:()=>({averages:{},bb:[],crosses:[]})}},document:{documentElement:{lang:'en'},createTextNode:String,createElement:element},
+  fetch:async url=>{requests.push(url); if(url.includes('stock-005930')&&++attempt===1)return {ok:false,status:503};
+    if(url.includes('etf-MISSING'))return {ok:false,status:404};
+    return {ok:true,json:async()=>({daily,minute:{'60':bars},zone:'KST'})};}};
+vm.runInNewContext(code,context);
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+(async()=>{
+ const a=view('stock-005930'); context.window.RadarChart.mount(a.scope,{daily:fallback}); await tick();
+ assert.match(a.node('.candle-meta').textContent,/2026-12-01/);
+ assert.equal(a.node('.candle-load-state').hidden,false);
+ a.node('.candle-retry').click(); await tick();
+ assert.match(a.node('.candle-meta').textContent,/2026-12-03/);
+ assert.equal(a.node('.candle-load-state').hidden,true);
+ assert.equal(attempt,2);
+ a.buttons.at(-1).click();
+ assert.match(a.node('.candle-history-meta').textContent,/Window 1 of 6.*1,432/);
+ assert.match(a.node('.candle-meta').textContent,/240개/);
+ for(let i=0;i<5;i++)a.node('[data-history="older"]').click();
+ assert.match(a.node('.candle-meta').textContent,/2026-01-01 00:00.*232개/);
+ assert.equal(a.node('[data-history="older"]').disabled,true);
+ a.node('[data-history="newer"]').click();
+ assert.match(a.node('.candle-history-meta').textContent,/Window 5 of 6/);
+ a.buttons[0].click();assert.equal(a.node('.candle-history').hidden,true);
+ a.buttons.at(-1).click();assert.match(a.node('.candle-history-meta').textContent,/Window 1 of 6/);
+ const b=view('etf-MISSING'); context.window.RadarChart.mount(b.scope,{daily:fallback});await tick();
+ assert.match(b.node('.candle-load-note').textContent,/No full chart/);
+ assert.match(b.node('.candle-meta').textContent,/2026-12-01/);
+ assert(b.buttons.at(-1).disabled);
+ assert(!requests.some(u=>!u.startsWith('data/charts/')));
+ console.log('chart history: 503 + same-page retry, 1432 across six windows, daily reset, 404 fallback passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

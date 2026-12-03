@@ -3,7 +3,31 @@
   const labels = [['daily','일봉 · 1년'], ['5','5분'], ['10','10분'], ['15','15분'], ['30','30분'], ['60','60분']];
   const text=k=>window.RadarLocale?.text(k)||k;
   const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차']];
-  const bundled = new Set(['metric-BTC','metric-VIX']);
+  const PAGE_SIZE = 240;
+  const word=(ko,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ko;
+  function historyPage(data, page) {
+    const pages=Math.max(1,Math.ceil(data.length/PAGE_SIZE));
+    const p=Math.min(pages-1,Math.max(0,page));
+    const end=data.length-p*PAGE_SIZE;
+    return {bars:data.slice(Math.max(0,end-PAGE_SIZE),end),page:p,pages,total:data.length};
+  }
+  function loadChart(key) {
+    if (requests.has(key)) return requests.get(key);
+    const req=fetch('data/charts/'+key+'.json').then(async r=>{
+      if (!r.ok) return {fault:r.status===404?'missing':'failed'};
+      const raw=await r.json();
+      if (!raw||typeof raw!=='object'||Array.isArray(raw)) return {fault:'failed'};
+      const daily=rows(raw.daily,false);
+      const periods=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(raw.minute?.[k],true)]));
+      if (!daily.length&&!Object.values(periods).some(x=>x.length)) return {fault:'failed'};
+      return {model:{...raw,daily,minute:periods}};
+    }).catch(()=>({fault:'failed'})).then(result=>{
+      if (result.fault&&requests.get(key)===req) requests.delete(key);
+      return result;
+    });
+    requests.set(key,req);
+    return req;
+  }
   const imports = new Map(), requests = new Map(), mounted = new WeakMap();
   const fmt = new Intl.NumberFormat('ko-KR',{maximumFractionDigits:4});
   const day = /^\d{4}-\d{2}-\d{2}$/;
@@ -77,7 +101,11 @@
       '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
       '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
+      '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
+      '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
+      '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
+      '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
@@ -142,7 +170,9 @@
     const key=root.dataset.chart, buttons=[...root.querySelectorAll('[data-period]')], meta=find('.candle-meta'), empty=find('.candle-empty'), graph=find('.candle-plot'),
       nav=find('.candle-nav'), slider=find('input[type=range]'), value=find('.candle-value'), source=find('.candle-source'),
       file=find('input[type=file]'), reset=find('.candle-reset'), error=find('.candle-error');
-    let model={}, period='daily', selected=0, series=[], clickGeom, loading=true, technical;
+    const history=find('.candle-history'), historyMeta=find('.candle-history-meta'), older=find('[data-history="older"]'), newer=find('[data-history="newer"]'),
+      loadState=find('.candle-load-state'), loadNote=find('.candle-load-note'), retry=find('.candle-retry');
+    let model={}, period='daily', selected=0, page=0, series=[], clickGeom, loading=false, fault=null, technical;
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
     const techNote=find('.tech-note');
@@ -169,7 +199,20 @@
       const local=imports.get(key);
       const daily=local?.daily.length?local.daily:(model.daily?.length?model.daily:(fallback?.daily||[]));
       const minFor=k=>local?.minute?.[k]||model.minute?.[k]||[];
-      series=period==='daily'?year(daily):minFor(period).slice(-240);
+      const full=period==='daily'?year(daily):minFor(period);
+      const slice=period==='daily'?{bars:full,page:0,pages:1,total:full.length}:historyPage(full,page);
+      page=slice.page;
+      series=slice.bars;
+      history.hidden=slice.pages<=1;
+      older.disabled=page>=slice.pages-1;
+      newer.disabled=page===0;
+      historyMeta.textContent=slice.pages>1?word(
+        '최신부터 '+(page+1)+' / '+slice.pages+' 구간 · 전체 '+fmt.format(slice.total)+'개',
+        'Window '+(page+1)+' of '+slice.pages+' from latest · '+fmt.format(slice.total)+' total'):'';
+      loadState.hidden=!fault;
+      retry.disabled=loading;
+      loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
+        (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
       technical=window.RadarTechnical.analyze(series);
       levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
       status();
@@ -206,7 +249,10 @@
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
       status();if(series.length)selectedBar();
     }));
-    buttons.forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;paint();}));
+    buttons.forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;page=0;paint();}));
+    older.addEventListener('click',()=>{page++;paint();});
+    newer.addEventListener('click',()=>{page=Math.max(0,page-1);paint();});
+    retry.addEventListener('click',refresh);
     slider.addEventListener('input',()=>{selected=Number(slider.value);selectedBar();});
     graph.addEventListener('pointerdown',ev=>{
       const rect=graph.getBoundingClientRect();
@@ -229,24 +275,23 @@
         const min5=next.min5.length ? next.min5 : (prev?.min5||[]);
         const rolled=min5.length ? Object.fromEntries(labels.slice(1).map(([k])=>[k,aggregate(min5,Number(k))])) : null;
         imports.set(key,{daily:next.daily.length?next.daily:(prev?.daily||[]),min5,minute:rolled});
-        period=next.daily.length ? 'daily' : '5';
+        period=next.daily.length ? 'daily' : '5';page=0;
         error.textContent='파일을 읽었습니다.'; paint();
       } catch(e) {error.textContent=e.message;}
       finally {file.value='';}
     });
-    reset.addEventListener('click',()=>{imports.delete(key);period='daily';error.textContent='';paint();});
-    paint();
-    if (loading) {
-      if (!requests.has(key)) requests.set(key,fetch('data/charts/'+key+'.json').then(r=>{if (!r.ok) throw Error('data');return r.json();}).catch(()=>null));
-      requests.get(key).then(m=>{
+    reset.addEventListener('click',()=>{imports.delete(key);period='daily';page=0;error.textContent='';paint();});
+    function refresh() {
+      if (loading) return;
+      loading=true;fault=null;paint();
+      loadChart(key).then(result=>{
         if (!root.isConnected) return;
-        model=m||{};
-        model.daily=rows(model.daily,false);
-        model.minute=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(model.minute?.[k],true)]));
+        if (result.model) model=result.model;
+        fault=result.fault||null;
         loading=false;paint();
-        if (!m && bundled.has(key)) error.textContent='저장된 차트를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.';
       });
     }
+    refresh();
   }
   function unmount(scope) {scope?.querySelectorAll('[data-chart]').forEach(r=>mounted.get(r)?.());}
   window.RadarChart={html,mount,unmount,rows,parse,aggregate,year,importedDaily:key=>imports.get(key)?.daily||[]};

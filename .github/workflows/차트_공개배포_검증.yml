@@ -1,0 +1,35 @@
+name: 홈페이지 차트 공개배포 검증
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'chart.js'
+      - 'index.html'
+      - 'data/charts/**'
+      - 'tools/audit_public_charts.py'
+      - 'tools/test_chart_history.cjs'
+      - '.github/workflows/차트_공개배포_검증.yml'
+  schedule:
+    # 평일 21:17 KST (12:17 UTC); 실제 수집/발행을 실행하지 않습니다.
+    - cron: '17 12 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 차트 입력과 실패 복구 검증
+        run: |
+          node tools/test_chart_history.cjs
+          python3 tools/audit_public_charts.py
+      - name: 실제 공개본과 파일 해시 대조
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/audit_public_charts.py --live
