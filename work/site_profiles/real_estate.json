@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "site_domain": "real_estate",
+  "site_id": "twist-real-estate",
+  "site_name_key": "site.name_real_estate",
+  "base_url": "",
+  "status": "planned",
+  "locales": ["ko", "en"],
+  "default_locale": "ko",
+  "currency": "KRW",
+  "area_unit": "m2_pyeong",
+  "content_types": ["매물", "시세", "정책"],
+  "nav": ["nav.home", "nav.listings", "nav.prices", "nav.policy"],
+  "a2ui_cards": ["metric_card", "chart_card", "list_card", "map_card", "complex_card"],
+  "data_sources": {"prices": "public:molit_rtms", "policy": "public:press_release"},
+  "channels": {"youtube": "ko"},
+  "trace_domain": "RE",
+  "privacy_rules": ["매물 주소·연락처·소유자 정보는 C등급 — 발행 금지", "단지 단위 집계만 공개"]
+}

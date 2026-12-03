@@ -1,0 +1,75 @@
+{
+  "_doc": "세상을비틀다 공개 산출물 정책 — 빌더(build_public_site.py)·검증기(verify_public_site.py)·스모크(smoke_public_site.py)가 같은 목록을 읽는다. 고칠 때는 이 파일 한 곳만 고친다(v6 W2 §4-6).",
+  "banned_terms": [
+    "계좌번호",
+    "예수금",
+    "미수금",
+    "담보",
+    "평단",
+    "평균단가",
+    "보유수량",
+    "키움",
+    "아버지",
+    "18대",
+    "C등급",
+    "잔고",
+    "work/",
+    "memory/",
+    "shorts06",
+    "AI:GO",
+    "king_",
+    "_agents",
+    "credentials/",
+    ".env",
+    "평가액",
+    "평가손익",
+    "매입단가",
+    "권우 님"
+  ],
+  "banned_exempt": {
+    "키움": [
+      "키움증권",
+      "키움투자자산운용"
+    ]
+  },
+  "banned_json_keys": [
+    "strategy",
+    "payoff_ratio",
+    "profit_factor",
+    "corrected_",
+    "policy_theme",
+    "rotation_pair",
+    "squeeze_score",
+    "flow_score"
+  ],
+  "internal_ids": [
+    "flow_divergence",
+    "stock_call"
+  ],
+  "patterns": {
+    "account_like": "\\b\\d{3,6}-\\d{2,6}-\\d{2,6}\\b",
+    "mobile_phone": "\\b01[016789]-?\\d{3,4}-?\\d{4}\\b",
+    "resident_id": "\\b\\d{6}-[1-4]\\d{6}\\b",
+    "personal_email": "[A-Za-z0-9._%+-]+@(?:gmail|naver|outlook|hotmail)\\.[A-Za-z.]+"
+  },
+  "pattern_exempt": {
+    "account_like": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "scan_globs": [
+    "**/*.html",
+    "**/*.css",
+    "**/*.js",
+    "**/*.json",
+    "**/*.md",
+    "**/*.webmanifest"
+  ],
+  "scan_max_bytes": 2097152,
+  "budgets": {
+    "inline_json_gzip": 30720,
+    "core_json_gzip": 30720,
+    "document_gzip": 92160,
+    "font_requests": 3,
+    "first_load": 153600
+  },
+  "exempt_note": "banned_exempt: 공개 상장사·운용사 이름처럼 금지어를 포함한 공개 명사"
+}

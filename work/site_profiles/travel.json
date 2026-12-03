@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "site_domain": "travel",
+  "site_id": "twist-travel",
+  "site_name_key": "site.name_travel",
+  "base_url": "",
+  "status": "planned",
+  "locales": ["ko", "en", "ja"],
+  "default_locale": "ko",
+  "currency": "KRW",
+  "distance_unit": "km",
+  "content_types": ["코스", "가이드", "계절"],
+  "nav": ["nav.home", "nav.courses", "nav.guides", "nav.seasons"],
+  "a2ui_cards": ["list_card", "map_card", "itinerary_card"],
+  "data_sources": {"fx": "public:fx_rates", "season": "public:weather_normals"},
+  "channels": {"youtube": "ko"},
+  "trace_domain": "TR",
+  "privacy_rules": ["예약·제휴 링크는 채널 매핑표로 분리", "개인 일정·동행인 정보 발행 금지"]
+}

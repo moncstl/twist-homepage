@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "site_domain": "market",
+  "site_id": "twist-the-world",
+  "site_name_key": "site.name",
+  "base_url": "https://moncstl.github.io/twist-the-world",
+  "status": "live",
+  "locales": ["ko", "en"],
+  "default_locale": "ko",
+  "currency": "KRW",
+  "content_types": ["시황", "종목분석", "섹터자금"],
+  "nav": ["nav.home", "nav.market", "nav.calendar", "nav.content"],
+  "a2ui_cards": ["metric_card", "chart_card", "list_card"],
+  "data_sources": {"prices": "data/snapshots/market_data", "calendar": "publish_slots"},
+  "channels": {"youtube": "ko", "youtube_en": "en"},
+  "trace_domain": "MK"
+}
