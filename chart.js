@@ -142,7 +142,7 @@
     const key=root.dataset.chart, buttons=[...root.querySelectorAll('[data-period]')], meta=find('.candle-meta'), empty=find('.candle-empty'), graph=find('.candle-plot'),
       nav=find('.candle-nav'), slider=find('input[type=range]'), value=find('.candle-value'), source=find('.candle-source'),
       file=find('input[type=file]'), reset=find('.candle-reset'), error=find('.candle-error');
-    let model={}, period='daily', selected=0, series=[], clickGeom, loading=bundled.has(key), technical;
+    let model={}, period='daily', selected=0, series=[], clickGeom, loading=true, technical;
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
     const techNote=find('.tech-note');
@@ -244,7 +244,7 @@
         model.daily=rows(model.daily,false);
         model.minute=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(model.minute?.[k],true)]));
         loading=false;paint();
-        if (!m) error.textContent='저장된 차트를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.';
+        if (!m && bundled.has(key)) error.textContent='저장된 차트를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.';
       });
     }
   }
