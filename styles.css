@@ -2215,3 +2215,170 @@ tr[data-code]:hover, [data-entity^="stock:"]:hover { background: rgba(138,43,31,
 .rail-ctx-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .rail-ctx-link { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); text-decoration: none; color: inherit; font-size: 13px; min-height: 40px; }
 .rail-ctx-link:hover { background: rgba(37,99,235,0.12); }
+
+/* ── v6.3 레이아웃 규격: 카드 경계는 고정, 내용은 필요할 때 줄바꿈 ── */
+:root {
+  --ui-gap: clamp(8px, 1.2vw, 14px);
+  --ui-card-pad: clamp(12px, 1.3vw, 16px);
+  --ui-target: 44px;
+}
+
+/* Grid/flex의 기본 최소 콘텐츠 폭으로 부모 폭이 커지지 않게 한다.
+   keep-all은 한글 단어를 유지하고, 폭보다 긴 티커/문장만 잘라 넘긴다. */
+:where(#main, #detailRoot, #rightRail, .drawer-body, .sheet-body, .modal-card, .ttw-modal) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:where(.l1-board, .hero-grid, .stat-grid, .relay-grid, .flow-grid, .flow-tables,
+  .etf-grid, .theme-grid, .sc-grid, .d-grid, .combo-grid, .guru-grid, .score-kpis,
+  .plan, .l1-nums, .d-kv, .pc-out, .content-grid, .league-box) > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:where(.hero h1, .l1-card, .stat, .l2-body, .l2-sum, .d-wrap, .drawer-body,
+  .right-rail, .rightrail, .detail-context, .modal-card, .ttw-modal, .combo-card,
+  .guru-card, .etf-card, .theme-card, .wp-item, .story-slot, .story-step, .sr) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:where(.l1-head, .rail-head, .d-card h3, .guru-hd, .combo-hd, .combo-card-hd,
+  .card-head, .sec-hd, .vote-bar-labels, .d-price, .ttw-modal-hd) {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+}
+:where(.l1-head, .rail-head, .guru-hd, .combo-hd, .combo-card-hd,
+  .card-head, .sec-hd, .ttw-modal-hd) > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:where(.hero h1 .h1-num, .stat-value) {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.hero h1 .h1-num,
+.stat-value { flex-wrap: wrap; white-space: normal; }
+.stat-value > *, .h1-num > * { min-inline-size: 0; }
+.l1-verdict, .l1-num span, .l1-num b, .story-slot .story-more {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.l1-row { grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto); }
+.l1-row > span, .l1-row > i { white-space: normal; }
+.l2-sum h2.l2-h, .l2-line, .d-title, .d-sub { min-inline-size: 0; }
+.l2-sum h2.l2-h .sico { flex: 0 0 auto; }
+.d-top .d-title { flex: 1 1 11rem; }
+.d-price { min-inline-size: 0; max-inline-size: 100%; }
+.rail-head { flex-wrap: wrap; }
+.rail-ev { grid-template-columns: minmax(0,1fr) auto; }
+.rail-ev .rev-d, .rail-ev .rev-n { min-inline-size: 0; white-space: normal; }
+.combo-card, .guru-card { padding: var(--ui-card-pad); }
+.combo-grid, .guru-grid { gap: var(--ui-gap); }
+.combo-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 340px),1fr)); }
+.guru-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 300px),1fr)); }
+.combo-metric {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: center;
+  gap: 4px 12px;
+  max-inline-size: 100%;
+  text-align: start;
+}
+.combo-metric .m-lbl, .combo-metric .m-val, .combo-metric .m-sub {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.combo-metric .m-val { text-align: end; font-variant-numeric: tabular-nums; }
+.guru-badge { white-space: normal; }
+.ttw-modal { max-block-size: calc(100dvh - 2rem); overflow-y: auto; }
+.ttw-modal-close { flex: 0 0 auto; }
+
+/* Wide, multi-column tables may scroll within their own card, never the site. */
+.tbl-wrap {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.tbl-wrap .tbl thead th { top: 0; }
+.tbl-wrap :is(.tbl, .d-tbl) td:not(.num) { overflow-wrap: anywhere; }
+
+/* Context and actions use text labels, not invisible full-card hit areas. */
+.detail-context { min-inline-size: 0; margin-block: 12px var(--ui-gap); }
+.detail-context.rail-card { padding: var(--ui-card-pad); width: 100%; }
+.detail-context .rail-ctx-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 8px; }
+.detail-context .rail-ctx-link { min-block-size: var(--ui-target); gap: 8px; }
+.rail-ctx-link span { min-inline-size: 0; overflow-wrap: anywhere; }
+.rail-ctx-link em { flex: 0 0 auto; }
+.obj-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 34px;
+  padding: .35em .65em;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--accent-2);
+  font: inherit;
+  text-align: start;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.obj-action:hover { border-color: var(--accent-2); text-decoration: underline; }
+:where(a, button, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+#main > .section-embed[data-tab] { margin-top: 0; }
+#main > .section-embed[data-tab][hidden] { display: none !important; }
+
+@media (max-width: 1239px) {
+  .appshell.side-collapsed { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+  .l1-verdict { font-size: 15px; line-height: 1.4; }
+  .l1-board, .d-grid, .league-box, .etf-grid { grid-template-columns: minmax(0,1fr); }
+  .story-slot .story-more { line-height: 1.55; }
+  .d-top { row-gap: 8px; }
+  .d-top .d-title { flex-basis: 9rem; }
+  .d-chips > *, .hub-links > * { min-inline-size: 0; max-inline-size: 100%; }
+  .obj-action, .combo-metric, .combo-badge.action-link, .etf-pill, .d-back, .d-chip, .drawer-x,
+  .drawer-full, .ttw-modal-close, .rail-ctx-link, .sr {
+    min-block-size: var(--ui-target);
+  }
+  .etf-pill, .combo-badge.action-link, .drawer-full {
+    display: inline-flex; align-items: center;
+  }
+  .drawer-x, .ttw-modal-close { min-inline-size: var(--ui-target); }
+  .sres { min-inline-size: 0; max-inline-size: 100%; }
+  .sr-name { overflow: visible; text-overflow: clip; white-space: normal; }
+}
+@media (max-width: 390px) {
+  .topbar .wrap { gap: 4px; }
+  .top-actions { gap: 4px; }
+  .topbar .brand { flex-shrink: 1; gap: 5px; }
+  .topbar .brand > span:not(.logo) { min-inline-size: 0; white-space: normal; }
+  .topbar .brand .logo { flex-shrink: 0; }
+  .topbar .brand em { letter-spacing: .04em; }
+  .combo-metric { grid-template-columns: minmax(0,1fr); padding-block: 8px; }
+  .combo-metric .m-val { text-align: start; }
+  .l1-head, .rail-head { row-gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-object, .pick, .d-sec-focus { transition: none; }
+  .act-object:active, .pick:active { transform: none; }
+}
+
+/* 섹션 직행 후 강조된 카드의 제목이 두 고정 헤더 뒤로 가리지 않게 한다. */
+#detailRoot .d-card[id^="sec-"] { scroll-margin-block-start: 152px; }
+@media (max-width: 760px) {
+  #detailRoot .d-card[id^="sec-"] { scroll-margin-block-start: 168px; }
+}
