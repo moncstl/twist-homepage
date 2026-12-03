@@ -1,0 +1,253 @@
+(function () {
+  'use strict';
+  const labels = [['daily','일봉 · 1년'], ['5','5분'], ['10','10분'], ['15','15분'], ['30','30분'], ['60','60분']];
+  const text=k=>window.RadarLocale?.text(k)||k;
+  const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차']];
+  const bundled = new Set(['metric-BTC','metric-VIX']);
+  const imports = new Map(), requests = new Map(), mounted = new WeakMap();
+  const fmt = new Intl.NumberFormat('ko-KR',{maximumFractionDigits:4});
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const minute = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
+  function time(s) {
+    s = String(s).trim().replace(' ','T');
+    if (!(day.test(s) || minute.test(s))) return NaN;
+    const t = Date.parse(s + (s.length === 10 ? 'T00:00Z' : 'Z'));
+    return Number.isFinite(t) && new Date(t).toISOString().slice(0,s.length) === s ? t : NaN;
+  }
+  function rows(raw, intraday) {
+    const out = new Map();
+    (Array.isArray(raw)?raw:[]).forEach(r => {
+      if (!Array.isArray(r) || !Number.isFinite(time(r[0])) || (intraday ? !minute.test(r[0]) : !day.test(r[0]))) return;
+      const n = v => v == null || String(v).trim() === '' ? null : Number(v);
+      let [o,h,l,c,v] = r.slice(1,6).map(n);
+      if (!Number.isFinite(c)) return;
+      if ([o,h,l].some(x=>x!=null) && (!([o,h,l].every(Number.isFinite)) || l>Math.min(o,c) || h<Math.max(o,c))) return;
+      out.set(r[0],[r[0],o??null,h??null,l??null,c,Number.isFinite(v)&&v>=0?v:null]);
+    });
+    return [...out.values()].sort((a,b)=>a[0].localeCompare(b[0]));
+  }
+  function year(data) {
+    if (!data.length) return data;
+    const last = data.at(-1)[0], dt = new Date(time(last));
+    dt.setUTCFullYear(dt.getUTCFullYear()-1);
+    const cutoff = dt.toISOString().slice(0,10);
+    return data.filter(r=>r[0]>=cutoff);
+  }
+  function aggregate(input, size) {
+    if (size === 5) return input;
+    const groups = new Map();
+    input.forEach(r => {
+      const t = time(r[0]), anchor = Math.floor(t/(size*60000))*size*60000;
+      if (!groups.has(anchor)) groups.set(anchor,[]);
+      groups.get(anchor).push(r);
+    });
+    const result = [];
+    groups.forEach((grp,t) => {
+      if (grp.length !== size/5 || grp.some((r,i) => time(r[0]) !== t + i*300000 || r[1] === null)) return;
+      result.push([grp[0][0],grp[0][1],Math.max(...grp.map(r=>r[2])),Math.min(...grp.map(r=>r[3])),grp.at(-1)[4],grp.every(r=>r[5]!=null)?grp.reduce((s,r)=>s+r[5],0):null]);
+    });
+    return result;
+  }
+  function parse(raw) {
+    const is = (x,y) => x.length===y.length && x.every((v,i)=>v===y[i]);
+    const lines = raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+    const header = (lines.shift()||'').toLowerCase().split(',').map(s=>s.trim());
+    const short = ['date','close'];
+    const base = ['date','open','high','low','close'];
+    if (!is(header,short) && !is(header,base) && !is(header,[...base,'volume'])) throw Error('헤더를 확인해 주세요. 아래 CSV 형식을 사용할 수 있습니다.');
+    if (!lines.length || lines.length>50000) throw Error('CSV는 1~50,000행까지 읽을 수 있습니다.');
+    const daily=[],min5=[],seen = new Set();
+    lines.forEach((line,i)=>{
+      const a=line.split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+      const stamp=a[0].replace(' ','T'), t=time(stamp);
+      const intra=minute.test(stamp);
+      if (!Number.isFinite(t) || seen.has(stamp) || a.length!==header.length || a.slice(1).some(x=>!x||!Number.isFinite(Number(x))) ||
+          (intra&&(header.length<5||t%300000!==0)) || (header.length===6&&Number(a[5])<0)) throw Error((i+2)+'행의 날짜, 숫자, 중복 또는 5분 간격을 확인해 주세요.');
+      seen.add(stamp);
+      (intra?min5:daily).push(header.length===2?[stamp,null,null,null,a[1]]:[stamp,...a.slice(1)]);
+    });
+    const a=rows(daily,false), b=rows(min5,true);
+    if (a.length!==daily.length||b.length!==min5.length) throw Error('고가·저가가 시가나 종가와 맞지 않는 행이 있습니다.');
+    return {daily:a,min5:b};
+  }
+  function html(kind, code) {
+    const key = kind + '-' + String(code);
+    if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
+    return '<section id="sec-chart" class="card d-card wide candle-box" data-chart="'+key+'" aria-label="가격 차트">'+
+      '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
+      '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
+      '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
+      '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
+      '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
+      '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
+      '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
+      '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
+      '<label class="candle-file">CSV 파일 선택<input type="file" accept=".csv,text/csv"></label>'+
+      '<button type="button" class="candle-reset" hidden>기본 데이터로 되돌리기</button><p class="candle-error" role="status"></p></details></section>';
+  }
+  function draw(host, bars, selected, technical, active, levels) {
+    if (!bars.length) return;
+    const w=Math.max(235,Math.floor(host.clientWidth||360)), h=235, left=8, right=w>480?76:63, top=12, bottom=31;
+    const ww=w-right-left, hh=h-top-bottom;
+    const nums=bars.flatMap(r=>[r[2]??r[4],r[3]??r[4]]);
+    if(active.has('bb')) for(const b of technical.bb) if(b) nums.push(...b);
+    if(active.has('levels')) for(const l of levels) nums.push(l.value);
+    for(const n of [5,20,60,120]) if(active.has(String(n))) nums.push(...technical.averages[n].filter(Number.isFinite));
+    const hi=Math.max(...nums),lo=Math.min(...nums);
+    const gap=(hi-lo)*0.06 || Math.max(Math.abs(hi)*0.01,0.01);
+    const step=ww/bars.length, x=i=>left+(i+0.5)*step, y=v=>top+hh*(hi+gap-v)/(hi-lo+gap*2);
+    const axis=Array.from({length:5},(_,i)=>{
+      const v=hi+gap-(hi-lo+2*gap)*i/4, yy=y(v);
+      const label = Math.abs(v)>=1000000 ? new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:2}).format(v) : fmt.format(Math.round(v*100)/100);
+      return '<path class="cg" d="M'+left+' '+yy+'H'+(w-right)+'"/><text x="'+(w-right+5)+'" y="'+(yy+4)+'">'+label+'</text>';
+    }).join('');
+    const dates=(bars.length>1?[0,bars.length-1]:[0]).map((i,j)=>{
+      const s=bars[i][0], tag=s.length===10?s:s.slice(5).replace('T',' ');
+      return '<text x="'+(j?w-right:left)+'" y="'+(h-6)+'" text-anchor="'+(j?'end':'start')+'">'+tag+'</text>';
+    }).join('');
+    const point=bars[selected];
+    const pin=point?'<path class="cp" d="M'+x(selected)+' '+top+'V'+(h-bottom)+'"/><circle class="cp-dot" cx="'+x(selected)+'" cy="'+y(point[4])+'" r="3"/>':'';
+    const plot=bars.every(r=>r[1]!=null)?bars.map((r,i)=>{
+      const col=r[4]>=r[1]?'cr':'cb', px=x(i), width=Math.max(0.65,Math.min(10,step*0.67));
+      return '<path class="'+col+'" d="M'+px+' '+y(r[2])+'V'+y(r[3])+'"/><rect class="'+col+'" x="'+(px-width/2)+'" y="'+Math.min(y(r[1]),y(r[4]))+'" width="'+width+'" height="'+Math.max(1,Math.abs(y(r[1])-y(r[4])))+'"/>';
+    }).join(''):'<polyline class="cl" points="'+bars.map((r,i)=>x(i)+','+y(r[4])).join(' ')+'"/>';
+    function line(values,klass,yy=y) {
+      let path='',started=false;
+      values.forEach((v,i)=>{if(v==null){started=false;return;}path+=(started?'L':'M')+x(i)+' '+yy(v);started=true;});
+      return path?'<path class="'+klass+'" d="'+path+'"/>':'';
+    }
+    let overlays=[5,20,60,120].filter(n=>active.has(String(n))).map(n=>line(technical.averages[n],'tech-line ma-'+n)).join('');
+    if(active.has('bb')) [0,1].forEach(j=>{overlays+=line(technical.bb.map(x=>x?.[j]),'tech-line tech-bb');});
+    if(active.has('levels')) levels.forEach((l,i)=>{overlays+='<path class="tech-line tech-level" d="M'+left+' '+y(l.value)+'H'+(w-right)+'"/><text x="'+left+'" y="'+(y(l.value)-3)+'">'+(i+1)+'</text>';});
+    if(active.has('crosses')) technical.crosses.forEach((t,i)=>{if(t) overlays+='<circle class="cross-'+t+'" cx="'+x(i)+'" cy="'+y(bars[i][4])+'" r="3"/>';});
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+pin+'</svg>';
+    const extra=host.parentElement.querySelector('.tech-panels');extra.replaceChildren();
+    function mini(label,series,domain) {
+      const values=series.flatMap(x=>x[0]).filter(Number.isFinite);if(!values.length)return;
+      let [min,max]=domain||[Math.min(0,...values),Math.max(0,...values)];if(min===max)max+=1;
+      const sy=n=>54-45*(n-min)/(max-min);
+      const section=document.createElement('section'), head=document.createElement('strong');head.textContent=label;section.append(head);
+      section.insertAdjacentHTML('beforeend','<svg viewBox="0 0 '+w+' 60" aria-hidden="true"><path class="cg" d="M'+left+' '+sy((min+max)/2)+'H'+(w-right)+'"/>'+series.map(([v,c])=>line(v,c,sy)).join('')+'</svg>');extra.append(section);
+    }
+    if(active.has('volume'))mini(text('거래량'),[[bars.map(r=>r[5]),'tech-line ma-20']]);
+    if(active.has('rsi'))mini('RSI (14)',[[technical.rsi,'tech-line ma-5']],[0,100]);
+    if(active.has('macd'))mini('MACD (12, 26, 9)',[[technical.macd,'tech-line ma-20'],[technical.signal,'tech-line ma-60']]);
+    return [left,step,w];
+  }
+  function mount(scope, fallback) {
+    const root=scope.querySelector('[data-chart]');
+    if (!root || mounted.has(root)) return;
+    const find=s=>root.querySelector(s);
+    const key=root.dataset.chart, buttons=[...root.querySelectorAll('[data-period]')], meta=find('.candle-meta'), empty=find('.candle-empty'), graph=find('.candle-plot'),
+      nav=find('.candle-nav'), slider=find('input[type=range]'), value=find('.candle-value'), source=find('.candle-source'),
+      file=find('input[type=file]'), reset=find('.candle-reset'), error=find('.candle-error');
+    let model={}, period='daily', selected=0, series=[], clickGeom, loading=bundled.has(key), technical;
+    const checkboxes=[...root.querySelectorAll('[data-tech]')];
+    const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
+    const techNote=find('.tech-note');
+    let levels=[];
+    function status(){
+      const absent=[];
+      for(const n of [5,20,60,120]) if(active.has(String(n))&&series.length<n) absent.push('MA'+n);
+      if(active.has('bb')&&series.length<20)absent.push('Bollinger');
+      if(active.has('rsi')&&series.length<15)absent.push('RSI');
+      if(active.has('macd')&&series.length<34)absent.push('MACD');
+      if(active.has('volume')&&!series.some(b=>b[5]!=null))absent.push(text('거래량'));
+      if(active.has('levels')&&!levels.length)absent.push(text('공개 참고 가격선'));
+      const mark=levels.length&&active.has('levels')?levels.map((x,i)=>(i+1)+'. '+x.label+' '+fmt.format(x.value)+' ('+x.date+')').join(' · '):'';
+      techNote.textContent=[absent.length?text('원본 데이터 부족')+' · '+absent.join(', '):'',mark].filter(Boolean).join(' / ');
+    }
+    function selectedBar() {
+      const r=series[selected];
+      clickGeom=draw(graph,series,selected,technical,active,levels);
+      if (!r) return;
+      slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
+      value.textContent=r[0].replace('T',' ')+'  ·  '+(r[1]==null?'':('시 '+fmt.format(r[1])+'  고 '+fmt.format(r[2])+'  저 '+fmt.format(r[3])+'  '))+'종 '+fmt.format(r[4])+(r[5]!=null?'  ·  거래량 '+fmt.format(r[5]):'');
+    }
+    function paint() {
+      const local=imports.get(key);
+      const daily=local?.daily.length?local.daily:(model.daily?.length?model.daily:(fallback?.daily||[]));
+      const minFor=k=>local?.minute?.[k]||model.minute?.[k]||[];
+      series=period==='daily'?year(daily):minFor(period).slice(-240);
+      technical=window.RadarTechnical.analyze(series);
+      levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
+      status();
+      const imported=period==='daily'?Boolean(local?.daily.length):Boolean(local?.min5.length);
+      const partial=period==='daily'&&!imported&&!model.daily?.length&&daily.length;
+      const dataNote=series.length === 0 ? '' : [series[0][0].replace('T',' '),series.at(-1)[0].replace('T',' ')].join(' ~ ')+' · '+series.length+'개';
+      meta.textContent=loading&&!series.length?'시세를 불러오는 중…':(dataNote||'조회 가능한 시세가 없습니다.');
+      if (dataNote) meta.textContent+=(partial?' · 저장된 종가 일부':(period==='daily'&&series.every(r=>r[1]==null)?' · 종가선':''))+(period!=='daily'?(imported?' · 파일 시각':' · '+(model.zone||'')):'');
+      buttons.forEach(b=>{
+        const k=b.dataset.period;
+        b.setAttribute('aria-pressed',String(k===period));
+        b.disabled=k!=='daily'&&!minFor(k).length;
+        b.title=b.disabled?'이 간격의 분봉 원본이 없습니다.':'';
+      });
+      graph.hidden=!series.length; nav.hidden=!series.length; empty.hidden=Boolean(series.length)||loading;
+      empty.textContent='1년 일봉 원본이 연결되지 않았습니다. 아래에서 보유한 시세 CSV를 열 수 있습니다.';
+      source.replaceChildren();
+      if (series.length) {
+        const name=imported?'내 CSV':(partial?'기존 사이트에 저장된 확정 종가':model.source);
+        const note=imported?'현재 탭에서만 사용':(partial?'1년치 아님':'고정 스냅샷 · 실시간 아님');
+        source.append(document.createTextNode('출처: '));
+        if (!imported&&!partial&&model.url&&/^https:\/\//.test(model.url)) {
+          const a=document.createElement('a'); a.href=model.url; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=name; source.append(a);
+        } else source.append(document.createTextNode(name||'저장 데이터'));
+        source.append(document.createTextNode(' · '+note+(!imported&&model.unit&&!partial?' · '+model.unit:'')));
+      }
+      if (buttons.slice(1).every(b=>b.disabled)) source.append(document.createTextNode((series.length?' / ':'')+(key==='metric-VIX'?'이 출처는 일봉만 제공':'분봉 원본 미연결')));
+      reset.hidden=!local;
+      if (!series.length) { graph.replaceChildren();find('.tech-panels').replaceChildren(); return; }
+      slider.max=series.length-1; slider.disabled=series.length<2;
+      selected=series.length-1; selectedBar();
+    }
+    checkboxes.forEach(c=>c.addEventListener('change',()=>{
+      if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
+      status();if(series.length)selectedBar();
+    }));
+    buttons.forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;paint();}));
+    slider.addEventListener('input',()=>{selected=Number(slider.value);selectedBar();});
+    graph.addEventListener('pointerdown',ev=>{
+      const rect=graph.getBoundingClientRect();
+      if (!clickGeom||!rect.width) return;
+      const [l,s,w]=clickGeom;
+      selected=Math.max(0,Math.min(series.length-1,Math.floor(((ev.clientX-rect.left)*w/rect.width-l)/s)));
+      selectedBar();
+    });
+    let observer;
+    if (window.ResizeObserver) {
+      observer=new ResizeObserver(()=>{if (root.isConnected && series.length) selectedBar();});
+      observer.observe(graph);
+    }
+    mounted.set(root,()=>observer?.disconnect());
+    file.addEventListener('change',async()=>{
+      const f=file.files[0]; if (!f) return;
+      try {
+        if(f.size>5*1024*1024) throw Error('5MB 이하의 CSV를 선택해 주세요.');
+        const next=parse(await f.text()), prev=imports.get(key);
+        const min5=next.min5.length ? next.min5 : (prev?.min5||[]);
+        const rolled=min5.length ? Object.fromEntries(labels.slice(1).map(([k])=>[k,aggregate(min5,Number(k))])) : null;
+        imports.set(key,{daily:next.daily.length?next.daily:(prev?.daily||[]),min5,minute:rolled});
+        period=next.daily.length ? 'daily' : '5';
+        error.textContent='파일을 읽었습니다.'; paint();
+      } catch(e) {error.textContent=e.message;}
+      finally {file.value='';}
+    });
+    reset.addEventListener('click',()=>{imports.delete(key);period='daily';error.textContent='';paint();});
+    paint();
+    if (loading) {
+      if (!requests.has(key)) requests.set(key,fetch('data/charts/'+key+'.json').then(r=>{if (!r.ok) throw Error('data');return r.json();}).catch(()=>null));
+      requests.get(key).then(m=>{
+        if (!root.isConnected) return;
+        model=m||{};
+        model.daily=rows(model.daily,false);
+        model.minute=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(model.minute?.[k],true)]));
+        loading=false;paint();
+        if (!m) error.textContent='저장된 차트를 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.';
+      });
+    }
+  }
+  function unmount(scope) {scope?.querySelectorAll('[data-chart]').forEach(r=>mounted.get(r)?.());}
+  window.RadarChart={html,mount,unmount,rows,parse,aggregate,year,importedDaily:key=>imports.get(key)?.daily||[]};
+})();
