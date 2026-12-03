@@ -2201,3 +2201,6 @@ body,button,input,select,textarea{font-variant-numeric:tabular-nums}
 .plan .cell:hover { background: rgba(138,43,31,0.04); }
 tr[data-code]:hover, [data-entity^="stock:"]:hover { background: rgba(138,43,31,0.04); }
 
+
+/* P1: section deep-link highlight */
+.d-sec-focus { outline: 2px solid #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,0.18); transition: box-shadow 0.3s ease; }
