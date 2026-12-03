@@ -2204,3 +2204,14 @@ tr[data-code]:hover, [data-entity^="stock:"]:hover { background: rgba(138,43,31,
 
 /* P1: section deep-link highlight */
 .d-sec-focus { outline: 2px solid #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,0.18); transition: box-shadow 0.3s ease; }
+
+/* P2: Mobile 360px single-column & 44px touch targets */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .combo-grid, .guru-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .sres { min-width: 0 !important; width: 100%; }
+  .d-chip, .btn, .m-tab, .combo-metric, .d-back { min-height: 44px; display: inline-flex; align-items: center; }
+}
+.rail-ctx-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.rail-ctx-link { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); text-decoration: none; color: inherit; font-size: 13px; min-height: 40px; }
+.rail-ctx-link:hover { background: rgba(37,99,235,0.12); }

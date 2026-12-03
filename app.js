@@ -1040,6 +1040,7 @@
     bindCalc(dRoot);
     var back = dRoot.querySelector('[data-dback]');
     if (back) back.addEventListener('click', goBack);
+    if (typeof updateRailContext === 'function') updateRailContext(kind, code, box);
     if (sec) { focusDetailSection(sec); } else { window.scrollTo(0, 0); }
     var ttl = box ? (box.n || code) : code;
     document.title = ttl + ' — ' + (DATA.meta || {}).site;
@@ -1052,6 +1053,7 @@
       dRoot.innerHTML = '';
       document.body.classList.remove('detail-open');
       document.title = ((DATA.meta || {}).site || '세상을비틀다') + ' — 시장 레이더';
+      if (typeof updateRailContext === 'function') updateRailContext('home', '', null);
       if (_savedScrollY > 0) { var sy = _savedScrollY; _savedScrollY = 0; setTimeout(function () { window.scrollTo(0, sy); }, 20); }
     }
   }
@@ -3113,3 +3115,44 @@
     })
     .catch(function () {});
 })();
+
+// [P2] 우측 패널(<aside class="rail">) 대상별 컨텍스트 전환
+function updateRailContext(kind, code, box) {
+  var rail = document.querySelector('aside.rail');
+  if (!rail) return;
+  var card = document.getElementById('railContextCard');
+  if (!card) {
+    card = document.createElement('section');
+    card.className = 'rail-card';
+    card.id = 'railContextCard';
+    rail.insertBefore(card, rail.firstChild);
+  }
+  var title = '다음 일정 · 관심 변화';
+  var links = [];
+  if (kind === 'stock' && box) {
+    title = (box.n || code) + ' · 다음 볼 정보';
+    links.push({ href: '#detail/stock/' + code + '?sec=flow', label: '외인·기관 수급 보기', tag: '수급' });
+    links.push({ href: '#detail/stock/' + code + '?sec=short', label: '공매도 추이 보기', tag: '공매도' });
+    if (box.sec) links.push({ href: '#detail/sector/' + encodeURIComponent(box.sec), label: box.sec + ' 업종 상세', tag: '업종' });
+    if (box.etfs && box.etfs[0]) links.push({ href: '#detail/etf/' + box.etfs[0][0], label: box.etfs[0][1], tag: '대표 ETF' });
+  } else if (kind === 'etf' && box) {
+    title = (box.n || code) + ' · 왕복 연결';
+    if (box.sectors && box.sectors[0]) links.push({ href: '#detail/sector/' + encodeURIComponent(box.sectors[0].n), label: box.sectors[0].n + ' 업종', tag: '업종' });
+    if (box.top10 && box.top10[0] && box.top10[0].c) links.push({ href: '#detail/stock/' + box.top10[0].c, label: box.top10[0].n + ' 상세', tag: '비중 1위' });
+  } else if (kind === 'index') {
+    title = (code || '지수') + ' · 관련 경로';
+    links.push({ href: '#calendar', label: '다음 주요 이벤트', tag: '일정' });
+    links.push({ href: '#sectors', label: '같은 거래일 강세 업종', tag: '업종' });
+  } else if (kind === 'sector') {
+    title = (code || '업종') + ' · 업종 탐색';
+    links.push({ href: '#sectors', label: '전체 섹터 레이더', tag: '목록' });
+  } else {
+    links.push({ href: '#calendar', label: '다음 주요 이벤트 확인', tag: '일정' });
+    links.push({ href: '#detail/index/KOSPI', label: '코스피 상세 흐름', tag: '지수' });
+    links.push({ href: '#detail/stock/005930', label: '삼성전자 상세', tag: '종목' });
+  }
+  card.innerHTML = '<div class="rail-head"><h3>' + title + '</h3><span>대상 연동</span></div>'
+    + '<div class="rail-ctx-list">' + links.map(function (l) {
+      return '<a class="rail-ctx-link" href="' + l.href + '"><span>' + l.label + '</span><em>' + l.tag + '</em></a>';
+    }).join('') + '</div>';
+}
