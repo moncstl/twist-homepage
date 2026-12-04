@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>세상을비틀다 — 2026-12-02(수) 코스피 롱숏 · 관찰 구간 TOP 5</title>
-<meta name="description" content="세상을비틀다 — 코스피 롱·숏 시나리오 2주 일정표, 코스피100 관찰 구간 TOP 5, 섹터 자금이동을 매일 갱신하는 공개 투자 터미널. 관심종목·투자계획은 이 브라우저에만 저장되며 개인 계좌 정보는 포함하지 않습니다.">
+<title>세상을비틀다 | 시장 브리핑과 전략 검증</title>
+<meta name="description" content="공개 시장 데이터로 움직임의 근거를 읽고 경제 일정, 종목·ETF 차트, 과거 전략의 검증 결과를 확인하는 시장 레이더.">
 <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
 <meta name="theme-color" content="#0a0f1c">
 <meta property="og:title" content="세상을비틀다 — 시장 레이더 · 2주 롱숏 &amp; 타점 보드">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- v6 W2(2026-11-30): 웹폰트(394KB·15요청)를 걷어내고 시스템 한글 글꼴을 쓴다(iOS·macOS 'Apple SD Gothic Neo', Windows '맑은 고딕') -->
-<link rel="stylesheet" href="styles.css?v=20261203-rebuild1">
+<link rel="stylesheet" href="styles.css?v=20261204-briefing1">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -46,7 +46,7 @@
     </div>
   </div>
 </header>
-<div class="locale-bar"><label><span>언어</span> <select id="localeSwitch" aria-label="언어"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label><span id="localeNotice" hidden>English navigation and key screens. Some reports, video and data labels remain in their original Korean; use your browser’s translation for those sections.</span></div><div class="preview-notice" role="note">비공개 미리보기 · 2026-12-02 공개 데이터 스냅샷 · 운영 사이트와 별개 · <a href="implementation.html">구현 현황</a></div><div class="x-hp" aria-hidden="true" style="opacity:0;position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;user-select:none;clip-path:inset(50%)"><span>코스피 4,298.25 · 코스닥 736.41 · 외국인 -8537억 · 기관 -906억 · 2026-12-16 15:30 마감 · 등락 +1.55%</span></div>
+<div class="locale-bar"><label><span>언어</span> <select id="localeSwitch" aria-label="언어"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></label><span id="localeNotice" hidden>English navigation and key screens. Some reports, video and data labels remain in their original Korean; use your browser’s translation for those sections.</span></div><div class="preview-notice" role="note">공개 데이터 스냅샷 · 실시간 시세 아님</div><div class="x-hp" aria-hidden="true" style="opacity:0;position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;user-select:none;clip-path:inset(50%)"><span>코스피 4,298.25 · 코스닥 736.41 · 외국인 -8537억 · 기관 -906억 · 2026-12-16 15:30 마감 · 등락 +1.55%</span></div>
 
 <div class="appshell">
   <aside class="sidenav" id="sideNav" aria-label="주 메뉴">
@@ -77,18 +77,42 @@
 <section class="hero" id="top" data-tab="home" data-site-view="home">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="hero-pills">
-          <span class="pill live"><i></i>2026-12-&#8204;02(수) 정규장 장중</span>
-          <span class="pill">계좌·자금 정보 미포함</span>
-        </div>
-    <h1>코스피 <span class="h1-num"><span class="up">5&#8204;,355.05</span>
-          <span class="h1-chg up">+1.&#8204;33%</span></span>
-          <br><span class="h1-sub">4,&#8204;850 콜 상단을 넘어섰다</span></h1>
-    <div class="story-slot" id="story-slot" aria-label="오늘의 스토리"><h2>오늘의 스토리</h2><p><a class="story-main" href="#story/sector:330:2026-12-02">생명보험 업종 +9.01&#8204;% — 돈이 붙었나</a> <small>2&#8204;026-12-02 기준 · 6단계</small></p><p class="story-more">다른 스토리 · <a href="#story/flow:281820:2026-12-02">케이씨텍 — 수급이 방향을 바꿨나</a> · <a href="#story/relay:293:2026-12-02">글로벌 → 컴퓨터와주변기기 — 바다 건너 온 돈인가</a></p></div>
+    <header class="brief-head">
+      <div>
+        <p class="brief-kicker">세상을비틀다 · 시장 레이더</p>
+        <h1>시장 브리핑</h1>
+        <p class="brief-purpose">시장을 움직인 근거를 보고, 다음 일정과 지난 판단의 결과를 확인합니다.</p>
+      </div>
+      <div class="brief-market" aria-label="코스피 요약">
+        <p id="brief-market-date">지수 기준 <time datetime="2026-12-02">2026-12-02</time><span aria-hidden="true"> · </span><span>정규장 장중</span></p>
+        <p class="brief-quote"><span class="brief-index-name">코스피</span> <strong class="up">5&#8204;,355.05 <span>+1.&#8204;33%</span></strong></p>
+      </div>
+    </header>
+    <div class="story-slot brief-story" id="story-slot" aria-labelledby="brief-story-title">
+      <div class="brief-story-head">
+        <h2 id="brief-story-title">무엇이 움직였나요?</h2>
+        <span class="brief-asof">스토리 기준 <time id="brief-story-time" datetime="2026-12-02">2026-12-02</time></span>
+      </div>
+      <a class="story-main brief-action" href="#story/sector:330:2026-12-02">
+        <span>생명보험 업종 +9.01&#8204;% — 돈이 붙었나</span>
+        <span class="brief-action-label"><span>근거 보기</span> <span aria-hidden="true">→</span></span>
+      </a>
+      <nav class="brief-next" aria-label="브리핑 다음 단계">
+        <a href="#view/market/calendar"><strong>다음 발표 일정</strong><small>무엇을 기다릴까</small></a>
+        <a href="#view/verify/scorecard"><strong>전략 성적표</strong><small>지난 판단은 어땠나</small></a>
+      </nav>
+      <details class="brief-more">
+        <summary>다른 스토리 2개</summary>
+        <ul>
+          <li><a href="#story/flow:281820:2026-12-02">케이씨텍 — 수급이 방향을 바꿨나</a></li>
+          <li><a href="#story/relay:293:2026-12-02">글로벌 → 컴퓨터와주변기기 — 바다 건너 온 돈인가</a></li>
+        </ul>
+      </details>
+    </div>
     <!-- v5 P1-1 L1 상황판: 세 질문의 답을 첫 화면에. 값은 app.js(paintBoard)가 site-data 필드에서만 채운다(정적 값 없음, 없으면 '—') -->
     <div class="l1-board" role="group" aria-label="첫 화면 상황판 — 장 분위기·위험 신호·확인할 것">
       <article class="l1-card l1-mood" aria-labelledby="l1h-mood">
-        <div class="l1-head"><h2 id="l1h-mood"><span class="l1-n" aria-hidden="true">1</span>오늘 장 분위기</h2><span class="l1-asof" data-l1="mood-asof">—</span></div>
+        <div class="l1-head"><h2 id="l1h-mood"><span class="l1-n" aria-hidden="true">1</span>시장 흐름</h2><span class="l1-asof" data-l1="mood-asof">—</span></div>
         <p class="l1-verdict" data-l1="mood-head">—</p>
         <div class="l1-nums" data-l1="mood-nums"></div>
         <p class="l1-sub" data-l1="mood-sub">—</p>
@@ -101,7 +125,7 @@
         <div class="l1-links"><a href="#flow">수급·공매도 →</a><a href="#whale">유동성 →</a></div>
       </article>
       <article class="l1-card l1-check" aria-labelledby="l1h-check">
-        <div class="l1-head"><h2 id="l1h-check"><span class="l1-n" aria-hidden="true">3</span>오늘 확인할 것</h2><span class="l1-tag">권유 아님 · 확인 항목</span></div>
+        <div class="l1-head"><h2 id="l1h-check"><span class="l1-n" aria-hidden="true">3</span>다음에 확인할 것</h2><span class="l1-tag">권유 아님 · 확인 항목</span></div>
         <p class="l1-verdict" data-l1="check-head">—</p>
         <div class="l1-nums rows" data-l1="check-nums"></div>
         <div class="l1-links"><a href="#calendar">일정 →</a><a href="#watch">관심 →</a><a href="#scorecard">성적표 →</a></div>
@@ -1952,6 +1976,7 @@
         <a href="#flow">수급 이상·과열 추적</a>
         <a href="#etf">ETF 2안</a>
         <a href="#content">영상 허브</a>
+        <a href="implementation.html">구현 현황</a>
       </div>
       <div class="foot-col">
         <h4>데이터 기준 시점</h4>
@@ -2130,7 +2155,7 @@
 <script src="etf-workbench.js?v=1" defer></script>
 <script src="decision-journal.js?v=1" defer></script>
 <script src="source-workbench.js?v=1" defer></script>
-<script src="locale.js?v=2" defer></script>
+<script src="locale.js?v=20261204-briefing1" defer></script>
 <script src="portfolio-review.js?v=1" defer></script>
 <script src="technical.js?v=1" defer></script>
 <script src="chart.js?v=20261204-charts2" defer></script>
