@@ -5,19 +5,19 @@
 const holdings='https://www.nbim.no/no/beholdningene/';
 const report='https://www.nbim.no/en/news-and-insights/reports/2026/half-year-report-2026/';
 const institution=(pct)=>({
-  id:'nbim-2026-h1',kind:'기관 보유',date:'2026-08-12',dateLabel:'반기보고서 공개일',
+  id:'nbim-2026-h1',category:'holdings',kind:'기관 보유',date:'2026-08-12',dateLabel:'반기보고서 공개일',
   title:'노르웨이 국부펀드 · 공시상 보유 '+pct+'%',period:'2026-06-30',
   source:holdings, dateSource:report, sourceLabel:'보유 원문', relation:'회사 단위 보유 · 거래일과 보통주 종류별 수량 미확인'
 });
 const examples=Object.freeze({
   'stock-005930':[
-    {id:'samsung-q3-26',kind:'공식 뉴스',date:'2026-10-29',dateLabel:'발표일',
+    {id:'samsung-q3-26',category:'news',kind:'공식 뉴스',date:'2026-10-29',dateLabel:'발표일',
       title:'삼성전자 3분기 실적 발표',source:'https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results',
       sourceLabel:'뉴스룸 원문',relation:'해당 기업 직접 발표 · 정확한 시각 미확인'},
     institution('1.88')
   ],
   'stock-000660':[
-    {id:'skhynix-q3-26',kind:'공식 뉴스',date:'2026-10-28',dateLabel:'발표일',
+    {id:'skhynix-q3-26',category:'news',kind:'공식 뉴스',date:'2026-10-28',dateLabel:'발표일',
       title:'SK하이닉스 3분기 실적 발표',source:'https://news.skhynix.com/en/q3-2026-business-results-1/',
       sourceLabel:'뉴스룸 원문',relation:'해당 기업 직접 발표 · 정확한 시각 미확인'},
     institution('1.44')

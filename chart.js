@@ -101,6 +101,7 @@
       '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
       '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
+      '<div class="candle-periods" data-chart-event-toggles role="group" aria-label="'+word('이벤트 차트 표시','Chart event overlays')+'" hidden></div>'+
       '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
       '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
@@ -202,6 +203,29 @@
     const techNote=find('.tech-note'), eventBox=find('.chart-events');
     const eventRows=window.RadarStockEventTimeline?.list(key)||[];
     let eventMarks=[], selectedEventIndex=null;
+    const eventToggleBox=find('[data-chart-event-toggles]');
+    const eventPreferenceKey='mr:chart-event-overlays-v1';
+    const eventEnabled={news:true,holdings:true};
+    if(eventRows.length&&eventToggleBox){
+      try{
+        const saved=JSON.parse(localStorage.getItem(eventPreferenceKey));
+        for(const k of Object.keys(eventEnabled))if(typeof saved?.[k]==='boolean')eventEnabled[k]=saved[k];
+      }catch{}
+      const categories=[['news',word('공식 뉴스 표시','Official news')],['holdings',word('기관 보유 공시 표시','Institutional disclosures')]];
+      for(const [key,label] of categories){
+        if(!eventRows.some(e=>e.category===key))continue;
+        const button=document.createElement('button');button.type='button';button.textContent=label;
+        button.dataset.eventOverlay=key;button.setAttribute('aria-pressed',String(eventEnabled[key]));
+        button.addEventListener('click',()=>{
+          eventEnabled[key]=!eventEnabled[key];
+          button.setAttribute('aria-pressed',String(eventEnabled[key]));
+          try{localStorage.setItem(eventPreferenceKey,JSON.stringify(eventEnabled));}catch{}
+          if(series.length)selectedBar();
+        });
+        eventToggleBox.append(button);
+      }
+      eventToggleBox.hidden=!eventToggleBox.childElementCount;
+    }
     function renderEvents(){
       if(!eventBox||!eventRows.length)return;
       eventBox.hidden=false;eventBox.replaceChildren();
@@ -210,7 +234,7 @@
         const el=document.createElement(tag);el.textContent=t;parent.append(el);return el;
       };
       node('h4','종목에 연결된 이벤트 · 검증 샘플',eventBox);
-      node('p',period==='daily'?'번호는 일봉 날짜에 표시합니다. 이벤트가 가격 변동의 원인이라는 뜻은 아닙니다.':
+      node('p',period==='daily'?'위 버튼으로 일봉의 번호 표시를 선택할 수 있습니다. 목록과 원문은 항상 남습니다.':
         '장중 시각이 확인되지 않은 이벤트입니다. 차트 표시는 일봉에서만 볼 수 있습니다.',eventBox);
       const list=node('ul','',eventBox);
       for(const e of eventMarks){
@@ -260,7 +284,7 @@
     }
     function selectedBar() {
       const r=series[selected];
-      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks);
+      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]));
       highlightEvents();
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
