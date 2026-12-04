@@ -1,0 +1,45 @@
+name: Pages public artifact
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test selection and data filtering
+        run: python3 tests/test_package_pages.py
+      - name: Build Pages artifact
+        run: python3 tools/package_pages.py --source . --output "${RUNNER_TEMP}/pages-public"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ALLOWLIST_ENABLED == 'true'
+        with:
+          path: ${{ runner.temp }}/pages-public
+
+  deploy:
+    needs: package
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ALLOWLIST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-public-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the selected files
+        id: deployment
+        uses: actions/deploy-pages@v4
