@@ -107,6 +107,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
+      '<div class="chart-events" aria-label="종목 관련 이벤트" hidden></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
@@ -114,7 +115,7 @@
       '<label class="candle-file">CSV 파일 선택<input type="file" accept=".csv,text/csv"></label>'+
       '<button type="button" class="candle-reset" hidden>기본 데이터로 되돌리기</button><p class="candle-error" role="status"></p></details></section>';
   }
-  function draw(host, bars, selected, technical, active, levels) {
+  function draw(host, bars, selected, technical, active, levels, eventMarks=[]) {
     if (!bars.length) return;
     const w=Math.max(235,Math.floor(host.clientWidth||360)), h=235, left=8, right=w>480?76:63, top=12, bottom=31;
     const ww=w-right-left, hh=h-top-bottom;
@@ -153,7 +154,19 @@
     });
     if(active.has('levels')) levels.forEach((l,i)=>{overlays+='<path class="tech-line tech-level" d="M'+left+' '+y(l.value)+'H'+(w-right)+'"/><text x="'+left+'" y="'+(y(l.value)-3)+'">'+(i+1)+'</text>';});
     if(active.has('crosses')) technical.crosses.forEach((t,i)=>{if(t) overlays+='<circle class="cross-'+t+'" cx="'+x(i)+'" cy="'+y(bars[i][4])+'" r="3"/>';});
-    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+pin+'</svg>';
+    // Numbered lines supplement the linked, keyboard-accessible list below.
+    const byIndex=new Map();
+    for(const e of eventMarks) if(e.index!==null){
+      if(!byIndex.has(e.index))byIndex.set(e.index,[]);
+      byIndex.get(e.index).push(e.number);
+    }
+    const events=[...byIndex].map(([i,nums])=>{
+      const px=x(i), label=nums.join('/'), tx=Math.min(w-right-10,Math.max(left+10,px));
+      return '<g class="chart-event-mark" data-event-index="'+i+'" data-event-mark="'+label+'">'+
+        '<path d="M'+px+' '+(top+14)+'V'+(h-bottom)+'"/><circle cx="'+tx+'" cy="'+(top+9)+'" r="8"/>'+
+        '<text x="'+tx+'" y="'+(top+12)+'" text-anchor="middle">'+label+'</text></g>';
+    }).join('');
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+events+pin+'</svg>';
     const extra=host.parentElement.querySelector('.tech-panels');extra.replaceChildren();
     function mini(label,series,domain) {
       const values=series.flatMap(x=>x[0]).filter(Number.isFinite);if(!values.length)return;
@@ -186,7 +199,49 @@
     let model={}, period='daily', selected=0, page=0, series=[], clickGeom, loading=false, fault=null, technical;
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
-    const techNote=find('.tech-note');
+    const techNote=find('.tech-note'), eventBox=find('.chart-events');
+    const eventRows=window.RadarStockEventTimeline?.list(key)||[];
+    let eventMarks=[], selectedEventIndex=null;
+    function renderEvents(){
+      if(!eventBox||!eventRows.length)return;
+      eventBox.hidden=false;eventBox.replaceChildren();
+      eventMarks=window.RadarStockEventTimeline.matches(eventRows,series,period);
+      const node=(tag,t,parent)=>{
+        const el=document.createElement(tag);el.textContent=t;parent.append(el);return el;
+      };
+      node('h4','종목에 연결된 이벤트 · 검증 샘플',eventBox);
+      node('p',period==='daily'?'번호는 일봉 날짜에 표시합니다. 이벤트가 가격 변동의 원인이라는 뜻은 아닙니다.':
+        '장중 시각이 확인되지 않은 이벤트입니다. 차트 표시는 일봉에서만 볼 수 있습니다.',eventBox);
+      const list=node('ul','',eventBox);
+      for(const e of eventMarks){
+        const li=node('li','',list);
+        li.dataset.chartEvent=e.id;
+        const heading=node('strong',e.number+'. '+e.kind+' · '+e.title,li);
+        heading.tabIndex=-1;
+        node('div',e.date+' '+e.dateLabel+(e.period?' · '+e.period+' 보유 기준':'')+
+          (e.index===null&&period==='daily'&&!loading?' · 표시할 일봉 없음':''),li);
+        node('p',e.relation,li);
+        const actions=node('div','',li);
+        const link=node('a',e.sourceLabel,actions);
+        link.href=e.source;link.target='_blank';link.rel='noopener noreferrer';
+        if(e.dateSource){
+          const a=node('a','보고서 공개일 원문',actions);a.href=e.dateSource;a.target='_blank';a.rel='noopener noreferrer';
+        }
+        if(e.index!==null){
+          const b=node('button','일봉에서 보기',actions);
+          b.type='button';b.dataset.eventJump=e.id;
+          b.setAttribute('aria-label',e.title+' 일봉에서 보기');
+          b.addEventListener('click',()=>{selected=e.index;selectedEventIndex=e.index;selectedBar();});
+        }
+      }
+    }
+    function highlightEvents(){
+      if(!eventBox||!eventRows.length)return;
+      for(const el of eventBox?.querySelectorAll('[data-chart-event]')||[]){
+        const row=eventMarks.find(x=>x.id===el.dataset.chartEvent);
+        el.classList.toggle('event-picked',row?.index!==null&&row?.index===selectedEventIndex);
+      }
+    }
     let levels=[], prefixForStudy=[], startForStudy=0;
     function status(){
       const absent=[];
@@ -205,7 +260,8 @@
     }
     function selectedBar() {
       const r=series[selected];
-      clickGeom=draw(graph,series,selected,technical,active,levels);
+      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks);
+      highlightEvents();
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
       value.textContent=r[0].replace('T',' ')+'  ·  '+(r[1]==null?'':('시 '+fmt.format(r[1])+'  고 '+fmt.format(r[2])+'  저 '+fmt.format(r[3])+'  '))+'종 '+fmt.format(r[4])+(r[5]!=null?'  ·  거래량 '+fmt.format(r[5]):'');
@@ -218,6 +274,7 @@
       const slice=period==='daily'?{bars:full,page:0,pages:1,total:full.length}:historyPage(full,page);
       page=slice.page;
       series=slice.bars;
+      selectedEventIndex=null;renderEvents();
       history.hidden=slice.pages<=1;
       older.disabled=page>=slice.pages-1;
       newer.disabled=page===0;
@@ -279,8 +336,18 @@
     older.addEventListener('click',()=>{page++;paint();});
     newer.addEventListener('click',()=>{page=Math.max(0,page-1);paint();});
     retry.addEventListener('click',refresh);
-    slider.addEventListener('input',()=>{selected=Number(slider.value);selectedBar();});
+    slider.addEventListener('input',()=>{selected=Number(slider.value);selectedEventIndex=null;selectedBar();});
     graph.addEventListener('pointerdown',ev=>{
+      const mark=ev.target.closest?.('[data-event-index]');
+      if(mark){
+        const idx=Number(mark.dataset.eventIndex);
+        selected=idx;selectedEventIndex=idx;selectedBar();
+        const row=eventMarks.find(e=>e.index===idx);
+        const label=eventBox?.querySelector('[data-chart-event="'+row?.id+'"] strong');
+        label?.focus({preventScroll:true});
+        return;
+      }
+      selectedEventIndex=null;
       const rect=graph.getBoundingClientRect();
       if (!clickGeom||!rect.width) return;
       const [l,s,w]=clickGeom;

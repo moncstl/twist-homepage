@@ -2608,3 +2608,16 @@ main .footer{display:none}
 .mj-card a{color:var(--accent-2);text-decoration:underline;text-underline-offset:2px}
 .mj-card h3{font-size:14px}
 .mj-card ul{padding-inline-start:18px}
+
+/* Numbered daily chart evidence: no implication that the bar moved due to the event. */
+.chart-event-mark{cursor:pointer}
+.chart-event-mark path{stroke:var(--text);stroke-width:1;stroke-dasharray:2 4;opacity:.48}
+.chart-event-mark circle{fill:var(--text)}
+.candle-plot .chart-event-mark text{fill:var(--surface,#fff);font-size:9px;font-weight:700}
+.chart-events{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.6rem}
+.chart-events h4,.chart-events p{margin:.25rem 0}
+.chart-events ul{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.55rem}
+.chart-events li{border:1px solid var(--line);border-radius:8px;padding:.5rem;overflow-wrap:anywhere}
+.chart-events li.event-picked{border-color:var(--text)}
+.chart-events li div:last-child{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.chart-events li button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:6px;min-height:38px;padding:.3rem .5rem;cursor:pointer}
