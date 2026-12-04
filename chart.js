@@ -1,5 +1,59 @@
 (function () {
   'use strict';
+
+  const intradayPattern=(function () {
+  'use strict';
+  // Start-labeled Korean cash-session bars only. Stop before historical
+  // closing auction boundary; a coarse bar cannot recover a shorter window.
+  const OPEN=9*60, STOP=15*60+20, MIN_SAMPLE=30, EDGE=0.25;
+  const clock=s=>Number(s.slice(11,13))*60+Number(s.slice(14,16));
+  const label=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  const bucket=n=>Math.min(4,n);
+  const empty=()=>({up:0,down:0,flat:0,n:0});
+  const add=(x,k)=>{x[k]++;x.n++;};
+  const group=(bars,daily,width)=>{
+    const sessions=new Map();
+    for(const r of bars){
+      const d=r[0].slice(0,10), m=clock(r[0]);
+      if(!sessions.has(d))sessions.set(d,new Map());
+      if(m>=OPEN&&m+width<=STOP&&(m-OPEN)%width===0)sessions.get(d).set(m,r);
+    }
+    const dates=[...sessions.keys()].sort();
+    for(const r of daily) if(r[0]>=(dates[0]||'z')&&r[0]<=dates.at(-1)&&!sessions.has(r[0]))
+      sessions.set(r[0],new Map()); // Break streak when a known session lacks bars.
+    return [...sessions.entries()].sort(([a],[b])=>a.localeCompare(b));
+  };
+  function study(bars,daily,width){
+    const sessions=group(bars,daily,width), horizon=Math.max(30,width);
+    return stamp=>{
+      const at=clock(stamp), d=stamp.slice(0,10), end=at+horizon;
+      if(at<OPEN||end>STOP||(at-OPEN)%width!==0) return null;
+      const baseline=empty(), history={};
+      let prior=null, run=0, comparable=null, noStreak=empty();
+      for(const [date, points] of sessions){
+        if(date>=d)break; // Date under review is never used to count its own outcome.
+        let valid=true;
+        for(let m=at;m<end;m+=width)if(!points.has(m)){valid=false;break;}
+        const start=points.get(at)?.[1], finish=points.get(end-width)?.[4];
+        if(!valid||!Number.isFinite(start)||start<=0||!Number.isFinite(finish)||finish<=0){
+          prior=null;run=0;continue;
+        }
+        const delta=(finish/start-1)*100, eps=1e-9;
+        const direction=delta>=EDGE-eps?'up':(delta<=-EDGE+eps?'down':'flat');
+        add(baseline,direction);
+        if(prior&&run>=2) add(history[prior+bucket(run)]??=empty(),direction);
+        else add(noStreak,direction);
+        if(direction==='flat'){prior=null;run=0;}
+        else{run=prior===direction?run+1:1;prior=direction;}
+      }
+      if(prior&&run>=2)comparable=history[prior+bucket(run)]||empty();
+      return {at,end,startLabel:label(at),endLabel:label(end),prior,run,baseline,comparable,noStreak,
+        status:!comparable?'no_streak':comparable.n<MIN_SAMPLE?'insufficient':'research'};
+    };
+  }
+  return {study, MIN_SAMPLE, STOP};
+})();
+
   const labels = [['daily','일봉 · 1년'], ['5','5분'], ['10','10분'], ['15','15분'], ['30','30분'], ['60','60분']];
   const text=k=>window.RadarLocale?.text(k)||k;
   const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차'],['dc20','돌파 채널 (20)'],['dc55','돌파 채널 (55)']];
@@ -102,12 +156,14 @@
       '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
       '<div class="candle-periods" data-chart-event-toggles role="group" aria-label="'+word('이벤트 차트 표시','Chart event overlays')+'" hidden></div>'+
+      '<div class="candle-periods" data-intraday-control hidden><button type="button" data-intraday-toggle aria-pressed="false">'+word('우리 지표 #1 · 장중 패턴','Our indicator #1 · Intraday pattern')+'</button></div>'+
       '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
       '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
+      '<section class="candle-import" data-intraday-panel aria-label="'+word('장중 패턴 통계','Intraday pattern statistics')+'" aria-live="polite" hidden></section>'+
       '<div class="chart-events" aria-label="종목 관련 이벤트" hidden></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
@@ -116,7 +172,7 @@
       '<label class="candle-file">CSV 파일 선택<input type="file" accept=".csv,text/csv"></label>'+
       '<button type="button" class="candle-reset" hidden>기본 데이터로 되돌리기</button><p class="candle-error" role="status"></p></details></section>';
   }
-  function draw(host, bars, selected, technical, active, levels, eventMarks=[]) {
+  function draw(host, bars, selected, technical, active, levels, eventMarks=[],pattern=null) {
     if (!bars.length) return;
     const w=Math.max(235,Math.floor(host.clientWidth||360)), h=235, left=8, right=w>480?76:63, top=12, bottom=31;
     const ww=w-right-left, hh=h-top-bottom;
@@ -167,7 +223,12 @@
         '<path d="M'+px+' '+(top+14)+'V'+(h-bottom)+'"/><circle cx="'+tx+'" cy="'+(top+9)+'" r="8"/>'+
         '<text x="'+tx+'" y="'+(top+12)+'" text-anchor="middle">'+label+'</text></g>';
     }).join('');
-    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+events+pin+'</svg>';
+    const studyBand=pattern&&point?(()=>{
+      const ending=bars.findIndex((r,i)=>i>selected&&(r[0].slice(0,10)!==point[0].slice(0,10)||r[0].slice(11,16)>=pattern.endLabel));
+      const last=ending<0?bars.length-1:ending-1, start=x(selected)-step/2, width=Math.max(1,(last-selected+1)*step);
+      return '<rect data-intraday-band="1" x="'+start+'" y="'+top+'" width="'+width+'" height="'+hh+'" fill="#a78bfa" fill-opacity=".18" pointer-events="none"/>';
+    })():'';
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+studyBand+plot+overlays+events+pin+'</svg>';
     const extra=host.parentElement.querySelector('.tech-panels');extra.replaceChildren();
     function mini(label,series,domain) {
       const values=series.flatMap(x=>x[0]).filter(Number.isFinite);if(!values.length)return;
@@ -266,6 +327,44 @@
         el.classList.toggle('event-picked',row?.index!==null&&row?.index===selectedEventIndex);
       }
     }
+    const patternPanel=find('[data-intraday-panel]'), patternButton=find('[data-intraday-toggle]'), patternControl=find('[data-intraday-control]');
+    let patterns=null, patternOn=false, patternStudyId=null, patternStudy=null;
+    const patternPref='mr:intraday-pattern-1';
+    try{patternOn=localStorage.getItem(patternPref)==='1';}catch{}
+    patternButton.setAttribute('aria-pressed',String(patternOn));
+    patternButton.addEventListener('click',()=>{
+      patternOn=!patternOn;
+      patternButton.setAttribute('aria-pressed',String(patternOn));
+      try{localStorage.setItem(patternPref,patternOn?'1':'0');}catch{}
+      if(series.length)selectedBar();
+    });
+    function paintPattern(r, study){
+      patternPanel.hidden=!(patterns&&patternOn&&r);
+      if(patternPanel.hidden)return;
+      const line=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n;};
+      const counts=x=>word('반등 '+x.up+' · 하락 '+x.down+' · 보합 '+x.flat+' (총 '+x.n+'건)',
+        'Up '+x.up+' · Down '+x.down+' · Flat '+x.flat+' ('+x.n+' samples)');
+      patternPanel.replaceChildren(line('h4',word('우리 지표 #1 · 장중 패턴','Our indicator #1 · Intraday pattern')));
+      if(!study){
+        patternPanel.append(line('p',word('이 시각은 봉 간격상 마감 동시호가와 분리해 비교할 수 없습니다.','This bar width cannot separate the closing auction here.')));
+        return;
+      }
+      patternPanel.append(line('strong',study.startLabel+'–'+study.endLabel+' KST'),
+        line('p',word('이전 거래일 같은 시간대 · ','Earlier sessions at this time · ')+counts(study.baseline)));
+      if(study.comparable){
+        const continuing=study.comparable[study.prior], reversing=study.comparable[study.prior==='up'?'down':'up'];
+        const direction=study.prior==='up'?word('반등','up'):word('하락','down');
+        const status=study.status==='insufficient'?word('표본 부족','Insufficient sample'):word('과거 관찰','Historical only');
+        patternPanel.append(line('p',word('직전 '+study.run+'일 연속 '+direction+' 다음 · 지속 '+continuing+' · 반전 '+reversing+' · 보합 '+study.comparable.flat+' · '+status,
+          'After '+study.run+' consecutive '+direction+' sessions · continued '+continuing+' · reversed '+reversing+' · flat '+study.comparable.flat+' · '+status)));
+      }else{
+        patternPanel.append(line('p',word('직전 2거래일 이상 같은 방향으로 연속한 기록이 없습니다.','No preceding streak of two or more sessions.')));
+      }
+      if(study.comparable)patternPanel.append(line('p',word('직전 연속 2회 미만 · ','Without a preceding streak · ')+counts(study.noStreak)));
+      if(study.baseline.n<intradayPattern.MIN_SAMPLE)
+        patternPanel.append(line('p',word('표본 부족 · 매매 신호 아님','Insufficient sample · not a trade signal')));
+      else patternPanel.append(line('p',word('±0.25% 기준 · 과거 집계이며 매매 신호 아님','±0.25% thresholds · historical, not a trade signal')));
+    }
     let levels=[], prefixForStudy=[], startForStudy=0;
     function status(){
       const absent=[];
@@ -284,7 +383,10 @@
     }
     function selectedBar() {
       const r=series[selected];
-      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]));
+      if(r?.[0]!==patternStudyId){patternStudyId=r?.[0];patternStudy=patterns?.(patternStudyId)??null;}
+      const overlay=patternOn?patternStudy:null;
+      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]),overlay);
+      paintPattern(r,overlay);
       highlightEvents();
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
@@ -309,6 +411,12 @@
       retry.disabled=loading;
       loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
+      const eligible=period!=='daily'&&full.length&&/^(index-(KOSPI|KOSDAQ)|(?:stock|etf)-[A-Z0-9]{6})$/i.test(key)&&
+        !local?.min5.length&&['KST','Asia/Seoul'].includes(model.zone)&&intradayPattern;
+      patternControl.hidden=!eligible;
+      patternPanel.hidden=true;
+      patternStudyId=null;patternStudy=null;
+      patterns=eligible?intradayPattern.study(full,model.daily||[],Number(period)):null;
       const uncut=period==='daily'?daily:full;
       const start=series.length?uncut.length-(period==='daily'?0:page*PAGE_SIZE)-series.length:0;
       // 분석 대상은 선택 구간 마지막 봉까지. 이후 봉은 관찰값 계산에 입력하지 않는다.
