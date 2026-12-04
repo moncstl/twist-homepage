@@ -54,6 +54,8 @@
   return {study, MIN_SAMPLE, STOP};
 })();
 
+  // Frozen pilot aggregates only; do not use these as historical as-of probabilities.
+  const overnightStudy={"index-KOSPI":{"until":"2026-12-03","all":{"pattern":[1,0,1,0],"baseline":[79,17,25,37]},"shocks":{"2025-12-15":false,"2025-12-18":false,"2026-01-21":false,"2026-02-05":false,"2026-02-06":false,"2026-02-13":false,"2026-03-09":false,"2026-03-13":false,"2026-03-23":false,"2026-03-27":false,"2026-03-30":false,"2026-05-18":false,"2026-06-08":false,"2026-06-11":false,"2026-06-24":false,"2026-07-24":false,"2026-07-30":false,"2026-10-15":false,"2026-10-19":false,"2026-10-23":false,"2026-11-02":true,"2026-11-06":false,"2026-11-17":false,"2026-11-20":false,"2026-11-23":false},"holdout":"2026-09-01"},"index-KOSDAQ":{"until":"2026-12-03","all":{"pattern":[2,0,1,1],"baseline":[70,12,19,39]},"shocks":{"2025-12-15":false,"2025-12-18":false,"2026-01-21":false,"2026-02-05":false,"2026-02-06":false,"2026-02-13":false,"2026-03-09":false,"2026-03-13":false,"2026-03-23":false,"2026-03-27":false,"2026-03-30":false,"2026-05-18":false,"2026-06-08":false,"2026-06-11":true,"2026-06-24":false,"2026-07-24":false,"2026-07-30":false,"2026-10-15":false,"2026-10-19":false,"2026-10-23":false,"2026-11-02":true,"2026-11-06":false,"2026-11-17":false,"2026-11-20":false,"2026-11-23":false},"holdout":"2026-09-01"}};
   const labels = [['daily','일봉 · 1년'], ['5','5분'], ['10','10분'], ['15','15분'], ['30','30분'], ['60','60분']];
   const text=k=>window.RadarLocale?.text(k)||k;
   const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차'],['dc20','돌파 채널 (20)'],['dc55','돌파 채널 (55)']];
@@ -157,6 +159,7 @@
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
       '<div class="candle-periods" data-chart-event-toggles role="group" aria-label="'+word('이벤트 차트 표시','Chart event overlays')+'" hidden></div>'+
       '<div class="candle-periods" data-intraday-control hidden><button type="button" data-intraday-toggle aria-pressed="false">'+word('우리 지표 #1 · 장중 패턴','Our indicator #1 · Intraday pattern')+'</button></div>'+
+      '<div class="candle-periods" data-overnight-control hidden><button type="button" data-overnight-toggle aria-pressed="false">'+word('우리 지표 #2 · 나스닥 급락 뒤 오전 반등','Our indicator #2 · Korea morning bounce after Nasdaq shock')+'</button></div>'+
       '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
       '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
@@ -164,6 +167,7 @@
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
       '<section class="candle-import" data-intraday-panel aria-label="'+word('장중 패턴 통계','Intraday pattern statistics')+'" aria-live="polite" hidden></section>'+
+      '<section class="candle-import" data-overnight-panel aria-label="'+word('나스닥 급락 뒤 오전 반등 통계','Overnight shock statistics')+'" aria-live="polite" hidden></section>'+
       '<div class="chart-events" aria-label="종목 관련 이벤트" hidden></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
@@ -172,7 +176,7 @@
       '<label class="candle-file">CSV 파일 선택<input type="file" accept=".csv,text/csv"></label>'+
       '<button type="button" class="candle-reset" hidden>기본 데이터로 되돌리기</button><p class="candle-error" role="status"></p></details></section>';
   }
-  function draw(host, bars, selected, technical, active, levels, eventMarks=[],pattern=null) {
+  function draw(host, bars, selected, technical, active, levels, eventMarks=[],pattern=null,overnight=null) {
     if (!bars.length) return;
     const w=Math.max(235,Math.floor(host.clientWidth||360)), h=235, left=8, right=w>480?76:63, top=12, bottom=31;
     const ww=w-right-left, hh=h-top-bottom;
@@ -228,7 +232,12 @@
       const last=ending<0?bars.length-1:ending-1, start=x(selected)-step/2, width=Math.max(1,(last-selected+1)*step);
       return '<rect data-intraday-band="1" x="'+start+'" y="'+top+'" width="'+width+'" height="'+hh+'" fill="#a78bfa" fill-opacity=".18" pointer-events="none"/>';
     })():'';
-    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+studyBand+plot+overlays+events+pin+'</svg>';
+    const overnightMarks=overnight?bars.map((r,i)=>{
+      if(r[0].slice(11,16)!=='12:00'||overnight.shocks[r[0].slice(0,10)]!==true)return '';
+      const px=x(i);
+      return '<g data-overnight-mark="1" pointer-events="none"><path d="M'+px+' '+top+'V'+(h-bottom)+'" style="stroke:#d97706;stroke-width:1.5;stroke-dasharray:3 2"/><text x="'+(px+3)+'" y="'+(top+12)+'">#2</text></g>';
+    }).join(''):'';
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+studyBand+plot+overlays+events+overnightMarks+pin+'</svg>';
     const extra=host.parentElement.querySelector('.tech-panels');extra.replaceChildren();
     function mini(label,series,domain) {
       const values=series.flatMap(x=>x[0]).filter(Number.isFinite);if(!values.length)return;
@@ -365,6 +374,41 @@
         patternPanel.append(line('p',word('표본 부족 · 매매 신호 아님','Insufficient sample · not a trade signal')));
       else patternPanel.append(line('p',word('±0.25% 기준 · 과거 집계이며 매매 신호 아님','±0.25% thresholds · historical, not a trade signal')));
     }
+    const overnightControl=find('[data-overnight-control]'), overnightButton=find('[data-overnight-toggle]'), overnightPanel=find('[data-overnight-panel]');
+    const ovPref='mr:cross-market-pattern-2';
+    let overnight=null, overnightOn=false;
+    try{overnightOn=localStorage.getItem(ovPref)==='1';}catch{}
+    overnightButton.setAttribute('aria-pressed',String(overnightOn));
+    overnightButton.addEventListener('click',()=>{
+      overnightOn=!overnightOn;
+      overnightButton.setAttribute('aria-pressed',String(overnightOn));
+      try{localStorage.setItem(ovPref,overnightOn?'1':'0');}catch{}
+      if(series.length)selectedBar();
+    });
+    function paintOvernight(r){
+      overnightPanel.hidden=!(overnight&&overnightOn&&r);
+      if(overnightPanel.hidden)return;
+      const line=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n;};
+      const d=r[0].slice(0,10), at=r[0].slice(11,16);
+      let status;
+      if(d>overnight.until)status=word('선택일은 연구 자료 범위 밖입니다.','Selected session is outside the study window.');
+      else if(at<'12:00')status=word('선택 시각에는 오전 조건 판정 전입니다.','Morning condition not yet known at selected time.');
+      else if(overnight.shocks[d]===true)status=word('이 날 정오: 나스닥 급락 + 한국장 오전 상승 조건 충족','At noon: US shock and Korean morning rise both met.');
+      else if(overnight.shocks[d]===false)status=word('이 날 정오: 나스닥 급락했지만 오전 상승 조건 미충족','At noon: US shock met, morning rise not met.');
+      else status=word('선택일에 표시할 충족 사례가 없습니다.','No verified qualifying event for this session.');
+      const counts=(x)=>word('총 '+x[0]+'일 · 오후 하락 '+x[1]+' · 상승 '+x[2]+' · 보합 '+x[3],
+        x[0]+' sessions · PM down '+x[1]+' · up '+x[2]+' · flat '+x[3]);
+      const source=line('a','FRED · NASDAQCOM');
+      source.href='https://fred.stlouisfed.org/series/NASDAQCOM';source.target='_blank';source.rel='noopener noreferrer';
+      const min=Math.min(overnight.all.pattern[0],overnight.all.baseline[0]);
+      overnightPanel.replaceChildren(line('h4',word('우리 지표 #2 · 나스닥 급락 뒤 오전 반등','Our indicator #2 · Morning bounce after Nasdaq shock')),
+        line('strong',status),
+        line('p',word('나스닥 종가 −1.5% 이하 → 정오 전일 대비 +0.5% 이상 및 시가 상회 → 오후 12:00–15:00 비교','Nasdaq close ≤ −1.5%; noon ≥ +0.5% versus prior close and above open; compare 12:00–15:00.')),
+        line('p',word('연구 집계 · '+overnight.until+'까지 · 선택 당시 수치가 아님','Research totals through '+overnight.until+' · not an as-of prediction.')),
+        line('p',word('급락 뒤 오전 상승: ','Shock + morning rise: ')+counts(overnight.all.pattern)),
+        line('p',word('급락 없이 오전 상승: ','No shock + morning rise: ')+counts(overnight.all.baseline)),
+        line('p',word((min<30?'표본 부족 · ':'')+'수급·자금 이탈 미확인 · 매매 신호 아님',(min<30?'Insufficient sample · ':'')+'Flows unverified · not a trade signal.')),source);
+    }
     let levels=[], prefixForStudy=[], startForStudy=0;
     function status(){
       const absent=[];
@@ -385,8 +429,8 @@
       const r=series[selected];
       if(r?.[0]!==patternStudyId){patternStudyId=r?.[0];patternStudy=patterns?.(patternStudyId)??null;}
       const overlay=patternOn?patternStudy:null;
-      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]),overlay);
-      paintPattern(r,overlay);
+      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]),overlay,overnightOn?overnight:null);
+      paintPattern(r,overlay);paintOvernight(r);
       highlightEvents();
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
@@ -414,6 +458,9 @@
       const eligible=period!=='daily'&&full.length&&/^(index-(KOSPI|KOSDAQ)|(?:stock|etf)-[A-Z0-9]{6})$/i.test(key)&&
         !local?.min5.length&&['KST','Asia/Seoul'].includes(model.zone)&&intradayPattern;
       patternControl.hidden=!eligible;
+      overnight=eligible?(overnightStudy[key]||null):null;
+      overnightControl.hidden=!overnight;
+      overnightPanel.hidden=true;
       patternPanel.hidden=true;
       patternStudyId=null;patternStudy=null;
       patterns=eligible?intradayPattern.study(full,model.daily||[],Number(period)):null;
