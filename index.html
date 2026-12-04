@@ -15,6 +15,12 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- v6 W2(2026-11-30): 웹폰트(394KB·15요청)를 걷어내고 시스템 한글 글꼴을 쓴다(iOS·macOS 'Apple SD Gothic Neo', Windows '맑은 고딕') -->
 <link rel="stylesheet" href="styles.css?v=20261203-rebuild1">
+<style id="domestic-data-notice-style">
+#domestic-data-notice{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 1rem;padding:.6rem .8rem;border:1px solid var(--line,#71717a);border-inline-start:4px solid #b26b06;border-radius:.45rem;background:var(--surface,#f7f5ed);color:var(--text,#18181b);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+#domestic-data-notice strong{font-weight:750}
+#domestic-data-notice [lang="en"],html[lang|="en"] #domestic-data-notice [lang="ko"]{display:none}
+html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -77,6 +83,12 @@
 <section class="hero" id="top" data-tab="home" data-site-view="home">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap">
+    <aside id="domestic-data-notice" aria-label="데이터 업데이트 안내 / Data update">
+      <strong lang="ko">국내 일봉 업데이트 지연</strong>
+      <span lang="ko">12월 4일 국내 일봉 검증 중 · 기존 공개본 12월 2일 기준</span>
+      <strong lang="en">Domestic daily prices delayed</strong>
+      <span lang="en">December 4 data is under review. The prior December 2 release remains in view.</span>
+    </aside>
     <div class="hero-pills">
           <span class="pill live"><i></i>2026-12-&#8204;02(수) 정규장 장중</span>
           <span class="pill">계좌·자금 정보 미포함</span>
