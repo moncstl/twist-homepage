@@ -2595,3 +2595,29 @@ html[lang|="ko"] :is(.v3-theme-switch,.tabbar) [lang="en"],html[lang|="en"] :is(
 @media(max-width:1050px){.v3-market-grid.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.v3-desk-controls{gap:5px}.v3-theme-switch button{padding-inline:5px}.v3-market-grid.stat-grid{gap:6px}.v3-market-grid .stat{padding-inline:8px}.v3-market-grid .stat-value{font-size:clamp(14px,4.3vw,18px);gap:3px}.v3-market-grid .stat-value .chg{font-size:.72rem}}
 .tabbar .tab-badge[hidden]{display:none}
+
+/* v3 index comparison: one existing data series, separate chart and baselines. */
+.v3-compare[hidden]{display:none}
+.v3-compare{margin:14px 0;padding:clamp(10px,2vw,18px);font-variant-numeric:tabular-nums}
+.v3-compare-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.v3-compare-head h2{font-size:clamp(16px,2vw,21px);line-height:1.25}
+.v3-compare-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(10px,2vw,20px)}
+.v3-compare-current{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--muted)}
+.v3-compare-current b{font-size:clamp(22px,4vw,33px);color:var(--text)}
+.v3-trend-plot{width:100%;height:auto;display:block}
+.v3-trend-grid{stroke:var(--line-soft);vector-effect:non-scaling-stroke}
+.v3-trend-line{stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.v3-trend-gap{stroke-dasharray:5 4}
+.v3-trend-cursor{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.v3-trend-point{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.v3-scrub{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.v3-scrub input{width:100%;min-width:0;min-height:44px;accent-color:var(--accent)}
+.v3-compare-note{font-size:.79rem;color:var(--muted)}
+.v3-compare-base dl{margin:0}
+.v3-compare-base dl>div{display:flex;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.v3-compare-base dt{font-size:.82rem}.v3-compare-base dt time{color:var(--muted);font-size:.76rem;display:block}
+.v3-compare-base dd{margin:0;text-align:right;white-space:nowrap}.v3-compare-base dd span{display:block;font-size:.8rem;font-weight:700}
+.v3-compare-link{display:inline-flex;align-items:center;min-height:44px}
+html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"]{display:none}
+@media(max-width:720px){.v3-compare-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:375px){.v3-compare-head{align-items:flex-start;flex-direction:column}}

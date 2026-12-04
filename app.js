@@ -171,6 +171,98 @@
   /* 9) 종목 1초 검색 · 요약 모달 · 달력 칸 상세 */
   var DATA = {};
   try { DATA = JSON.parse((document.getElementById('site-data') || {}).textContent || '{}'); } catch (e) { DATA = {}; }
+  /* v3 비교판은 운영 공개 스냅샷만 참조한다. 누락 평일은 점선으로 건너뛴다. */
+  (function mountIndexComparison(sparks, marketDate) {
+    var panel = document.getElementById('v3Compare');
+    if (!panel || !sparks || !/^\d{4}-\d{2}-\d{2}$/.test(marketDate || '')) return;
+    var chart = panel.querySelector('svg'), slider = panel.querySelector('input');
+    var options = Array.from(panel.querySelectorAll('[data-compare-index]'));
+    var labelDate = panel.querySelector('[data-compare-date]');
+    var labelValue = panel.querySelector('[data-compare-value]');
+    var ns = 'http://www.w3.org/2000/svg', day = 86400000;
+    var series = {}, points = [], selected = -1, dot, cursor, key;
+    var fmt = new Intl.NumberFormat(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    var start = Date.parse(marketDate + 'T00:00:00Z');
+    Object.keys(sparks).forEach(function (name) {
+      var source = sparks[name]; if (!source || !Array.isArray(source.dates) || !Array.isArray(source.closes)) return;
+      var rows = [], upper = start;
+      for (var i = source.dates.length - 1; i >= 0; i--) {
+        var md = source.dates[i], value = source.closes[i];
+        if (typeof md !== 'string' || !/^\d{2}-\d{2}$/.test(md) || typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue;
+        var year = new Date(upper).getUTCFullYear();
+        var t = Date.parse(year + '-' + md + 'T00:00:00Z');
+        if (t > upper) t = Date.parse((year - 1) + '-' + md + 'T00:00:00Z');
+        if (!Number.isFinite(t) || upper - t > 62 * day || new Date(t).toISOString().slice(5,10) !== md) continue;
+        if (rows.length && t >= rows[rows.length - 1].t) continue;
+        rows.push({ t:t, iso:new Date(t).toISOString().slice(0,10), value:value });
+        upper = t - day;
+      }
+      if (rows.length >= 2) series[name] = rows.reverse();
+    });
+    function weekdayGap(left,right) {
+      for (var t = left + day; t < right; t += day) {
+        var w = new Date(t).getUTCDay();
+        if (w > 0 && w < 6) return true;
+      }
+      return false;
+    }
+    function svg(tag,attrs) {
+      var n = document.createElementNS(ns,tag);
+      Object.keys(attrs).forEach(function(k) { n.setAttribute(k,String(attrs[k])); });
+      chart.append(n); return n;
+    }
+    function show(n) {
+      if (!points[n] || n === selected) return;
+      selected = n;
+      var p = points[n], history = points.slice(0,n+1);
+      var baselines = {prior:points[n-1], low:history.reduce(function(a,b) {return a.value<=b.value?a:b;}), first:points[0]};
+      labelDate.dateTime = p.iso; labelDate.textContent = p.iso; labelValue.textContent = fmt.format(p.value);
+      slider.value = n; slider.setAttribute('aria-valuetext', p.iso + ' · ' + fmt.format(p.value));
+      cursor.setAttribute('x1',p.x); cursor.setAttribute('x2',p.x);
+      dot.setAttribute('cx',p.x); dot.setAttribute('cy',p.y);
+      Object.keys(baselines).forEach(function (id) {
+        var b=baselines[id], time=panel.querySelector('[data-compare-time="'+id+'"]'), diff=panel.querySelector('[data-compare-delta="'+id+'"]');
+        time.textContent=b?b.iso:''; if(b) time.dateTime=b.iso; else time.removeAttribute('datetime');
+        panel.querySelector('[data-compare-base="'+id+'"]').textContent=b?fmt.format(b.value):'—';
+        var d=b?(p.value/b.value-1)*100:NaN;
+        diff.textContent=Number.isFinite(d)?(d>0?'+':'')+d.toFixed(2)+'%':'—';
+        diff.className=Number.isFinite(d)&&d!==0?(d>0?'up':'down'):'flat';
+      });
+    }
+    function choose(name) {
+      if (!series[name]) return;
+      key=name; points=series[key]; selected=-1;
+      var values=points.map(function(x){return x.value;}), min=Math.min.apply(null,values), max=Math.max.apply(null,values);
+      var first=points[0].t, span=points[points.length-1].t-first;
+      chart.replaceChildren();
+      [18,71,124].forEach(function(y){svg('line',{x1:12,x2:528,y1:y,y2:y,class:'v3-trend-grid'});});
+      points.forEach(function(p,i) {
+        p.x=12+516*(p.t-first)/span; p.y=max===min?71:18+106*(max-p.value)/(max-min);
+        if(i) {
+          var prev=points[i-1], gap=weekdayGap(prev.t,p.t);
+          svg('line',{x1:prev.x,y1:prev.y,x2:p.x,y2:p.y,class:gap?'v3-trend-line v3-trend-gap':'v3-trend-line'});
+        }
+      });
+      cursor=svg('line',{y1:12,y2:130,class:'v3-trend-cursor'});
+      dot=svg('circle',{r:4.5,class:'v3-trend-point'});
+      options.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.compareIndex===key));});
+      panel.querySelector('.v3-compare-link').href='#detail/index/'+key;
+      slider.max=points.length-1;
+      show(points.length-1);
+    }
+    options.forEach(function(b){b.disabled=!series[b.dataset.compareIndex];b.addEventListener('click',function(){choose(b.dataset.compareIndex);});});
+    if (!series.KOSPI && !series.KOSDAQ) return;
+    slider.addEventListener('input',function(){show(Number(slider.value));});
+    chart.addEventListener('pointermove',function(ev) {
+      if (ev.pointerType !== 'mouse' && !ev.buttons) return;
+      var rect=chart.getBoundingClientRect(), x=(ev.clientX-rect.left)*540/Math.max(1,rect.width);
+      var nearest=points.reduce(function(cur,p,i){return Math.abs(p.x-x)<Math.abs(points[cur].x-x)?i:cur;},0);
+      show(nearest);
+    });
+    choose(series.KOSPI?'KOSPI':'KOSDAQ');
+    panel.hidden=false;
+  })((DATA.market || {}).sparks, (DATA.meta || {}).market_date);
+
   /* v6 W2(2026-11-30) 데이터 분리 — 인라인 #site-data 는 core 만 담는다. 나머지는 data/*.json 을 필요할 때 1회 받아
      **같은 객체·배열에 채운다**(DET·IDX 를 쥔 기존 코드가 그대로 동작). 실패하면 빈 값 그대로 두고 1줄 안내만 한다.
      content-type 이 html 이면 JSON 으로 파싱하지 않는다(서비스워커·404 페이지가 HTML 을 돌려주는 경우). */

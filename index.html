@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- v6 W2(2026-11-30): 웹폰트(394KB·15요청)를 걷어내고 시스템 한글 글꼴을 쓴다(iOS·macOS 'Apple SD Gothic Neo', Windows '맑은 고딕') -->
-<link rel="stylesheet" href="styles.css?v=20261205-v3desk">
+<link rel="stylesheet" href="styles.css?v=20261205-v3compare">
 <style id="domestic-data-notice-style">
 #domestic-data-notice{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 1rem;padding:.6rem .8rem;border:1px solid var(--line,#71717a);border-inline-start:4px solid #b26b06;border-radius:.45rem;background:var(--surface,#f7f5ed);color:var(--text,#18181b);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
 #domestic-data-notice strong{font-weight:750}
@@ -154,6 +154,34 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <div class="l1-links"><a href="#calendar">일정 →</a><a href="#watch">관심 →</a><a href="#scorecard">성적표 →</a></div>
       </article>
     </div>
+
+    <section class="v3-compare card" id="v3Compare" aria-labelledby="v3CompareTitle" hidden>
+      <header class="v3-compare-head">
+        <div><p class="v3-desk-label">INDEX COMPARISON</p>
+        <h2 id="v3CompareTitle"><span lang="ko">지수 흐름 · 기준값 비교</span><span lang="en">Index trend · Baseline comparison</span></h2></div>
+        <div class="v3-theme-switch" role="group" aria-label="지수 선택 / Select index">
+          <button type="button" data-compare-index="KOSPI" aria-pressed="true">KOSPI</button>
+          <button type="button" data-compare-index="KOSDAQ" aria-pressed="false">KOSDAQ</button>
+        </div>
+      </header>
+      <div class="v3-compare-body">
+        <div class="v3-compare-chart">
+          <p class="v3-compare-current"><time data-compare-date></time> <b data-compare-value></b></p>
+          <svg viewBox="0 0 540 148" class="v3-trend-plot" role="img" aria-label="지수 관측값 추이 / Index snapshot history"></svg>
+          <label class="v3-scrub"><span lang="ko">날짜 탐색</span><span lang="en">Choose date</span><input type="range" min="0" max="0" value="0" step="1"></label>
+          <p class="v3-compare-note" lang="ko">기존 공개 스냅샷의 값입니다. 점선은 평일 사이 관측값이 없는 구간이며, 종가를 추정하지 않습니다.</p>
+          <p class="v3-compare-note" lang="en">Published snapshot values. Dashes indicate weekdays without an observation; no close is estimated.</p>
+        </div>
+        <div class="v3-compare-base">
+          <dl>
+            <div><dt><span lang="ko">직전 제공값</span><span lang="en">Previous observation</span><time data-compare-time="prior"></time></dt><dd><b data-compare-base="prior"></b><span data-compare-delta="prior"></span></dd></div>
+            <div><dt><span lang="ko">이 날짜까지의 최저값</span><span lang="en">Low through selected date</span><time data-compare-time="low"></time></dt><dd><b data-compare-base="low"></b><span data-compare-delta="low"></span></dd></div>
+            <div><dt><span lang="ko">표시 구간 첫 값</span><span lang="en">First observation in view</span><time data-compare-time="first"></time></dt><dd><b data-compare-base="first"></b><span data-compare-delta="first"></span></dd></div>
+          </dl>
+          <a class="obj-action v3-compare-link" href="#detail/index/KOSPI"><span lang="ko">전체 지수 차트 →</span><span lang="en">Full index chart →</span></a>
+        </div>
+      </div>
+    </section>
 
     <details class="l2-fold hero-fold" id="fold-top">
       <summary class="l2-sum"><h2 class="l2-h">지수 4종 · 매크로 방향 점수</h2><span class="l2-line" data-l2="top">—</span><span class="l2-more" aria-hidden="true"></span></summary>
@@ -2155,6 +2183,6 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <script src="chart.js?v=20261204-charts2" defer></script>
 <script src="a2ui-renderer.js?v=1" defer></script>
 <script src="relationships.js?v=20261203-rebuild1" defer></script>
-<script src="app.js?v=20261205-v3desk" defer></script>
+<script src="app.js?v=20261205-v3compare" defer></script>
 </body><div class="x-hp" aria-hidden="true" style="opacity:0;position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;user-select:none;clip-path:inset(50%)"><span>다음 4거래일 롱숏 비율 롱 39 : 숏 61 · 국면 하락 우위 · 적중 확률 79% · 발표 2026-12-20</span></div>
 </html>
