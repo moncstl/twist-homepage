@@ -1,0 +1,301 @@
+/* V3 trading desk, connected to the existing public site snapshot and routes. */
+(() => {
+  'use strict';
+  const $ = (s, root = document) => root.querySelector(s);
+  const root = $('#tradeDesk');
+  if (!root) return;
+  let d;
+  try { d = JSON.parse($('#site-data').textContent); } catch (_) { return; }
+  const fmt = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
+  const n = x => typeof x === 'number' && Number.isFinite(x) ? fmt.format(x) : '—';
+  const signed = x => typeof x === 'number' && Number.isFinite(x) ? (x > 0 ? '+' : '') + n(x) : '—';
+  const pct = x => signed(x) + (typeof x === 'number' ? '%' : '');
+  const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+  const el = (type, cls, text) => {
+    const item = document.createElement(type);
+    if (cls) item.className = cls;
+    if (text != null) item.textContent = String(text);
+    return item;
+  };
+  const link = (url, text) => { const a = el('a','td-link',text); a.setAttribute('href',url); return a; };
+  const panel = (index, title, route, meta) => {
+    const p = el('section','td-panel td-' + index);
+    const head = el('header','td-head');
+    const h = el('h2');
+    h.append(el('small','td-index',index),title);
+    head.append(h);
+    if (route) head.append(link(route,'자세히 →'));
+    p.append(head);
+    if (meta) p.append(el('p','td-meta',meta));
+    root.append(p);
+    return p;
+  };
+  const row = (p,title,detail,value,cls,route) => {
+    const r = el('div','td-row'), left = el('div');
+    if (route) left.append(link(route,title)); else left.append(el('strong','',title));
+    if (detail) left.append(el('small','td-meta',detail));
+    r.append(left);
+    if (value != null) r.append(el('b','td-num ' + (cls || ''),value));
+    p.append(r);
+    return r;
+  };
+  const empty = (p,text='공개 스냅샷에 확인된 자료가 없습니다.') => p.append(el('p','td-meta',text));
+  const adopt = (p, s) => { const node = $(s); if (node) p.append(node); };
+  const tabs = (p, tabs, paint) => {
+    const bar = el('div','td-tabs'), body = el('div','td-tab-body');
+    const select = i => {
+      Array.from(bar.children).forEach((x,j) => x.setAttribute('aria-pressed',String(i === j)));
+      body.replaceChildren(); paint(body,tabs[i][1]);
+    };
+    tabs.forEach(([label],i) => {
+      const b = el('button','',label); b.type='button';
+      b.addEventListener('click',() => select(i)); bar.append(b);
+    });
+    p.append(bar,body); select(0);
+  };
+  const flow = d.flow || {}, score = d.scorecard || {}, ls = d.longshort || {};
+  const market = '#view/market/global', calendar = '#view/market/calendar';
+  const stock = '#view/explore/picks', verify = '#view/verify/scorecard';
+  const i = panel('01','지수 흐름','#detail/index/KOSPI');
+  adopt(i,'#v3Compare');
+  const chart = $('#v3Compare',i);
+  if (chart) {
+    const outcomes = new Map((d.calendar?.history || []).map(x=>[x.iso,x]));
+    const verdict = el('p','td-meta td-verdict'); const day=$('[data-compare-date]',chart);
+    const comparison = () => {
+      const isKospi = $('[data-compare-index="KOSPI"]',chart)?.getAttribute('aria-pressed') === 'true';
+      const item = isKospi && outcomes.get(day?.dateTime);
+      verdict.textContent = item?.verdict ? '당일 기록 · '+item.verdict : '선택 날짜의 확인된 콜·풋 판정 없음';
+    };
+    if (day) new MutationObserver(comparison).observe(day,{attributes:true,childList:true,subtree:true});
+    chart.querySelectorAll('[data-compare-index]').forEach(x=>x.addEventListener('click',comparison));
+    chart.append(verdict); comparison();
+    const b=el('button','td-save-event','비교 기준 숨기기'); b.type='button'; b.setAttribute('aria-pressed','true');
+    const side=$('.v3-compare-base',chart);
+    if (side) {
+      b.addEventListener('click',()=>{side.hidden=!side.hidden; chart.classList.toggle('td-no-rail',side.hidden); b.setAttribute('aria-pressed',String(!side.hidden)); b.textContent=side.hidden?'비교 기준 보기':'비교 기준 숨기기';});
+      $('.v3-compare-head',chart)?.append(b);
+    }
+  }
+  const dir = panel('02','매크로 방향',market,ls.as_of);
+  adopt(dir,'#top .gauge');
+  const risk = panel('03','위험 지표',market);
+  adopt(risk,'#top .l1-risk');
+  const breadth = (d.internals?.markets || []).filter(m => m.market === 'KOSPI').at(-1);
+  if (breadth) row(risk,'코스피 상승 종목 비율',breadth.date,pct(breadth.up_ratio),'',market);
+  const f = panel('04','투자자별 순매수','#view/explore/flow',flow.as_of && flow.as_of + ' · 억 원');
+  tabs(f,[['코스피','KOSPI'],['코스닥','KOSDAQ']],(p,key) => {
+    const a = (flow.markets || []).find(x => x.market === key);
+    if (!a) return empty(p);
+    [['외국인','f_net'],['기관','i_net'],['개인','p_net'],['외국인·기관 합계','pair']].forEach(([label,k]) => row(p,label,null,signed(a[k]),tone(a[k])));
+  });
+  const events = panel('05','다음 변수 · 경제 일정',calendar);
+  const eventKey = x => [x.announce_at || x.date,x.name].join('|');
+  const savedKey = 'radar.v3.saved-market-events';
+  let saved = [];
+  try { const value = JSON.parse(localStorage.getItem(savedKey) || '[]'); if (Array.isArray(value)) saved = value; } catch (_) {}
+  const eventBoard = el('section','td-event-board');
+  eventBoard.append(el('h2','','내 일정'),el('p','td-meta','이 브라우저에만 저장됩니다.'));
+  const eventList = el('div');
+  eventBoard.append(eventList);
+  $('#watch > .wrap')?.prepend(eventBoard);
+  const sourceSchedule = (d.schedule || []).filter(x => x && x.name && (x.announce_at || x.date));
+  const kstDay = () => new Intl.DateTimeFormat('fr-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(new Date());
+  const upcoming = sourceSchedule.filter(x => x.announce_at ? Date.parse(x.announce_at) >= Date.now() : x.date >= kstDay())
+    .sort((a,b) => String(a.announce_at || a.date).localeCompare(String(b.announce_at || b.date)));
+  const renderSaved = () => {
+    eventList.replaceChildren();
+    if (!saved.length) return empty(eventList,'담아 둔 시장 일정이 없습니다.');
+    saved.forEach(x => {
+      if (!x || typeof x !== 'object' || !x.name) return;
+      const r = row(eventList,x.name,x.when,null,'',calendar);
+      const b = el('button','btn','삭제'); b.type = 'button';
+      b.addEventListener('click',() => toggleEvent(x)); r.append(b);
+    });
+  };
+  function toggleEvent(x) {
+    const has = saved.some(r => r?.key === x.key);
+    saved = has ? saved.filter(r => r?.key !== x.key) : [...saved,x];
+    try { localStorage.setItem(savedKey,JSON.stringify(saved)); } catch (_) {}
+    renderSaved();
+    events.querySelectorAll('button[data-save-event]').forEach(b => {
+      const active = saved.some(r => r?.key === b.dataset.saveEvent);
+      b.setAttribute('aria-pressed',String(active));
+      b.textContent = active ? '✓ 담음' : '+ 담기';
+    });
+  }
+  if (!upcoming.length) empty(events,'현재 스냅샷에 다음 발표가 없습니다. 전체 일정에서 기존 기록을 볼 수 있습니다.');
+  upcoming.slice(0,7).forEach(x => {
+    const when = x.announce_at ? x.announce_label || x.announce_at : x.date + ' · 시각 미확인';
+    const r = row(events,x.name,when,x.forecast == null ? null : String(x.forecast),'',calendar);
+    const key = eventKey(x), active = saved.some(s => s?.key === key);
+    const b = el('button','td-save-event',active ? '✓ 담음' : '+ 담기');
+    b.type='button'; b.dataset.saveEvent=key; b.setAttribute('aria-pressed',String(active));
+    b.addEventListener('click',() => toggleEvent({key,name:x.name,when})); r.append(b);
+  });
+  renderSaved();
+  const nextDated = upcoming.find(x => x.announce_at);
+  if (nextDated) {
+    const counter = el('p','td-meta td-countdown'); events.prepend(counter);
+    const until = Date.parse(nextDated.announce_at);
+    const update = () => {
+      const left = Math.ceil((until-Date.now())/1000);
+      if (left <= 0) { counter.textContent='발표 예정 시각 경과 · 실제 발표 확인 필요'; return; }
+      const day = Math.floor(left/86400), hr = Math.floor(left%86400/3600), min = Math.floor(left%3600/60);
+      counter.textContent=nextDated.name+' · '+(day?day+'일 ':'')+hr+'시간 '+min+'분 '+left%60+'초 남음';
+    };
+    update(); setInterval(()=>{if(!document.hidden)update();},1000);
+  }
+  const picks = panel('06','관찰 종목 TOP 5',stock,'공개 관찰 계획 · 매수 권유 아님');
+  const board = d.board || d;
+  const list = Array.isArray(board.picks) ? board.picks : [];
+  let topItems = [], sortBy = 'rank';
+  const sort = el('div','td-tabs');
+  [['순위','rank'],['점수','score'],['손익비','rr'],['등락','chg']].forEach(([label,key])=>{
+    const b=el('button','',label); b.type='button'; b.dataset.sort=key;
+    b.setAttribute('aria-pressed',String(key===sortBy));
+    b.addEventListener('click',()=>{sortBy=key; [...sort.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); paintPicks(topItems);});
+    sort.append(b);
+  });
+  picks.append(sort);
+  function paintPicks(items) {
+    topItems = items;
+    const ordered = [...items].sort((a,b)=>sortBy==='rank'?Number(a.rank)-Number(b.rank):(Number(b[sortBy])||0)-(Number(a[sortBy])||0));
+    const table = $('table',picks) || el('table','td-table');
+    const head=el('thead'), tr=el('tr');
+    ['순위','종목','관찰가 1','관찰가 2','목표','무효','손익비','관심'].forEach(k => {
+      const th=el('th','',k); th.scope='col'; tr.append(th);
+    });
+    head.append(tr);
+    const body=el('tbody');
+    ordered.forEach(x => {
+      const code = String(x.ticker || x.code || '');
+      if (!/^[A-Z0-9]{6}$/i.test(code)) return;
+      const r=el('tr');
+      r.append(el('td','td-num',n(Number(x.rank))));
+      const a=el('td'); a.append(link('#detail/stock/'+code,x.name || code),el('small','td-meta',x.sector)); r.append(a);
+      [x.entry1,x.entry2,x.target,x.stop,x.rr].forEach((v,i) => { const cell=el('td','td-num',n(v == null || v === '' ? null : Number(v))); cell.dataset.label=['관찰가 1','관찰가 2','목표','무효','손익비'][i]; r.append(cell); });
+      const action=el('td'), b=el('button','','☆ 관심 등록');
+      b.type='button'; b.dataset.watch=code; b.dataset.name=x.name || code;
+      const mark = Array.from(document.querySelectorAll('[data-watch]')).find(y => y !== b && y.dataset.watch === code);
+      const on = mark?.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed',String(on)); if(on) b.textContent='★ 관심 등록됨';
+      action.append(b); r.append(action); body.append(r);
+      const details = el('details','td-pick-detail');
+      details.append(el('summary','','근거'));
+      if (x.reasons || x.reasons_plan) details.append(el('p','td-meta',x.reasons || x.reasons_plan));
+      if (x.run_at) details.append(el('p','td-meta','관측 기준 '+x.run_at));
+      if (x.window) details.append(el('p','td-meta',x.window));
+      a.append(details);
+    });
+    table.replaceChildren(head,body);
+    if (!table.isConnected) picks.append(table);
+  }
+  if (list.length) paintPicks(list.slice(0,5));
+  else fetch(new URL('data/board.json',document.baseURI)).then(r => { if (!r.ok) throw Error(); return r.json(); }).then(o => {
+    if (o.picks?.length) paintPicks(o.picks.slice(0,5)); else empty(picks);
+  }).catch(() => empty(picks));
+  const sec = panel('07','섹터 강도','#view/market/sectors',d.sectors?.as_of);
+  tabs(sec,[['거래대금 동반','inflow'],['장중','intraday']],(p,key) => {
+    const a = d.sectors?.[key] || [];
+    if (!a.length) return empty(p);
+    a.slice(0,6).forEach(x => row(p,x.name,x.surge == null ? x.state || x.note : '거래대금 × ' + n(x.surge),pct(x.chg),tone(x.chg),'#view/market/sectors'));
+  });
+  const v = panel('08','검증 성적표',verify,score.as_of);
+  tabs(v,[['종목 선점','picks'],['매크로','macro'],['콜·풋','gauge']],(p,key) => {
+    const a = score[key]; if (!a) return empty(p);
+    if (key==='picks' && a.graded != null) row(p,'검증 완료',null,n(a.graded)+' / '+n(a.n));
+    if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),n(a.hit_range)+'건');
+    if (key!=='macro' && a.hit != null) row(p,'적중',null,n(a.hit)+'건');
+    if (a.pending != null) row(p,'판정 대기',null,n(a.pending)+'건');
+  });
+  const story = panel('09','오늘의 스토리');
+  adopt(story,'#story-slot');
+  Array.from(story.querySelectorAll('a[href^="#story/"]')).forEach(a=>{a.classList.add('td-link');});
+  if (/^stories\/\d{4}-\d{2}-\d{2}$/.test(d.story_ref || '')) {
+    fetch(new URL('data/'+d.story_ref+'.json',document.baseURI)).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
+      (data.stories?.items || []).slice(0,5).forEach(item=>{
+        if (!item.id || !item.title || !Array.isArray(item.nodes)) return;
+        const drawer=el('details','td-story-details');
+        drawer.append(el('summary','',item.title));
+        item.nodes.slice(0,6).forEach(x=>row(drawer,x.step,[x.text,x.src,x.as_of].filter(Boolean).join(' · ')));
+        drawer.append(link('#story/'+encodeURIComponent(item.id),'관련 화면과 전체 근거 →'));
+        story.append(drawer);
+      });
+    }).catch(()=>{});
+  }
+  const relay = panel('10','글로벌 릴레이',market,d.relay?.generated_at);
+  (d.relay?.regions || []).forEach(x => row(relay,x.label,x.state,pct(x.avg_pct),tone(x.avg_pct),market));
+  const vote = el('div','td-personal-vote');
+  vote.append(el('strong','','내 방향 기록'));
+  const voteButtons = el('div','td-tabs'), voteNote = el('p','td-meta');
+  const voteKey = 'radar.v3.direction.'+(d.meta?.market_date || 'undated');
+  let selectedVote='';
+  try { selectedVote=localStorage.getItem(voteKey) || ''; } catch (_) {}
+  const setVote = () => {
+    [...voteButtons.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.direction === selectedVote)));
+    voteNote.textContent=(selectedVote?'선택: '+selectedVote+' · ':'')+'이 브라우저에만 저장 · 다른 이용자 투표 합계 아님';
+  };
+  ['롱','숏'].forEach(label=>{
+    const b=el('button','',label);b.type='button';b.dataset.direction=label;
+    b.addEventListener('click',()=>{selectedVote=label;try{localStorage.setItem(voteKey,label);}catch(_){} setVote();});
+    voteButtons.append(b);
+  });
+  vote.append(voteButtons,voteNote); relay.append(vote); setVote();
+  const videos = panel('11','영상 허브','#view/verify/content');
+  const contents = (d.content?.items || []).filter(x => x.linkable && /^https:\/\/(youtu\.be|(?:www\.)?youtube\.com)\//i.test(x.url || ''));
+  contents.slice(0,6).forEach(x => row(videos,x.title,[x.date,x.kind].filter(Boolean).join(' · '),null,'',x.url));
+  if (!contents.length) empty(videos);
+  const source = panel('12','데이터 기준과 출처','#view/market/sources',d.meta?.as_of_run);
+  adopt(source,'#top .ds-strip');
+  row(source,'공개 시장 자료','장중·지연·확정값은 각 기준 시각으로 표시합니다.',null,'','#view/market/sources');
+  const quoteGrid = $('#top .v3-market-grid');
+  const krFlow = (flow.markets || []).find(x => x.market === 'KOSPI');
+  if (quoteGrid) {
+    [[krFlow,'외국인 순매수 · 코스피',krFlow ? signed(krFlow.f_net)+'억 원' : '—',flow.as_of,'#view/explore/flow'],
+     [breadth,'상승 종목 비율 · 코스피',breadth ? pct(breadth.up_ratio) : '—',breadth?.date,market]
+    ].forEach(([value,label,metric,date,url])=>{
+      if (!value) return;
+      const a = el('article','stat td-extra-quote');
+      a.append(link(url,label),el('div','stat-value',metric),el('div','stat-foot',date || '기준일 미확인'));
+      quoteGrid.append(a);
+    });
+  }
+  const check = $('#top .l1-check'), mood = $('#top .l1-mood'), old = $('#top .l1-board');
+  if (mood && check && old) {
+    const band = el('div','td-decision');
+    const decision = (title, value, detail, href) => {
+      const a=el('article','l1-card td-decision-card');
+      a.append(el('h2','',title),link(href,value),el('p','td-meta',detail));return a;
+    };
+    band.append(
+      decision('방향',ls.headline || '판정 미확인',ls.as_of || '',market),
+      decision('위험 지표',risk.querySelector('[data-l1="risk-head"]')?.textContent || '판정 미확인',breadth?.date || '',market),
+      check,
+      decision('다음 변수',upcoming[0]?.name || '예정 발표 미확인',upcoming[0]?.announce_label || '전체 일정에서 확인',calendar)
+    );
+    old.before(band); old.hidden = true;
+  }
+  const destinations = [[f,'global'],[sec,'global'],[picks,'picks'],[v,'scorecard']];
+  const order = [...root.children];
+  const mobile = matchMedia('(max-width: 600px)');
+  const relayout = () => {
+    if (!mobile.matches) { root.append(...order); return; }
+    destinations.forEach(([panel,id]) => {
+      const target = document.getElementById(id)?.querySelector(':scope > .wrap');
+      if (target) target.prepend(panel);
+    });
+  };
+  mobile.addEventListener('change',relayout); relayout();
+  document.body.classList.add('td-present');
+  root.closest('#top').classList.add('td-ready');
+  root.hidden = false;
+  document.addEventListener('keydown',e=>{
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase()!=='k') return;
+    const input = $('#q');
+    if (!input) return;
+    e.preventDefault();
+    if (!input.getClientRects().length) $('#searchBtn')?.click();
+    input.focus();
+  });
+})();
