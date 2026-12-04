@@ -1642,7 +1642,7 @@
       return a;
     }));
     siblings.hidden = siblings.children.length < 2;
-    if (keep) { var fold = keep.querySelector('details.l2-fold'); if (fold) fold.open = true; }
+    if (keep && (view.root !== 'home' || focus || location.hash === '#top')) { var fold = keep.querySelector('details.l2-fold'); if (fold) fold.open = true; }
     if(id==='explore/etf-lab'&&window.RadarEtf){
       Promise.all([MR.load('detail'),MR.load('master')]).then(function(ok){
         if(document.body.dataset.siteView!==id)return;
