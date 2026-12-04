@@ -1,0 +1,59 @@
+/* Official schedule only. The legacy calendar remains available below the new panel. */
+(function () {
+  'use strict';
+  const panel = document.getElementById('market-calendar-official');
+  if (!panel) return;
+  const regions = {KR:'한국', US:'미국', JP:'일본', EU:'유로존', CN:'중국', TW:'대만', SG:'싱가포르', IN:'인도', GB:'영국'};
+  const categories = {rates:'통화정책', prices:'물가', jobs:'고용', growth:'경기', liquidity:'유동성'};
+  const select = panel.querySelector('select');
+  const past = panel.querySelector('input');
+  const rows = panel.querySelector('ul');
+  const status = panel.querySelector('[role=status]');
+  let snapshot;
+  const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+  function put(tag, value) {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    return el;
+  }
+  function render() {
+    if (!snapshot) return;
+    const events = snapshot.events.filter(e => (!select.value || e.region === select.value) &&
+      (past.checked || (e.scheduled_kst ? Date.parse(e.scheduled_kst) >= Date.now() : e.display_date >= today)));
+    status.textContent = '공식 확인 ' + snapshot.checked_on + ' · ' + events.length + '건' +
+      (events.length ? '' : ' · 표시할 일정이 없습니다.');
+    rows.replaceChildren(...events.map(e => {
+      const item = document.createElement('li');
+      const date = e.scheduled_kst ? e.display_date + ' ' + e.scheduled_kst.slice(11,16) + ' KST'
+        : e.display_date + (e.precision === 'deadline' ? '까지 · 현지 발표 기한' : ' · 현지 날짜, 시각 미확인');
+      const source = put('a', e.source + ' 원문');
+      source.href = e.source_url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      item.append(put('span', regions[e.region] + ' · ' + categories[e.category]), put('strong', e.label), put('span', date), source);
+      return item;
+    }));
+  }
+  for (const [region, label] of Object.entries(regions)) {
+    const option = put('option', label);
+    option.value = region;
+    select.append(option);
+  }
+  select.addEventListener('change', render);
+  past.addEventListener('change', render);
+  async function load() {
+    try {
+      const response = await fetch('data/market-calendar.json', {cache:'no-cache'});
+      if (!response.ok) throw new Error('calendar unavailable');
+      const data = await response.json();
+      if (data.schema !== 'market_calendar/v1' || !Array.isArray(data.events)) throw new Error('calendar schema');
+      snapshot = {...data, events:data.events.filter(e => Object.hasOwn(regions, e.region) &&
+        Object.hasOwn(categories,e.category) && typeof e.display_date === 'string' &&
+        typeof e.source_url === 'string' && e.source_url.startsWith('https://'))};
+      render();
+    } catch {
+      status.textContent = '공식 일정 자료를 불러오지 못했습니다. 아래 기존 일정을 참고하세요.';
+    }
+  }
+  load();
+}());

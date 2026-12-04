@@ -1,0 +1,24 @@
+id,region,category,label,local_date,local_time,zone,precision,source
+kr.mods.cpi.2026-11,KR,prices,한국 11월 소비자물가,2026-12-02,08:00,Asia/Seoul,time,mods
+us.bls.jobs.2026-11,US,jobs,미국 11월 고용보고서,2026-12-04,08:30,America/New_York,time,bls
+in.rbi.mpc.2026-12,IN,rates,인도 RBI 통화정책회의 종료일,2026-12-04,,Asia/Kolkata,date,rbi
+sg.mas.reserves.2026-11,SG,liquidity,싱가포르 11월 외환보유액,2026-12-07,,Asia/Singapore,date,mas
+cn.nbs.cpi.2026-11,CN,prices,중국 11월 소비자물가,2026-12-09,09:30,Asia/Shanghai,time,nbs
+cn.nbs.ppi.2026-11,CN,prices,중국 11월 생산자물가,2026-12-09,09:30,Asia/Shanghai,time,nbs
+us.fed.fomc.2026-12,US,rates,미국 FOMC 금리 결정,2026-12-09,14:00,America/New_York,time,fed
+us.bls.cpi.2026-11,US,prices,미국 11월 소비자물가,2026-12-10,08:30,America/New_York,time,bls
+jp.boj.cgpi.2026-11,JP,prices,일본 11월 기업물가,2026-12-10,08:50,Asia/Tokyo,time,bojstats
+jp.boj.tankan.2026-q4,JP,growth,일본 12월 단칸 기업경기 조사,2026-12-14,08:50,Asia/Tokyo,time,bojstats
+cn.nbs.industry.2026-11,CN,growth,중국 11월 산업생산,2026-12-15,10:00,Asia/Shanghai,time,nbs
+cn.nbs.retail.2026-11,CN,growth,중국 11월 소매판매,2026-12-15,10:00,Asia/Shanghai,time,nbs
+kr.mods.jobs.2026-11,KR,jobs,한국 11월 고용동향,2026-12-16,08:00,Asia/Seoul,time,mods
+eu.ecb.mpc.2026-12,EU,rates,유로존 ECB 통화정책 결정,2026-12-17,,Europe/Paris,date,ecb
+gb.boe.mpc.2026-12,GB,rates,영국 BOE 통화정책 결정,2026-12-17,12:00,Europe/London,time,boe
+tw.cbc.mpc.2026-12,TW,rates,대만 CBC 통화정책회의,2026-12-17,,Asia/Taipei,date,cbc
+jp.boj.mpm.2026-12,JP,rates,일본 BOJ 통화정책회의 종료일,2026-12-18,,Asia/Tokyo,date,boj
+sg.mas.cpi.2026-11,SG,prices,싱가포르 11월 소비자물가,2026-12-23,,Asia/Singapore,date,mas
+kr.mods.industry.2026-11,KR,growth,한국 11월 산업활동동향,2026-12-30,08:00,Asia/Seoul,time,mods
+kr.mods.cpi.2026-12,KR,prices,한국 12월 및 연간 소비자물가,2026-12-31,08:00,Asia/Seoul,time,mods
+sg.mas.mps.2027-01,SG,rates,싱가포르 MAS 1월 통화정책 성명,2027-01-29,,Asia/Singapore,deadline,mas
+kr.bok.mpc.2027-01,KR,rates,한국은행 통화정책방향 결정회의,2027-01-14,,Asia/Seoul,date,bok
+us.fed.m2.2026-11,US,liquidity,미국 연준 통화량 통계 H.6,2026-12-22,13:00,America/New_York,time,fed
