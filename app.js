@@ -297,7 +297,8 @@
         if (e.pk) tags.push('관찰');
         if (e.sh != null) tags.push('공매도');
         if (e.sq != null && e.sq >= 40) tags.push('물량잠김');
-        if (e.nd) tags.push('시세만');   // v6 W1: 상세 데이터가 없는 종목 — 상세 링크 대신 요약 모달만 연다
+        if (e.chartOnly) tags.push('차트만');
+        else if (e.nd) tags.push('시세만');   // v6 W1: 상세 데이터가 없는 종목 — 상세 링크 대신 요약 모달만 연다
         var sub = (e.k === 'sector' ? '섹터' : (e.k === 'event' ? '일정 ' + (e.d || '') : e.m))
           + (e.p != null ? ' · ' + comma(e.p, 0) : '');
         if (e.c != null) sub += ' · ' + pct(e.c);
@@ -307,7 +308,7 @@
           + '<span class="sr-sub">' + esc(sub) + (tags.length ? ' · ' + esc(tags.join(' · ')) : '') + '</span></span>'
           + '<span class="sr-act">'
           + (e.a ? '<button class="sr-go" type="button" data-act="jump">이동</button>' : '')
-          + (e.k ? '' : '<button class="sr-go sum" type="button" data-act="sum">요약</button>')
+          + (e.k || e.chartOnly ? '' : '<button class="sr-go sum" type="button" data-act="sum">요약</button>')
           + '</span></div>';
       }).join('');
     }
@@ -316,6 +317,11 @@
   }
   var box_last = -1;
   function jumpEntry(e) {
+    if (e.chartOnly && /^[A-Za-z0-9][A-Za-z0-9._=-]{0,24}$/.test(e.t)) {
+      hideSearch();
+      location.hash='#detail/stock/'+encodeURIComponent(e.t)+'?sec=chart';
+      return;
+    }
     // v6 W2: 상세 파일을 아직 못 받았으면 받은 뒤에 다시 판단한다(상세/요약 모달 선택이 DET 에 달려 있다)
     if (e.k !== 'event' && e.k !== 'sector' && !PART_OK.detail) {
       loadPart('detail').then(function (ok) {
