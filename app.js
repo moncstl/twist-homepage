@@ -723,6 +723,7 @@
       + '<span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span></div></div>'
       + '<div class="d-grid">';
     if (window.RadarChart) h += RadarChart.html('stock', d.c);
+    if (window.RadarInstitutionEvidence) h += RadarInstitutionEvidence.html(d.c);
 
     /* 시세 */
     h += '<section class="card d-card"><h3>시세·등락 <em>최근 20거래일</em></h3>'
@@ -1253,6 +1254,7 @@
       + '<a class="obj-action" href="#view/market/calendar">전체 일정</a></div></section>'
       + (calDate && window.RadarRelations ? '<div data-event-relations></div>' : '') + '</div>';
     enterDetail('경제 일정', name, '#view/market/calendar');
+    window.RadarCalendarResearch?.mount(dRoot.querySelector('.d-wrap'),e);
     if (calDate && window.RadarRelations) RadarRelations.mount(dRoot.querySelector('[data-event-relations]'),RadarRelations.events(DATA,calDate,e));
     dRoot.querySelector('[data-dback]').addEventListener('click', goBack);
     document.title = name + ' — ' + (DATA.meta || {}).site;
@@ -1959,7 +1961,8 @@
     // 종가가 없는 종목은 단가 원가로 계산하며 구분을 화면에 표시한다.
     var holdings = rows.map(function (row) {
       var info = lookup(row.c);
-      return { code: row.c, info: info, value: row.manual || row.qty * (info.detail?.px > 0 ? info.detail.px : row.avg) };
+      return { code: row.c, info: info, value: row.manual || row.qty * (info.detail?.px > 0 ? info.detail.px : row.avg),
+        basis: row.manual ? '입력 비중' : (info.detail?.px > 0 ? '공개 종가 '+(info.detail.d||'기준일 미확인') : '매입가 대체') };
     });
     var total = holdings.reduce(function (sum, holding) { return sum + holding.value; }, 0);
     var groups = new Map(), warnings = [], themes = new Map(), weights = new Map();
@@ -2011,13 +2014,14 @@
   }
   function paintPortfolio() {
     var predicted = pfAllocation(pfRows, pfPublic, DATA.master?.edges || []);
+    window.RadarExposureStudy?.render($('#pfExposure'), predicted.holdings, DATA.master);
     var body = $('#pfRows'), sectors = $('#pfSectors'), warnings = $('#pfWarnings');
     body.replaceChildren(); sectors.replaceChildren(); warnings.replaceChildren();
     $('#pfStatus').textContent = pfSessionOnly ? pfText('session') : pfRows.length ? '' : pfText('empty');
     $('#pfClear').disabled = !pfRows.length;
     predicted.holdings.forEach(function (holding, index) {
       var row = pfRows[index], item = document.createElement('li');
-      item.append(document.createTextNode(holding.info.name + ' · ' + holding.weight.toFixed(2) + '%'));
+      item.append(document.createTextNode(holding.info.name + ' · ' + holding.weight.toFixed(2) + '% · ' + holding.basis));
       if (row.note) item.append(document.createTextNode(' · ' + row.note));
       item.append(pfButton(pfText('edit'), function () { pfEdit(row, index); }));
       item.append(pfButton(pfText('remove'), function () {
