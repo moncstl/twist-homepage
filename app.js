@@ -12,21 +12,30 @@
     window.__errs.push('promise: ' + String((ev && ev.reason) || 'rejected'));
   });
 
-  /* 1) 테마: 저장값 → 없으면 OS 설정 */
+  /* v3: 저장된 테마는 존중하고, 첫 방문은 라이트로 시작한다. */
   var root = document.documentElement;
   var btn = document.getElementById('themeBtn');
+  var themeColors = {light:'#f4f6fa', gray:'#e2e6eb', dark:'#101319'};
   function paint(t) {
+    if (!Object.hasOwn(themeColors, t)) t = 'light';
     root.setAttribute('data-theme', t);
     if (btn) btn.setAttribute('aria-label', t === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#070b14' : '#f4f6fb');
+    if (meta) meta.setAttribute('content', themeColors[t]);
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+      var active = b.getAttribute('data-set-theme') === t;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
   var saved = null;
   try { saved = localStorage.getItem('mr-theme'); } catch (e) {}
-  var mq = window.matchMedia('(prefers-color-scheme: light)');
-  paint(saved || (mq.matches ? 'light' : 'dark'));
-  if (btn) btn.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  paint(saved || 'light');
+  document.addEventListener('click', function (ev) {
+    var target = ev.target.closest('[data-set-theme]');
+    if (!target && !ev.target.closest('#themeBtn')) return;
+    var next = target ? target.getAttribute('data-set-theme') : (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    if (!Object.hasOwn(themeColors,next)) return;
     paint(next);
     try { localStorage.setItem('mr-theme', next); } catch (e) {}
   });
@@ -1695,7 +1704,7 @@
   applyColor(load(K.color, 'kr') || 'kr');
   function syncThemeBtns() {
     var t = root.getAttribute('data-theme');
-    $$('[data-set-theme]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-set-theme') === t); });
+    $$('[data-set-theme]').forEach(function (b) { var active = b.getAttribute('data-set-theme') === t; b.classList.toggle('on', active); b.setAttribute('aria-pressed', String(active)); });
   }
 
   /* ── 4) 시트(전체·도움말·입력) ─────────────────────────── */
@@ -2602,15 +2611,6 @@
     if ((el = t.closest('[data-ics-name]'))) {
       ev.preventDefault();
       exportIcs(el.getAttribute('data-ics-name'), el.getAttribute('data-ics-at'));
-      return;
-    }
-    if ((el = t.closest('[data-set-theme]'))) {
-      var th = el.getAttribute('data-set-theme');
-      root.setAttribute('data-theme', th);
-      try { localStorage.setItem('mr-theme', th); } catch (e) {}
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', th === 'dark' ? '#10151F' : '#F4F6FA');
-      syncThemeBtns();
       return;
     }
     if ((el = t.closest('[data-set-color]'))) { applyColor(el.getAttribute('data-set-color')); return; }
