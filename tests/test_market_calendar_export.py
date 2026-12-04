@@ -1,9 +1,12 @@
 from datetime import date, datetime, time
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
 from tools.export_market_calendar import build, inspect_db, krx_session_for, metric_matches
+
+from tools.stage_official_calendar import stage
 
 SEED = Path("tools/market_calendar_sources.csv")
 
@@ -40,6 +43,30 @@ class CalendarTest(unittest.TestCase):
         us = self.events["us.cboe.spxw.2026-12.pm"]
         self.assertEqual(us["scheduled_kst"], "2026-12-19T06:00+09:00")
         self.assertEqual(us["local_date"], "2026-12-18")
+
+    def test_holidays_auctions_and_equity_events(self):
+        early = self.events["us.nyse.xmaseve.2026"]
+        self.assertEqual(early["scheduled_kst"], "2026-12-25T03:00+09:00")
+        self.assertEqual(early["local_date"], "2026-12-24")
+        self.assertIsNone(self.events["kr.krx.yearend.2026"]["scheduled_kst"])
+        auction = self.events["us.ust.10y.2026-12.auction"]
+        settle = self.events["us.ust.10y.2026-12.settlement"]
+        self.assertEqual(auction["group"], settle["group"])
+        self.assertLess(auction["local_date"], settle["local_date"])
+        self.assertEqual(auction["calendar_status"], "tentative")
+        self.assertIsNone(self.events["us.avgo.fy26q4.release"]["scheduled_kst"])
+        self.assertEqual(self.events["us.avgo.fy26q4.call"]["scheduled_kst"],"2026-12-10T07:00+09:00")
+        self.assertEqual(self.events["us.spacex.ipo180.end"]["phase"],"restriction_ends")
+
+    def test_official_stage_preserves_legacy_and_is_idempotent(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE economic_calendar(id int, sample text)")
+            db.execute("INSERT INTO economic_calendar VALUES (42, 'only in original')")
+            db.commit()
+            self.assertEqual(stage(db, self.snapshot), len(self.events))
+            self.assertEqual(stage(db, self.snapshot), len(self.events))
+            self.assertEqual(db.execute("SELECT * FROM economic_calendar").fetchall(), [(42, "only in original")])
+            self.assertNotIn("only in original", "".join(r[0] for r in db.execute("SELECT event_json FROM economic_calendar_official")))
 
     def test_read_only_and_exact_db_match(self):
         with tempfile.TemporaryDirectory() as folder:

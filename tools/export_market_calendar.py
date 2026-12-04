@@ -33,10 +33,23 @@ SOURCES = {
     "nbim": ("NO", "노르웨이 국부펀드", "https://www.nbim.no/en/news-and-insights/calendar/"),
     "sec": ("US", "미국 SEC", "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f"),
     "nps": ("KR", "국민연금 기금운용본부", "https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0001M0.do?cat=YEA"),
+    "krx-holidays": ("KR", "한국거래소", "https://regulation.krx.co.kr/contents/RGL/03/03010100/RGL03010100T1.jsp"),
+    "nyse-holidays": ("US", "NYSE", "https://www.nyse.com/trade/hours-calendars"),
+    "jpx-holidays": ("JP", "일본거래소그룹", "https://www.jpx.co.jp/english/corporate/about-jpx/calendar/"),
+    "ktb": ("KR", "재정경제부", "https://ktb.moef.go.kr/mnbyIsuCldr.do"),
+    "ust": ("US", "미국 재무부", "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.pdf"),
+    "avgo": ("US", "브로드컴 IR", "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026"),
+    "orcl": ("US", "오라클 IR", "https://investor.oracle.com/faq/default.aspx"),
+    "mu": ("US", "마이크론 IR", "https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx"),
+    "spacex": ("US", "SpaceX SEC 투자설명서", "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"),
     "boe": ("GB", "영란은행", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"),
 }
-CATEGORIES = {"rates", "prices", "jobs", "growth", "liquidity", "rebalance", "holdings", "options"}
+CATEGORIES = {"rates", "prices", "jobs", "growth", "liquidity", "rebalance", "holdings", "options", "session", "auction", "earnings", "lockup"}
 PHASES = {
+    "session": {"holiday", "early_close"},
+    "auction": {"auction", "settlement"},
+    "earnings": {"report", "call"},
+    "lockup": {"restriction_ends"},
     "rebalance": {"announced", "close", "effective"},
     "holdings": {"published", "deadline"},
     "options": {"last_trade", "am_settlement", "pm_settlement", "sq_settlement", "cash_settlement"},
@@ -93,9 +106,16 @@ def build(path, checked_on):
                     raise ValueError("reference date must precede disclosure for " + k)
             elif any((phase, group, period_end)):
                 raise ValueError("unexpected mechanics fields for " + k)
+            scope = row.get("scope") or None
+            if (category in {"session", "auction", "earnings", "lockup"}) != bool(scope):
+                raise ValueError("scope required for market/issuer events only: " + k)
+            if phase in {"holiday", "early_close"} and ((phase == "early_close") != (precision == "time")):
+                raise ValueError("market closure precision mismatch: " + k)
             records.append(dict(id=k, region=region, category=category, label=label,
                                 **({"phase": phase, "group": group} if group else {}),
                                 **({"holdings_as_of": period_end} if period_end else {}),
+                                **({"scope": scope} if scope else {}),
+                                **({"calendar_status": "tentative"} if row["source"] in {"ust", "ktb"} else {}),
                                 local_date=local.isoformat(), zone=tz.key, precision=precision,
                                 scheduled_kst=kst.isoformat(timespec="minutes") if kst else None,
                                 display_date=kst.date().isoformat() if kst else local.isoformat(),
