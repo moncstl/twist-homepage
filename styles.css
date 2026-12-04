@@ -2554,3 +2554,44 @@ main .footer{display:none}
 .decision-journal label{display:grid;gap:4px}
 .decision-journal textarea{width:100%;max-width:100%;font:inherit}
 .decision-journal .btn{min-height:44px}
+
+/* 트레이딩 데스크 v3: 색/요약/내비만 바꾸고 원천·라우팅은 기존 계약을 유지한다. */
+html[data-theme="light"],html[data-theme="gray"]{
+  color-scheme:light;
+  --accent:#21519a;--accent-2:#1b509d;--up:#ae2925;--down:#2056a3;
+  --long:var(--up);--short:var(--down);--ink-up:var(--up);--ink-down:var(--down);
+}
+html[data-theme="gray"]{
+  --bg:#e2e6eb;--bg-soft:#d6dce3;--surface:#f1f3f6;--surface-2:#e8ecf1;
+  --line:#abb5c2;--line-soft:#c9cfd7;--text:#172232;--muted:#455467;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101319;--bg-soft:#151921;--surface:#1b2029;--surface-2:#232a35;
+  --line:#3d485a;--line-soft:#303846;--text:#edf1f6;--muted:#afbdd0;
+  --accent:#9bc4ff;--accent-2:#9bc4ff;--up:#ff928e;--down:#8fb8ff;
+  --long:var(--up);--short:var(--down);--ink-up:var(--up);--ink-down:var(--down);
+  --warn:#ffca76;--ok:#78dcb2;--l1-ok-ink:#78dcb2;
+  --st-lag-ink:#ffca76;--st-lag-bg:#382e20;--st-lag-line:#7e6037;
+  --st-conf-ink:#b5d0ff;--st-conf-bg:#22344f;--st-conf-line:#4b6286;
+  --hit-n-ink:#ffb1a8;--hit-n-bg:#3a2528;--hit-n-line:#72454b;
+  --grade-a-ink:#a1edcc;--grade-a-bg:#254135;--shadow:0 9px 25px #06080c55;
+}
+html[data-colormode="global"]{--up:#16754e;--down:#af2929}
+html[data-colormode="global"][data-theme="dark"]{--up:#78dcb2;--down:#ff9d9a}
+html[data-theme] .hero-bg{opacity:.28}
+html[data-theme="dark"] .hero-bg{opacity:.22}
+.v3-desk-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.v3-desk-label{color:var(--muted);font-weight:800;letter-spacing:.1em;font-size:.75rem}
+.v3-theme-switch{display:flex;gap:2px;border:1px solid var(--line);border-radius:.6rem;background:var(--bg-soft);padding:2px}
+.v3-theme-switch button{font:inherit;font-size:.8rem;font-weight:700;min-height:44px;min-width:48px;color:var(--muted);border:0;background:transparent;border-radius:.45rem;padding:0 8px;cursor:pointer}
+.v3-theme-switch button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+.v3-market-grid.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.v3-market-grid .stat{border-radius:8px;font-variant-numeric:tabular-nums}
+.v3-market-grid .stat-value{font-variant-numeric:tabular-nums}
+.v3-market-grid .stat-foot{overflow-wrap:anywhere}
+html[lang|="ko"] :is(.v3-theme-switch,.tabbar) [lang="en"],html[lang|="en"] :is(.v3-theme-switch,.tabbar) [lang="ko"]{display:none}
+.tabbar .tb.active{box-shadow:inset 0 2px var(--accent)}
+@media(max-width:1050px){.v3-market-grid.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.v3-desk-controls{gap:5px}.v3-theme-switch button{padding-inline:5px}.v3-market-grid.stat-grid{gap:6px}.v3-market-grid .stat{padding-inline:8px}.v3-market-grid .stat-value{font-size:clamp(14px,4.3vw,18px);gap:3px}.v3-market-grid .stat-value .chg{font-size:.72rem}}
+.tabbar .tab-badge[hidden]{display:none}
