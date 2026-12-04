@@ -2,7 +2,7 @@
   'use strict';
   const labels = [['daily','일봉 · 1년'], ['5','5분'], ['10','10분'], ['15','15분'], ['30','30분'], ['60','60분']];
   const text=k=>window.RadarLocale?.text(k)||k;
-  const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차']];
+  const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차'],['dc20','돌파 채널 (20)'],['dc55','돌파 채널 (55)']];
   const PAGE_SIZE = 240;
   const word=(ko,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ko;
   function historyPage(data, page) {
@@ -101,12 +101,14 @@
       '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
       '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
+      '<div class="candle-periods" data-chart-event-toggles role="group" aria-label="'+word('이벤트 차트 표시','Chart event overlays')+'" hidden></div>'+
       '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
       '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
+      '<div class="chart-events" aria-label="종목 관련 이벤트" hidden></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
@@ -114,12 +116,13 @@
       '<label class="candle-file">CSV 파일 선택<input type="file" accept=".csv,text/csv"></label>'+
       '<button type="button" class="candle-reset" hidden>기본 데이터로 되돌리기</button><p class="candle-error" role="status"></p></details></section>';
   }
-  function draw(host, bars, selected, technical, active, levels) {
+  function draw(host, bars, selected, technical, active, levels, eventMarks=[]) {
     if (!bars.length) return;
     const w=Math.max(235,Math.floor(host.clientWidth||360)), h=235, left=8, right=w>480?76:63, top=12, bottom=31;
     const ww=w-right-left, hh=h-top-bottom;
     const nums=bars.flatMap(r=>[r[2]??r[4],r[3]??r[4]]);
     if(active.has('bb')) for(const b of technical.bb) if(b) nums.push(...b);
+    for(const n of [20,55]) if(active.has('dc'+n)) for(const b of technical.channels[n]) if(b) nums.push(...b);
     if(active.has('levels')) for(const l of levels) nums.push(l.value);
     for(const n of [5,20,60,120]) if(active.has(String(n))) nums.push(...technical.averages[n].filter(Number.isFinite));
     const hi=Math.max(...nums),lo=Math.min(...nums);
@@ -147,9 +150,24 @@
     }
     let overlays=[5,20,60,120].filter(n=>active.has(String(n))).map(n=>line(technical.averages[n],'tech-line ma-'+n)).join('');
     if(active.has('bb')) [0,1].forEach(j=>{overlays+=line(technical.bb.map(x=>x?.[j]),'tech-line tech-bb');});
+    for(const n of [20,55]) if(active.has('dc'+n)) [0,1].forEach(j=>{
+      overlays+=line(technical.channels[n].map(x=>x?.[j]),'tech-line '+(n===20?'ma-60':'ma-120'));
+    });
     if(active.has('levels')) levels.forEach((l,i)=>{overlays+='<path class="tech-line tech-level" d="M'+left+' '+y(l.value)+'H'+(w-right)+'"/><text x="'+left+'" y="'+(y(l.value)-3)+'">'+(i+1)+'</text>';});
     if(active.has('crosses')) technical.crosses.forEach((t,i)=>{if(t) overlays+='<circle class="cross-'+t+'" cx="'+x(i)+'" cy="'+y(bars[i][4])+'" r="3"/>';});
-    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+pin+'</svg>';
+    // Numbered lines supplement the linked, keyboard-accessible list below.
+    const byIndex=new Map();
+    for(const e of eventMarks) if(e.index!==null){
+      if(!byIndex.has(e.index))byIndex.set(e.index,[]);
+      byIndex.get(e.index).push(e.number);
+    }
+    const events=[...byIndex].map(([i,nums])=>{
+      const px=x(i), label=nums.join('/'), tx=Math.min(w-right-10,Math.max(left+10,px));
+      return '<g class="chart-event-mark" data-event-index="'+i+'" data-event-mark="'+label+'">'+
+        '<path d="M'+px+' '+(top+14)+'V'+(h-bottom)+'"/><circle cx="'+tx+'" cy="'+(top+9)+'" r="8"/>'+
+        '<text x="'+tx+'" y="'+(top+12)+'" text-anchor="middle">'+label+'</text></g>';
+    }).join('');
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+axis+dates+plot+overlays+events+pin+'</svg>';
     const extra=host.parentElement.querySelector('.tech-panels');extra.replaceChildren();
     function mini(label,series,domain) {
       const values=series.flatMap(x=>x[0]).filter(Number.isFinite);if(!values.length)return;
@@ -163,6 +181,13 @@
     if(active.has('macd'))mini('MACD (12, 26, 9)',[[technical.macd,'tech-line ma-20'],[technical.signal,'tech-line ma-60']]);
     return [left,step,w];
   }
+  // 표시 구간은 잘라도 지표는 그보다 앞선 이력을 포함해 계산한다.
+  function analyzeWindow(history,start,count) {
+    const model=window.RadarTechnical.analyze(history), end=start+count;
+    const clip=x=>x.slice(start,end);
+    return {...Object.fromEntries(Object.entries(model).filter(([k])=>k!=='averages').map(([k,v])=>[k,clip(v)])),
+      averages:Object.fromEntries(Object.entries(model.averages).map(([k,v])=>[k,clip(v)]))};
+  }
   function mount(scope, fallback) {
     const root=scope.querySelector('[data-chart]');
     if (!root || mounted.has(root)) return;
@@ -175,22 +200,92 @@
     let model={}, period='daily', selected=0, page=0, series=[], clickGeom, loading=false, fault=null, technical;
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
-    const techNote=find('.tech-note');
-    let levels=[];
+    const techNote=find('.tech-note'), eventBox=find('.chart-events');
+    const eventRows=window.RadarStockEventTimeline?.list(key)||[];
+    let eventMarks=[], selectedEventIndex=null;
+    const eventToggleBox=find('[data-chart-event-toggles]');
+    const eventPreferenceKey='mr:chart-event-overlays-v1';
+    const eventEnabled={news:true,holdings:true};
+    if(eventRows.length&&eventToggleBox){
+      try{
+        const saved=JSON.parse(localStorage.getItem(eventPreferenceKey));
+        for(const k of Object.keys(eventEnabled))if(typeof saved?.[k]==='boolean')eventEnabled[k]=saved[k];
+      }catch{}
+      const categories=[['news',word('공식 뉴스 표시','Official news')],['holdings',word('기관 보유 공시 표시','Institutional disclosures')]];
+      for(const [key,label] of categories){
+        if(!eventRows.some(e=>e.category===key))continue;
+        const button=document.createElement('button');button.type='button';button.textContent=label;
+        button.dataset.eventOverlay=key;button.setAttribute('aria-pressed',String(eventEnabled[key]));
+        button.addEventListener('click',()=>{
+          eventEnabled[key]=!eventEnabled[key];
+          button.setAttribute('aria-pressed',String(eventEnabled[key]));
+          try{localStorage.setItem(eventPreferenceKey,JSON.stringify(eventEnabled));}catch{}
+          if(series.length)selectedBar();
+        });
+        eventToggleBox.append(button);
+      }
+      eventToggleBox.hidden=!eventToggleBox.childElementCount;
+    }
+    function renderEvents(){
+      if(!eventBox||!eventRows.length)return;
+      eventBox.hidden=false;eventBox.replaceChildren();
+      eventMarks=window.RadarStockEventTimeline.matches(eventRows,series,period);
+      const node=(tag,t,parent)=>{
+        const el=document.createElement(tag);el.textContent=t;parent.append(el);return el;
+      };
+      node('h4','종목에 연결된 이벤트 · 검증 샘플',eventBox);
+      node('p',period==='daily'?'위 버튼으로 일봉의 번호 표시를 선택할 수 있습니다. 목록과 원문은 항상 남습니다.':
+        '장중 시각이 확인되지 않은 이벤트입니다. 차트 표시는 일봉에서만 볼 수 있습니다.',eventBox);
+      const list=node('ul','',eventBox);
+      for(const e of eventMarks){
+        const li=node('li','',list);
+        li.dataset.chartEvent=e.id;
+        const heading=node('strong',e.number+'. '+e.kind+' · '+e.title,li);
+        heading.tabIndex=-1;
+        node('div',e.date+' '+e.dateLabel+(e.period?' · '+e.period+' 보유 기준':'')+
+          (e.index===null&&period==='daily'&&!loading?' · 표시할 일봉 없음':''),li);
+        node('p',e.relation,li);
+        const actions=node('div','',li);
+        const link=node('a',e.sourceLabel,actions);
+        link.href=e.source;link.target='_blank';link.rel='noopener noreferrer';
+        if(e.dateSource){
+          const a=node('a','보고서 공개일 원문',actions);a.href=e.dateSource;a.target='_blank';a.rel='noopener noreferrer';
+        }
+        if(e.index!==null){
+          const b=node('button','일봉에서 보기',actions);
+          b.type='button';b.dataset.eventJump=e.id;
+          b.setAttribute('aria-label',e.title+' 일봉에서 보기');
+          b.addEventListener('click',()=>{selected=e.index;selectedEventIndex=e.index;selectedBar();});
+        }
+      }
+    }
+    function highlightEvents(){
+      if(!eventBox||!eventRows.length)return;
+      for(const el of eventBox?.querySelectorAll('[data-chart-event]')||[]){
+        const row=eventMarks.find(x=>x.id===el.dataset.chartEvent);
+        el.classList.toggle('event-picked',row?.index!==null&&row?.index===selectedEventIndex);
+      }
+    }
+    let levels=[], prefixForStudy=[], startForStudy=0;
     function status(){
       const absent=[];
-      for(const n of [5,20,60,120]) if(active.has(String(n))&&series.length<n) absent.push('MA'+n);
-      if(active.has('bb')&&series.length<20)absent.push('Bollinger');
-      if(active.has('rsi')&&series.length<15)absent.push('RSI');
-      if(active.has('macd')&&series.length<34)absent.push('MACD');
+      for(const n of [20,55]) if(active.has('dc'+n)&&!technical?.channels[n].some(Boolean)) absent.push(word('돌파 채널','Breakout channel')+' '+n);
+      for(const n of [5,20,60,120]) if(active.has(String(n))&&!technical?.averages[n].some(Number.isFinite)) absent.push('MA'+n);
+      if(active.has('bb')&&!technical?.bb.some(Boolean))absent.push('Bollinger');
+      if(active.has('rsi')&&!technical?.rsi.some(Number.isFinite))absent.push('RSI');
+      if(active.has('macd')&&!technical?.signal.some(Number.isFinite))absent.push('MACD');
       if(active.has('volume')&&!series.some(b=>b[5]!=null))absent.push(text('거래량'));
       if(active.has('levels')&&!levels.length)absent.push(text('공개 참고 가격선'));
       const mark=levels.length&&active.has('levels')?levels.map((x,i)=>(i+1)+'. '+x.label+' '+fmt.format(x.value)+' ('+x.date+')').join(' · '):'';
-      techNote.textContent=[absent.length?text('원본 데이터 부족')+' · '+absent.join(', '):'',mark].filter(Boolean).join(' / ');
+      const channelNote=active.has('dc20')||active.has('dc55')?word(
+        (period==='daily'?'터틀식 관찰용 · 직전 거래일 고가·저가':'분봉 참고용 · 직전 봉 고가·저가')+' · 매매 신호 아님',
+        (period==='daily'?'Turtle-inspired · prior sessions’ highs and lows':'Intraday reference · prior bars’ highs and lows')+' · not a trade signal'):'';
+      techNote.textContent=[channelNote,absent.length?text('원본 데이터 부족')+' · '+absent.join(', '):'',mark].filter(Boolean).join(' / ');
     }
     function selectedBar() {
       const r=series[selected];
-      clickGeom=draw(graph,series,selected,technical,active,levels);
+      clickGeom=draw(graph,series,selected,technical,active,levels,eventMarks.filter(e=>eventEnabled[e.category]));
+      highlightEvents();
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
       value.textContent=r[0].replace('T',' ')+'  ·  '+(r[1]==null?'':('시 '+fmt.format(r[1])+'  고 '+fmt.format(r[2])+'  저 '+fmt.format(r[3])+'  '))+'종 '+fmt.format(r[4])+(r[5]!=null?'  ·  거래량 '+fmt.format(r[5]):'');
@@ -203,6 +298,7 @@
       const slice=period==='daily'?{bars:full,page:0,pages:1,total:full.length}:historyPage(full,page);
       page=slice.page;
       series=slice.bars;
+      selectedEventIndex=null;renderEvents();
       history.hidden=slice.pages<=1;
       older.disabled=page>=slice.pages-1;
       newer.disabled=page===0;
@@ -213,7 +309,14 @@
       retry.disabled=loading;
       loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
-      technical=window.RadarTechnical.analyze(series);
+      const uncut=period==='daily'?daily:full;
+      const start=series.length?uncut.length-(period==='daily'?0:page*PAGE_SIZE)-series.length:0;
+      // 분석 대상은 선택 구간 마지막 봉까지. 이후 봉은 관찰값 계산에 입력하지 않는다.
+      const prefix=uncut.slice(0,start+series.length);
+      prefixForStudy=prefix; startForStudy=start;
+      technical=analyzeWindow(prefix,start,series.length);
+      technical.channels=Object.fromEntries([20,55].map(n=>[n,
+        active.has('dc'+n)?window.RadarTechnical.channel(prefix,n).slice(start):[]]));
       levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
       status();
       const imported=period==='daily'?Boolean(local?.daily.length):Boolean(local?.min5.length);
@@ -247,14 +350,28 @@
     }
     checkboxes.forEach(c=>c.addEventListener('change',()=>{
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
+      if(/^dc(?:20|55)$/.test(c.dataset.tech)){
+        const n=Number(c.dataset.tech.slice(2));
+        technical.channels[n]=c.checked?window.RadarTechnical.channel(prefixForStudy,n).slice(startForStudy):[];
+      }
       status();if(series.length)selectedBar();
     }));
     buttons.forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;page=0;paint();}));
     older.addEventListener('click',()=>{page++;paint();});
     newer.addEventListener('click',()=>{page=Math.max(0,page-1);paint();});
     retry.addEventListener('click',refresh);
-    slider.addEventListener('input',()=>{selected=Number(slider.value);selectedBar();});
+    slider.addEventListener('input',()=>{selected=Number(slider.value);selectedEventIndex=null;selectedBar();});
     graph.addEventListener('pointerdown',ev=>{
+      const mark=ev.target.closest?.('[data-event-index]');
+      if(mark){
+        const idx=Number(mark.dataset.eventIndex);
+        selected=idx;selectedEventIndex=idx;selectedBar();
+        const row=eventMarks.find(e=>e.index===idx);
+        const label=eventBox?.querySelector('[data-chart-event="'+row?.id+'"] strong');
+        label?.focus({preventScroll:true});
+        return;
+      }
+      selectedEventIndex=null;
       const rect=graph.getBoundingClientRect();
       if (!clickGeom||!rect.width) return;
       const [l,s,w]=clickGeom;

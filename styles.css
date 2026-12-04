@@ -2554,3 +2554,70 @@ main .footer{display:none}
 .decision-journal label{display:grid;gap:4px}
 .decision-journal textarea{width:100%;max-width:100%;font:inherit}
 .decision-journal .btn{min-height:44px}
+
+/* Home briefing: a short route from observation to evidence and follow-up. */
+.brief-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; margin-block-end:12px }
+.brief-head .brief-kicker { margin:0 0 4px; color:var(--muted); font-size:12px; font-weight:700 }
+.hero .brief-head h1 { line-height:1.16; margin:0 0 4px }
+.brief-purpose,.brief-market p { margin:0; color:var(--muted); font-size:13px; line-height:1.5 }
+.brief-market p:first-child { font-size:12px }
+.brief-market .brief-quote { color:var(--text); font-size:16px; font-variant-numeric:tabular-nums }
+.brief-quote strong { margin-inline-start:4px }
+.brief-quote span { font-size:13px }
+.story-slot.brief-story { padding:10px 12px; border:1px solid var(--line); border-inline-start:3px solid var(--accent-2) }
+.brief-story-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px }
+.brief-story-head h2 { margin:0 }
+.brief-asof { color:var(--muted); font-size:12px; white-space:nowrap }
+.brief-story .brief-action { display:flex; min-block-size:44px; align-items:center; justify-content:space-between; gap:6px 12px; margin-block:3px 6px; font-size:15px; text-decoration:none; border-block-end:1px solid var(--line-soft) }
+.brief-action-label { white-space:nowrap; font-size:12px }
+.brief-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+.brief-next a { display:flex; flex-direction:column; justify-content:center; min-block-size:44px; padding:4px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--text); line-height:1.4; font-size:13px; text-decoration:none }
+.brief-next small { color:var(--muted); font-size:11px }
+.brief-story a:hover { text-decoration:underline; text-underline-offset:3px }
+.brief-story a:focus-visible,.brief-more summary:focus-visible { outline:2px solid var(--accent-2); outline-offset:2px }
+.brief-more summary { display:list-item; cursor:pointer; min-block-size:44px; padding-block:12px 8px; color:var(--muted); font-size:12px }
+.brief-more ul { margin:0; padding-inline-start:20px }
+.brief-more li { margin:0 0 4px; line-height:1.5; font-size:13px }
+.brief-more a { display:inline-flex; align-items:center; min-block-size:44px }
+@media (max-width:600px) {
+  .brief-head { grid-template-columns:minmax(0,1fr); align-items:start; gap:6px; margin-block-end:8px }
+  .brief-market { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 10px }
+  .brief-market .brief-quote { font-size:14px }
+  .brief-story .brief-action { font-size:14px }
+}
+
+/* Task-oriented navigation hubs: no new data requests. */
+.section.ia-hub{padding-block:0 24px}
+.ia-hub .ia-intro{display:grid;gap:8px;margin-block:0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.ia-intro p{margin:0;line-height:1.5;color:var(--muted)}
+.ia-intro .ia-primary{justify-self:start;min-height:44px;font-weight:750}
+.ia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;list-style:none;margin:0}
+.ia-grid a{display:grid;align-content:start;gap:4px;min-height:68px;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);background:var(--surface);line-height:1.45;overflow-wrap:anywhere}
+.ia-grid a span{font-size:13px;color:var(--muted)}
+.ia-grid a:hover,.ia-grid a:focus-visible,.ia-intro .ia-primary:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+@media(max-width:380px){.ia-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Market judgment leads the story, not an unconditional forecast. */
+.mj-card{margin-block:0 10px;padding:10px 12px;border:1px solid var(--line);border-inline-start:3px solid var(--accent-2);border-radius:var(--radius-sm);background:var(--surface)}
+.mj-head{display:flex;gap:3px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.mj-head h2{margin:0;font-size:15px}
+.mj-head span,.mj-reason,.mj-next,.mj-card details{color:var(--muted);font-size:13px;line-height:1.5}
+.mj-state{margin:4px 0;font-size:18px;font-weight:780}
+.mj-reason,.mj-next{margin:3px 0}
+.mj-card summary{min-height:44px;padding-block:10px;cursor:pointer}
+.mj-card a{color:var(--accent-2);text-decoration:underline;text-underline-offset:2px}
+.mj-card h3{font-size:14px}
+.mj-card ul{padding-inline-start:18px}
+
+/* Numbered daily chart evidence: no implication that the bar moved due to the event. */
+.chart-event-mark{cursor:pointer}
+.chart-event-mark path{stroke:var(--text);stroke-width:1;stroke-dasharray:2 4;opacity:.48}
+.chart-event-mark circle{fill:var(--text)}
+.candle-plot .chart-event-mark text{fill:var(--surface,#fff);font-size:9px;font-weight:700}
+.chart-events{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.6rem}
+.chart-events h4,.chart-events p{margin:.25rem 0}
+.chart-events ul{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.55rem}
+.chart-events li{border:1px solid var(--line);border-radius:8px;padding:.5rem;overflow-wrap:anywhere}
+.chart-events li.event-picked{border-color:var(--text)}
+.chart-events li div:last-child{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.chart-events li button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:6px;min-height:38px;padding:.3rem .5rem;cursor:pointer}

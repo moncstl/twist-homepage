@@ -15,6 +15,20 @@ function ema(values,n){
     return last;
   });
 }
+// 이전 n개 봉의 고가·저가만 사용한다. 현재 봉이 자기 돌파 기준에 들어가면 안 된다.
+// 종가만 있는 입력에서 고가·저가를 종가로 대신하지 않는다.
+function channel(rows,n){
+  return rows.map((_,i)=>{
+    if(i<n)return null;
+    let low=Infinity,high=-Infinity;
+    for(let j=i-n;j<i;j++){
+      const h=rows[j][2],l=rows[j][3];
+      if(!Number.isFinite(h)||!Number.isFinite(l)||h<l)return null;
+      high=Math.max(high,h);low=Math.min(low,l);
+    }
+    return [low,high];
+  });
+}
 function analyze(rows){
   const v=rows.map(r=>r[4]), averages=Object.fromEntries([5,20,60,120].map(n=>[n,sma(v,n)]));
   const base=averages[20], bb=base.map((x,i)=>{
@@ -37,5 +51,5 @@ function analyze(rows){
      averages[5][i]<averages[20][i]&&averages[5][i-1]>=averages[20][i-1]?'down':null):null);
   return {averages,bb,macd,signal,rsi,crosses};
 }
-window.RadarTechnical={analyze,sma};
+window.RadarTechnical={analyze,sma,channel};
 })();
