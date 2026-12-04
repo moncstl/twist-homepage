@@ -1573,13 +1573,19 @@
   // 생성기가 전달한 뷰 목록으로 루트·최근 leaf·현재 위치를 결정한다.
   var siteViews = JSON.parse(document.getElementById('site-views').textContent);
   var siteViewIds = Object.keys(siteViews);
+  // Keep old shared URLs even when a section moves to another menu.
+  var VIEW_MOVES = { 'explore/flow':'market/flows', 'verify/league':'my/forecasts' };
+  function canonicalView(id) {
+    return Object.hasOwn(VIEW_MOVES,id) ? VIEW_MOVES[id] : id;
+  }
   var SCREENS = Array.from(new Set(siteViewIds.map(function (id) { return siteViews[id].root; })));
   var lastView = Object.create(null);
   try { lastView = JSON.parse(sessionStorage.getItem('mr:lastView')) || lastView; } catch (e) {}
 
   function rootView(root) {
-    var prior = siteViews[lastView[root]];
-    return prior && prior.root === root ? lastView[root] : siteViewIds.find(function (id) {
+    var previous = canonicalView(lastView[root]);
+    var prior = siteViews[previous];
+    return prior && prior.root === root && !prior.secondary ? previous : siteViewIds.find(function (id) {
       return siteViews[id].root === root;
     });
   }
@@ -1636,12 +1642,18 @@
     current.textContent = locale(view.labels[1]);
     document.getElementById('screenHint').textContent = screenHints[view.root] || '';
     var siblings = document.getElementById('screenSiblings');
-    siblings.replaceChildren(...siteViewIds.filter(function (k) { return siteViews[k].root === view.root; }).map(function(k) {
+    siblings.replaceChildren(...siteViewIds.filter(function (k) { return siteViews[k].root === view.root && !siteViews[k].secondary; }).map(function(k) {
       var a=document.createElement('a'); a.href=siteViews[k].route; a.textContent=locale(siteViews[k].labels[1]);
       if(k===id) a.setAttribute('aria-current','page');
       return a;
     }));
-    siblings.hidden = siblings.children.length < 2;
+    if (view.secondary && siteViews['verify/lab']) {
+      var returnToLab=document.createElement('a');
+      returnToLab.href=siteViews['verify/lab'].route;
+      returnToLab.textContent=locale('← 리서치 자료실');
+      siblings.prepend(returnToLab);
+    }
+    siblings.hidden = id === 'explore/start' || siblings.children.length < 2;
     if (keep) { var fold = keep.querySelector('details.l2-fold'); if (fold) fold.open = true; }
     if(id==='explore/etf-lab'&&window.RadarEtf){
       Promise.all([MR.load('detail'),MR.load('master')]).then(function(ok){
@@ -1662,8 +1674,8 @@
   }
 
   function directView(hash) {
-    if (hash.indexOf('view/') === 0) return hash.slice(5);
-    return hash.indexOf('/') >= 0 && Object.hasOwn(siteViews, hash) ? hash : null;
+    var id = canonicalView(hash.indexOf('view/') === 0 ? hash.slice(5) : hash);
+    return id.indexOf('/') >= 0 || id === 'home' ? Object.hasOwn(siteViews,id) ? id : null : null;
   }
   function setScreen(name) {
     name = name === 'watch' ? 'my' : name;
@@ -2719,7 +2731,12 @@
       id = rootView(h);
       history.replaceState(history.state, '', siteViews[id].route);
     }
-    if (id) { selectView(id); return; }
+    if (id) {
+      if (h.indexOf('view/') === 0 && h.slice(5) !== id || Object.hasOwn(VIEW_MOVES,h))
+        history.replaceState(history.state,'',siteViews[id].route);
+      selectView(id);
+      return;
+    }
     if (!h) selectView(rootView('home'));
     else if (h.indexOf('/') < 0) routeAlias(h);
   }
@@ -2953,7 +2970,7 @@
      스모크(8번)가 이 표의 키 14개와 대상 id 를 검사한다 — 표 이름(ANCHOR_SCREEN)을 바꾸지 않는다. */
   var ANCHOR_SCREEN = {
     top: 'home', guide: 'verify', scorecard: 'verify', global: 'market', calendar: 'market', whale: 'market',
-    top5: 'explore', picks: 'explore', sectors: 'market', flow: 'explore', etf: 'explore', content: 'verify',
+    top5: 'explore', picks: 'explore', sectors: 'market', flow: 'market', etf: 'explore', content: 'verify',
     watch: 'my', explore: 'explore'
   };
   // 기존 별칭은 실제 섹션을 우선하고, 데이터가 생략되면 해당 루트를 연다.
@@ -3001,10 +3018,11 @@
     var contentActions={
       'global':[['#detail/index/KOSPI','코스피 차트와 일정'],['#metric/VIX','VIX 일봉'],['#view/market/sources','공시·공식 뉴스'],['#view/verify/content','시황 콘텐츠']],
       'calendar':[['#detail/index/KOSPI','코스피 시세·일정']],
-      'picks':[['#view/explore/flow','수급·공매도 전체']],
+      'picks':[['#view/market/flows','수급·공매도 전체']],
       'flow':[['#view/market/sectors','업종 자금이동']],
       'etf':[['#view/explore/etf-lab','ETF 일일 원장'],['#view/market/sectors','업종별 ETF 탐색']],
-      'scorecard':[['#view/verify/league','개인 예측 기록'],['#view/market/calendar','발표 일정']]
+      'scorecard':[['#view/my/forecasts','개인 예측 기록'],['#view/market/calendar','발표 일정']],
+      'watch':[['#portfolio','내 보유 종합 평가'],['#view/my/forecasts','개인 예측 기록']]
     };
     Object.entries(contentActions).forEach(function([id,items]) {
       var section=document.getElementById(id);

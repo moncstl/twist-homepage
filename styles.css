@@ -2585,3 +2585,14 @@ main .footer{display:none}
   .brief-market .brief-quote { font-size:14px }
   .brief-story .brief-action { font-size:14px }
 }
+
+/* Task-oriented navigation hubs: no new data requests. */
+.section.ia-hub{padding-block:0 24px}
+.ia-hub .ia-intro{display:grid;gap:8px;margin-block:0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.ia-intro p{margin:0;line-height:1.5;color:var(--muted)}
+.ia-intro .ia-primary{justify-self:start;min-height:44px;font-weight:750}
+.ia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;list-style:none;margin:0}
+.ia-grid a{display:grid;align-content:start;gap:4px;min-height:68px;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);background:var(--surface);line-height:1.45;overflow-wrap:anywhere}
+.ia-grid a span{font-size:13px;color:var(--muted)}
+.ia-grid a:hover,.ia-grid a:focus-visible,.ia-intro .ia-primary:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+@media(max-width:380px){.ia-grid{grid-template-columns:minmax(0,1fr)}}
