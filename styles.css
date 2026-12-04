@@ -2554,3 +2554,34 @@ main .footer{display:none}
 .decision-journal label{display:grid;gap:4px}
 .decision-journal textarea{width:100%;max-width:100%;font:inherit}
 .decision-journal .btn{min-height:44px}
+
+/* Home briefing: a short route from observation to evidence and follow-up. */
+.brief-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; margin-block-end:12px }
+.brief-head .brief-kicker { margin:0 0 4px; color:var(--muted); font-size:12px; font-weight:700 }
+.hero .brief-head h1 { line-height:1.16; margin:0 0 4px }
+.brief-purpose,.brief-market p { margin:0; color:var(--muted); font-size:13px; line-height:1.5 }
+.brief-market p:first-child { font-size:12px }
+.brief-market .brief-quote { color:var(--text); font-size:16px; font-variant-numeric:tabular-nums }
+.brief-quote strong { margin-inline-start:4px }
+.brief-quote span { font-size:13px }
+.story-slot.brief-story { padding:10px 12px; border:1px solid var(--line); border-inline-start:3px solid var(--accent-2) }
+.brief-story-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px }
+.brief-story-head h2 { margin:0 }
+.brief-asof { color:var(--muted); font-size:12px; white-space:nowrap }
+.brief-story .brief-action { display:flex; min-block-size:44px; align-items:center; justify-content:space-between; gap:6px 12px; margin-block:3px 6px; font-size:15px; text-decoration:none; border-block-end:1px solid var(--line-soft) }
+.brief-action-label { white-space:nowrap; font-size:12px }
+.brief-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+.brief-next a { display:flex; flex-direction:column; justify-content:center; min-block-size:44px; padding:4px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--text); line-height:1.4; font-size:13px; text-decoration:none }
+.brief-next small { color:var(--muted); font-size:11px }
+.brief-story a:hover { text-decoration:underline; text-underline-offset:3px }
+.brief-story a:focus-visible,.brief-more summary:focus-visible { outline:2px solid var(--accent-2); outline-offset:2px }
+.brief-more summary { display:list-item; cursor:pointer; min-block-size:44px; padding-block:12px 8px; color:var(--muted); font-size:12px }
+.brief-more ul { margin:0; padding-inline-start:20px }
+.brief-more li { margin:0 0 4px; line-height:1.5; font-size:13px }
+.brief-more a { display:inline-flex; align-items:center; min-block-size:44px }
+@media (max-width:600px) {
+  .brief-head { grid-template-columns:minmax(0,1fr); align-items:start; gap:6px; margin-block-end:8px }
+  .brief-market { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 10px }
+  .brief-market .brief-quote { font-size:14px }
+  .brief-story .brief-action { font-size:14px }
+}
