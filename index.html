@@ -748,6 +748,18 @@
       </div>
       <span class="asof-chip" data-bind="calendar.as_of">기준 2026&#8204;-11-27(금) 13:16</span>
     </div>
+      <section class="card official-market-calendar" id="market-calendar-official" aria-labelledby="market-calendar-heading">
+        <h3 id="market-calendar-heading">주요국 시장 일정</h3>
+        <p>경제 발표, 거래소 휴장, 국채 입찰·결제, 기업 실적·락업과 수급 관련 일정을 구분합니다. 일정은 실제 매매를 뜻하지 않습니다.</p>
+        <div class="official-market-calendar-controls">
+          <label>국가·지역 <select id="official-calendar-region"><option value="">전체</option></select></label>
+          <label>일정 종류 <select id="official-calendar-category"><option value="">전체</option></select></label>
+          <label><input type="checkbox"> 지난 일정도 보기</label>
+        </div>
+        <p role="status">공식 일정 불러오는 중…</p>
+        <ul></ul>
+        <p class="mini-note">참고: <a href="https://www.msci.com/eqb/fm/index_review.html" rel="noopener noreferrer" target="_blank">MSCI 정기변경 공식 페이지</a> · 편입·편출 및 비중 원자료는 제공기관에서 확인하세요.</p>
+      </section>
     <section class="card" id="policy-evidence" aria-labelledby="policyEvidenceTitle">
       <h3 id="policyEvidenceTitle">정책·뉴스 관측 <em>검증 샘플 · 실시간 아님</em></h3>
       <details>
@@ -2217,6 +2229,7 @@
 <script src="exposure-study.js?v=2" defer></script>
 <script src="institution-evidence.js?v=1" defer></script>
 <script src="calendar-research.js?v=1" defer></script>
+<script src="market-calendar.js?v=3" defer></script>
 <script src="technical.js?v=2" defer></script>
 <script src="stock-event-timeline.js?v=2" defer></script>
 <script src="chart.js?v=20261204-events2" defer></script>
