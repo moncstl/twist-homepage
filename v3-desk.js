@@ -40,6 +40,18 @@
     return r;
   };
   const empty = (p,text='공개 스냅샷에 확인된 자료가 없습니다.') => p.append(el('p','td-meta',text));
+  const dialog = el('dialog','td-dialog');
+  const dialogHead = el('header','td-head'), dialogTitle = el('h2'), dialogBody = el('div');
+  dialogTitle.id='td-dialog-title'; dialog.setAttribute('aria-labelledby',dialogTitle.id);
+  const close = el('button','btn','닫기'); close.type='button';
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target === dialog)dialog.close();});
+  dialog.addEventListener('click',e=>{if(e.target instanceof Element && e.target.closest('a[href]')) dialog.close();});
+  dialogHead.append(dialogTitle,close); dialog.append(dialogHead,dialogBody); document.body.append(dialog);
+  const showSheet = (title, render) => {
+    dialogTitle.textContent=title; dialogBody.replaceChildren(); render(dialogBody);
+    if (!dialog.open) dialog.showModal();
+  };
   const adopt = (p, s) => { const node = $(s); if (node) p.append(node); };
   const tabs = (p, tabs, paint) => {
     const bar = el('div','td-tabs'), body = el('div','td-tab-body');
@@ -187,6 +199,14 @@
       if (x.run_at) details.append(el('p','td-meta','관측 기준 '+x.run_at));
       if (x.window) details.append(el('p','td-meta',x.window));
       a.append(details);
+      const preview=el('button','td-mobile-preview','종목 요약'); preview.type='button';
+      preview.addEventListener('click',()=>showSheet(x.name || code,p=>{
+        [['관찰가 1',x.entry1],['관찰가 2',x.entry2],['목표',x.target],['무효',x.stop],['계획 손익비',x.rr]].forEach(([label,value])=>row(p,label,null,n(value == null ? null : Number(value))));
+        if(x.run_at) p.append(el('p','td-meta','관측 기준 '+x.run_at));
+        if(x.reasons) p.append(el('p','td-meta',x.reasons));
+        p.append(link('#detail/stock/'+code,'전체 종목과 차트 →'));
+      }));
+      a.append(preview);
     });
     table.replaceChildren(head,body);
     if (!table.isConnected) picks.append(table);
@@ -248,6 +268,30 @@
   if (!contents.length) empty(videos);
   const source = panel('12','데이터 기준과 출처','#view/market/sources',d.meta?.as_of_run);
   adopt(source,'#top .ds-strip');
+  const control = $('#top .v3-desk-controls');
+  if (control) {
+    const quality=el('button','td-save-event td-quality','데이터 기준'); quality.type='button';
+    quality.addEventListener('click',()=>showSheet('데이터 기준 시점',p=>{
+      [
+        ['시장 공개본',d.meta?.market_date,d.meta?.as_of_run],
+        ['투자자별 수급',flow.as_of,flow.fallback ? '대체 자료' : null],
+        ['섹터',d.sectors?.as_of,null],
+        ['글로벌 릴레이',d.relay?.generated_at,null],
+        ['검증 성적표',score.as_of,null]
+      ].forEach(([label,time,note])=>row(p,label,note,time || '미확인'));
+      p.append(el('p','td-meta','지표별 기준 시각이 다릅니다. 차트 관측값이 없는 날은 추정하지 않습니다.'));
+      p.append(link('#view/market/sources','출처 전체 보기 →'));
+    }));
+    const density=el('div','td-tabs td-density');
+    const key='radar.v3.density'; let mode='standard';
+    try { mode=localStorage.getItem(key)==='compact'?'compact':'standard'; } catch (_) {}
+    const applyMode=()=>{root.dataset.density=mode;[...density.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.density===mode)));};
+    [['기본','standard'],['촘촘','compact']].forEach(([label,id])=>{
+      const b=el('button','',label);b.type='button';b.dataset.density=id;
+      b.addEventListener('click',()=>{mode=id;try{localStorage.setItem(key,id);}catch(_){} applyMode();});density.append(b);
+    });
+    control.append(quality,density); applyMode();
+  }
   row(source,'공개 시장 자료','장중·지연·확정값은 각 기준 시각으로 표시합니다.',null,'','#view/market/sources');
   const quoteGrid = $('#top .v3-market-grid');
   const krFlow = (flow.markets || []).find(x => x.market === 'KOSPI');
