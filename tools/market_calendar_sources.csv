@@ -1,4 +1,4 @@
-id,region,category,label,local_date,local_time,zone,precision,source
+id,region,category,label,local_date,local_time,zone,precision,source,phase,group,period_end
 kr.mods.cpi.2026-11,KR,prices,한국 11월 소비자물가,2026-12-02,08:00,Asia/Seoul,time,mods
 us.bls.jobs.2026-11,US,jobs,미국 11월 고용보고서,2026-12-04,08:30,America/New_York,time,bls
 in.rbi.mpc.2026-12,IN,rates,인도 RBI 통화정책회의 종료일,2026-12-04,,Asia/Kolkata,date,rbi
@@ -22,3 +22,16 @@ kr.mods.cpi.2026-12,KR,prices,한국 12월 및 연간 소비자물가,2026-12-31
 sg.mas.mps.2027-01,SG,rates,싱가포르 MAS 1월 통화정책 성명,2027-01-29,,Asia/Singapore,deadline,mas
 kr.bok.mpc.2027-01,KR,rates,한국은행 통화정책방향 결정회의,2027-01-14,,Asia/Seoul,date,bok
 us.fed.m2.2026-11,US,liquidity,미국 연준 통화량 통계 H.6,2026-12-22,13:00,America/New_York,time,fed
+kr.krx.index.2026-12.announced,KR,rebalance,코스피200·코스닥150·KRX300 정기변경 결과,2026-11-18,,Asia/Seoul,date,krx-index,announced,kr.krx.index.2026-12,
+kr.krx.index.2026-12.effective,KR,rebalance,코스피200·코스닥150·KRX300 정기변경 적용,2026-12-11,,Asia/Seoul,date,krx-index,effective,kr.krx.index.2026-12,
+us.russell.2026-12.close,US,rebalance,미국 Russell 지수 정기변경 장 마감 후 반영,2026-12-11,,America/New_York,date,russell,close,us.russell.2026-12,
+us.russell.2026-12.effective,US,rebalance,미국 Russell 지수 새 구성 정규장 적용,2026-12-14,09:30,America/New_York,time,russell,effective,us.russell.2026-12,
+us.ndx.2026-12.effective,US,rebalance,나스닥100 연례 정기변경 적용 (개장 전),2026-12-21,,America/New_York,date,nasdaq,effective,us.ndx.2026-12,
+kr.nps.holdings.2025,KR,holdings,국민연금 연말 국내주식 보유 내역 공개,2026-08-11,,Asia/Seoul,date,nps,published,kr.nps.holdings.2025,2025-12-31
+no.nbim.holdings.2026,NO,holdings,노르웨이 국부펀드 연말 전체 보유 내역 공개,2027-01-28,10:00,Europe/Oslo,time,nbim,published,no.nbim.holdings.2026,2026-12-31
+us.sec.13f.2026-q4,US,holdings,미국 기관투자자 4분기 13F 제출 기한,2027-02-16,,America/New_York,deadline,sec,deadline,us.sec.13f.2026-q4,2026-12-31
+kr.krx.k200opt.2026-12.last,KR,options,코스피200 12월물 옵션 최종거래 종료,2026-12-10,15:20,Asia/Seoul,time,krx-option,last_trade,kr.krx.k200opt.2026-12,
+jp.jpx.nk225opt.2026-12.last,JP,options,닛케이225 12월물 옵션 최종거래일,2026-12-10,,Asia/Tokyo,date,jpx-option,last_trade,jp.jpx.nk225opt.2026-12,
+jp.jpx.nk225opt.2026-12.sq,JP,options,닛케이225 12월물 옵션 SQ (구성종목 시가 기준),2026-12-11,,Asia/Tokyo,date,jpx-option,sq_settlement,jp.jpx.nk225opt.2026-12,
+us.cboe.spx.2026-12.am,US,options,S&P500 표준 SPX 12월물 만기 (미국 개장가 기준),2026-12-18,,America/New_York,date,cboe-option,am_settlement,us.cboe.spx.2026-12,
+us.cboe.spxw.2026-12.pm,US,options,S&P500 SPXW 12월 셋째 금요일물 만기 (미국 종가 기준),2026-12-18,16:00,America/New_York,time,cboe-option,pm_settlement,us.cboe.spxw.2026-12,

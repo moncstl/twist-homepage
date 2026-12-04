@@ -13,8 +13,8 @@ class CalendarTest(unittest.TestCase):
         self.snapshot = build(SEED, "2026-12-04")
         self.events = {row["id"]: row for row in self.snapshot["events"]}
 
-    def test_nine_markets_and_unique_ids(self):
-        self.assertEqual({row["region"] for row in self.events.values()}, set("KR US JP EU CN TW SG IN GB".split()))
+    def test_ten_markets_and_unique_ids(self):
+        self.assertEqual({row["region"] for row in self.events.values()}, set("KR US JP EU CN TW SG IN GB NO".split()))
         self.assertEqual(len(self.events), len(self.snapshot["events"]))
 
     def test_rollover_and_local_time(self):
@@ -25,6 +25,21 @@ class CalendarTest(unittest.TestCase):
         self.assertIsNone(self.events["jp.boj.mpm.2026-12"]["scheduled_kst"])
         self.assertEqual(self.events["sg.mas.mps.2027-01"]["precision"], "deadline")
         self.assertTrue(all("actual" not in row and "forecast" not in row for row in self.events.values()))
+
+    def test_mechanics_dates_remain_distinct(self):
+        nps = self.events["kr.nps.holdings.2025"]
+        self.assertEqual(nps["phase"], "published")
+        self.assertEqual(nps["holdings_as_of"], "2025-12-31")
+        self.assertEqual(nps["display_date"], "2026-08-11")
+        sec = self.events["us.sec.13f.2026-q4"]
+        self.assertEqual((sec["phase"],sec["precision"]), ("deadline","deadline"))
+        japan = self.events["jp.jpx.nk225opt.2026-12.sq"]
+        last = self.events["jp.jpx.nk225opt.2026-12.last"]
+        self.assertEqual(japan["group"],last["group"])
+        self.assertGreater(japan["display_date"],last["display_date"])
+        us = self.events["us.cboe.spxw.2026-12.pm"]
+        self.assertEqual(us["scheduled_kst"], "2026-12-19T06:00+09:00")
+        self.assertEqual(us["local_date"], "2026-12-18")
 
     def test_read_only_and_exact_db_match(self):
         with tempfile.TemporaryDirectory() as folder:

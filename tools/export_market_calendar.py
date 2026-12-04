@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 KST = ZoneInfo("Asia/Seoul")
 REGIONS = {"KR": "South Korea", "US": "United States", "JP": "Japan", "EU": "Europe",
-           "CN": "China", "TW": "Taiwan", "SG": "Singapore", "IN": "India", "GB": "United Kingdom"}
+           "CN": "China", "TW": "Taiwan", "SG": "Singapore", "IN": "India", "GB": "United Kingdom", "NO": "Norway"}
 SOURCES = {
     "mods": ("KR", "국가데이터처", "https://mods.go.kr/newsPln.es?mid=a10305000000&oa_mm=12"),
     "bok": ("KR", "한국은행", "https://www.bok.or.kr/portal/bbs/B0000502/view.do?menuNo=200690&nttId=11066075"),
@@ -24,9 +24,23 @@ SOURCES = {
     "mas": ("SG", "싱가포르 통화청", "https://www.mas.gov.sg/monetary-policy/advance-release-calendar"),
     "cbc": ("TW", "대만 중앙은행", "https://www.cbc.gov.tw/en/cp-448-189515-f1342-2.html"),
     "rbi": ("IN", "인도 중앙은행", "https://www.rbi.org.in/Scripts/FS_PressRelease.aspx?prid=62422"),
+    "krx-index": ("KR", "한국거래소 보도자료(한국금융연구원)", "https://www.kif.re.kr/KIF/Publication/OthersDetail.aspx?ControlNo=369925&NodeID=402"),
+    "krx-option": ("KR", "한국거래소", "https://global.krx.co.kr/contents/GLB/02/0201/0201040202/GLB0201040202.jsp"),
+    "jpx-option": ("JP", "일본거래소그룹", "https://www.jpx.co.jp/english/derivatives/products/domestic/225options/01.html"),
+    "cboe-option": ("US", "Cboe", "https://www.cboe.com/tradable_products/sp_500/spx_weekly_options/specifications"),
+    "russell": ("US", "FTSE Russell", "https://www.lseg.com/en/insights/ftse-russell/what-you-need-to-know-about-the-december-2026-russell-reconstitution"),
+    "nasdaq": ("US", "Nasdaq", "https://www.nasdaq.com/press-release/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual-december"),
+    "nbim": ("NO", "노르웨이 국부펀드", "https://www.nbim.no/en/news-and-insights/calendar/"),
+    "sec": ("US", "미국 SEC", "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f"),
+    "nps": ("KR", "국민연금 기금운용본부", "https://fund.nps.or.kr/impa/edwmpblnt/getOHEF0001M0.do?cat=YEA"),
     "boe": ("GB", "영란은행", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"),
 }
-CATEGORIES = {"rates", "prices", "jobs", "growth", "liquidity"}
+CATEGORIES = {"rates", "prices", "jobs", "growth", "liquidity", "rebalance", "holdings", "options"}
+PHASES = {
+    "rebalance": {"announced", "close", "effective"},
+    "holdings": {"published", "deadline"},
+    "options": {"last_trade", "am_settlement", "pm_settlement", "sq_settlement", "cash_settlement"},
+}
 
 
 def inspect_db(path):
@@ -65,7 +79,23 @@ def build(path, checked_on):
                 if not re.fullmatch(r"\d{2}:\d{2}", clock):
                     raise ValueError("invalid clock for " + k)
                 kst = datetime.combine(local, time.fromisoformat(clock), tz).astimezone(KST)
-            records.append(dict(id=k, region=region, category=row["category"], label=label,
+            category = row["category"]
+            phase, group = row.get("phase") or None, row.get("group") or None
+            period_end = row.get("period_end") or None
+            if category in PHASES:
+                if phase not in PHASES[category] or not re.fullmatch(r"[a-z0-9.-]+", group or ""):
+                    raise ValueError("invalid market mechanics phase or group for " + k)
+                if (phase == "deadline") != (precision == "deadline"):
+                    raise ValueError("filing deadline must not be a release for " + k)
+                if bool(period_end) != (category == "holdings"):
+                    raise ValueError("only holdings reports have a holdings reference date for " + k)
+                if period_end and date.fromisoformat(period_end) >= local:
+                    raise ValueError("reference date must precede disclosure for " + k)
+            elif any((phase, group, period_end)):
+                raise ValueError("unexpected mechanics fields for " + k)
+            records.append(dict(id=k, region=region, category=category, label=label,
+                                **({"phase": phase, "group": group} if group else {}),
+                                **({"holdings_as_of": period_end} if period_end else {}),
                                 local_date=local.isoformat(), zone=tz.key, precision=precision,
                                 scheduled_kst=kst.isoformat(timespec="minutes") if kst else None,
                                 display_date=kst.date().isoformat() if kst else local.isoformat(),
