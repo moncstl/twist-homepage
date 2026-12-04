@@ -2596,3 +2596,15 @@ main .footer{display:none}
 .ia-grid a span{font-size:13px;color:var(--muted)}
 .ia-grid a:hover,.ia-grid a:focus-visible,.ia-intro .ia-primary:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
 @media(max-width:380px){.ia-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Market judgment leads the story, not an unconditional forecast. */
+.mj-card{margin-block:0 10px;padding:10px 12px;border:1px solid var(--line);border-inline-start:3px solid var(--accent-2);border-radius:var(--radius-sm);background:var(--surface)}
+.mj-head{display:flex;gap:3px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.mj-head h2{margin:0;font-size:15px}
+.mj-head span,.mj-reason,.mj-next,.mj-card details{color:var(--muted);font-size:13px;line-height:1.5}
+.mj-state{margin:4px 0;font-size:18px;font-weight:780}
+.mj-reason,.mj-next{margin:3px 0}
+.mj-card summary{min-height:44px;padding-block:10px;cursor:pointer}
+.mj-card a{color:var(--accent-2);text-decoration:underline;text-underline-offset:2px}
+.mj-card h3{font-size:14px}
+.mj-card ul{padding-inline-start:18px}

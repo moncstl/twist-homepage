@@ -2883,6 +2883,166 @@
     setL('risk-head', top ? '위험도: ' + esc(top.quote) : '위험도: —');
   }
 
+  // BEGIN market judgment v1: pure, versioned, and independent of the DOM.
+  function evaluateMarketJudgment(data, now) {
+    var offset = 9 * 3600 * 1000;
+    var dateKey = function(ms) {
+      return Number.isFinite(ms) ? new Date(ms + offset).toISOString().slice(0,10) : null;
+    };
+    var parseKst = function(s) {
+      var m = typeof s === 'string' && /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(:\d{2})?(?: ?(?:KST|\+09:00))?$/.exec(s);
+      if (!m) return NaN;
+      var local = m[1] + 'T' + m[2] + (m[3] || ':00');
+      var ms = Date.parse(local + '+09:00');
+      return Number.isFinite(ms) && new Date(ms + offset).toISOString().slice(0,19) === local ? ms : NaN;
+    };
+    var valid = (v) => typeof v === 'number' && Number.isFinite(v);
+    var list = (v) => Array.isArray(v) ? v : [];
+    var asOfDay = dateKey(now);
+    var kr = data?.market?.kr || {};
+    var flow = data?.flow || {};
+    var events = list(data?.schedule).map(function(e) {
+      // Missing time or offset is not an exact upcoming event; don't guess.
+      if (!e || typeof e.name !== 'string' || !e.name.trim() || typeof e.announce_at !== 'string'
+          || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-]\d{2}:\d{2})$/.test(e.announce_at)) return null;
+      var day=e.announce_at.slice(0,10), utcDay=Date.parse(day+"T00:00:00Z");
+      if (!Number.isFinite(utcDay) || new Date(utcDay).toISOString().slice(0,10)!==day) return null;
+      var ms = Date.parse(e.announce_at);
+      return Number.isFinite(ms) && ms > now ? {e:e, ms:ms} : null;
+    }).filter(Boolean).sort((a,b)=>a.ms-b.ms);
+    var next=events[0];
+    var world=list(data?.market?.cards).find(x=>x && x.key==='NQ');
+    var industry=list(data?.sectors?.inflow).find(x=>x && typeof x.name==='string');
+    var snapshot = {
+      schema:'market-judgment/v1',
+      rule:'krx-close-and-flow/v1',
+      evaluatedDayKst:asOfDay,
+      evaluatedAt:Number.isFinite(now)?new Date(now).toISOString():null,
+      priceBasis:[],
+      flowBasisDay:/^\d{4}-\d{2}-\d{2}$/.test(flow.as_of || '') ? flow.as_of : null,
+      upcomingRelease:next ? {
+        name:next.e.name, announceAt:next.e.announce_at,
+        kst:new Date(next.ms+offset).toISOString().slice(0,16).replace('T',' ')+' KST',
+        route:'#view/market/calendar'
+      } : null,
+      context:{
+        world:world && Number.isFinite(parseKst(world.as_of)) && parseKst(world.as_of)<=now ? {
+          label:world.label||'나스닥100 선물', asOf:world.as_of, phase:world.state||null,
+          changePct:valid(world.pct)?world.pct:null, route:'#view/market/global', role:'context_only'
+        }:null,
+        sector:industry && /^\d{4}-\d{2}-\d{2}$/.test(data.sectors.as_of||'') && data.sectors.as_of<=asOfDay ? {
+          label:industry.name, asOf:data.sectors.as_of, changePct:valid(industry.chg)?industry.chg:null,
+          route:'#view/market/sectors', role:'context_only'
+        }:null
+      },
+      caveats:[],
+      stance:'hold',
+      scenarios:[]
+    };
+    var ix=['KOSPI','KOSDAQ'];
+    for (var market of ix) {
+      var quote=kr[market], t=parseKst(quote?.as_of);
+      var matches=list(flow.markets).filter(x=>x && x.market===market);
+      var m=matches.length===1 ? matches[0]:null, ft=parseKst(m?.asof);
+      var closeOk=valid(quote?.close) && quote.close>0 && valid(quote.pct);
+      var flowOk=valid(m?.f_net) && valid(m.i_net) && valid(m.close) && m.status==='live';
+      snapshot.priceBasis.push({
+        market:market, day:dateKey(t), phase:quote?.state || null, last:closeOk?quote.close:null,
+        pct:closeOk?quote.pct:null, combinedNetEok:flowOk?m.f_net+m.i_net:null,
+        quoteSource:typeof quote?.source==='string'?quote.source:null,
+        quoteRoute:'#detail/index/'+market, flowRoute:'#view/market/flows'
+      });
+      if (!closeOk || !Number.isFinite(t) || t>now) snapshot.caveats.push('price_missing');
+      else {
+        if (dateKey(t)!==asOfDay || quote.stale===true) snapshot.caveats.push('price_stale');
+        if (!['마감','확정'].includes(quote.state)) snapshot.caveats.push('price_open');
+        if (dateKey(t)!==snapshot.flowBasisDay || dateKey(t)!==dateKey(ft))
+          snapshot.caveats.push('date_mismatch');
+      }
+      if (!flowOk || !Number.isFinite(ft) || ft>now) snapshot.caveats.push('flow_unconfirmed');
+      else if (closeOk && Number.isFinite(t) && (ft<t || Math.abs(m.close-quote.close)>0.011))
+        snapshot.caveats.push('flow_price_mismatch');
+    }
+    snapshot.caveats=Array.from(new Set(snapshot.caveats));
+    if (snapshot.caveats.length) return snapshot;
+    var points=snapshot.priceBasis;
+    if (points.every(x=>x.pct>0 && x.combinedNetEok>0)) snapshot.stance='up_watch';
+    else if (points.every(x=>x.pct<0 && x.combinedNetEok<0)) snapshot.stance='down_watch';
+    else snapshot.stance='mixed';
+    // Conditions for the next session, not unconditional directions or probabilities.
+    snapshot.scenarios=[
+      { id:'up', condition:'both_closes_above_and_both_flows_positive', invalidation:'either_close_not_above_or_either_flow_not_positive' },
+      { id:'down', condition:'both_closes_below_and_both_flows_negative', invalidation:'either_close_not_below_or_either_flow_not_negative' }
+    ];
+    return snapshot;
+  }
+  // END market judgment v1.
+  var renderedJudgment;
+  function paintMarketJudgment() {
+    var el=$('#marketJudgment');
+    if(!el) return;
+    var model=evaluateMarketJudgment(DATA,Date.now());
+    MR.marketJudgment=model;
+    var signature=JSON.stringify({...model,evaluatedAt:null});
+    if (signature===renderedJudgment) return;
+    renderedJudgment=signature;
+    var t=window.RadarLocale?.text||function(s){return s;};
+    var text=(s)=>esc(t(s));
+    var terms={
+      hold:'판단 보류',
+      up_watch:'상방 지속 가설을 우선 확인',
+      down_watch:'하방 지속 가설을 우선 확인',
+      mixed:'엇갈림 · 방향 확인 대기'
+    };
+    var why={
+      price_missing:'지수 수치 또는 기준 시각 미확인',
+      price_stale:'오늘 기준으로 사용할 수 없는 지수 자료',
+      price_open:'지수 종가 미확정',
+      date_mismatch:'지수와 수급의 거래일 불일치',
+      flow_unconfirmed:'수급 수치 또는 집계 시각 미확인',
+      flow_price_mismatch:'수급 집계와 지수 종가의 기준 불일치'
+    };
+    el.querySelector('[data-mj-state]').textContent=t(terms[model.stance]);
+    el.dataset.stance=model.stance;
+    var reasonOrder=['price_missing','date_mismatch','price_stale','price_open','flow_unconfirmed','flow_price_mismatch'];
+    var first=reasonOrder.find(x=>model.caveats.includes(x));
+    el.querySelector('[data-mj-reason]').textContent=first
+      ? t(why[first])
+      : t('같은 거래일의 확정 종가 방향과 외국인·기관 합산 수급을 대조했습니다.');
+    var num=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
+    el.querySelector('[data-mj-basis]').innerHTML=
+      '<ul>'+model.priceBasis.map(function(x){
+        return '<li><a href="'+x.quoteRoute+'">'+x.market+'</a>: '+(x.last==null?'—':num.format(x.last))
+          +(x.pct==null?'':' ('+(x.pct>0?'+':'')+num.format(x.pct)+'%)')
+          +' · '+esc(x.day||'—')+' · '+text(x.phase||'자료 없음')+(x.quoteSource?' · '+esc(x.quoteSource):'')+'</li>';
+      }).join('')+'</ul><p><a href="#view/market/flows">'+text('수급 원본 열기')+'</a> · '
+      +text('수급 집계일')+' '+esc(model.flowBasisDay||'—')+'</p><ul>'+model.priceBasis.map(function(x){
+        return '<li>'+x.market+' · '+text('외국인·기관 합산')+': '+(x.combinedNetEok==null?'—':(x.combinedNetEok>0?'+':'')+num.format(x.combinedNetEok)+' '+text('억원'))+'</li>';
+      }).join('')+'</ul>'+(model.caveats.length
+        ? '<p><strong>'+text('보류 이유')+'</strong> · '+model.caveats.map(x=>text(why[x])).join(' · ')+'</p>':'');
+    var context=model.context;
+    var contextLine=function(entry,title,route) {
+      return '<li><a href="'+route+'">'+text(title)+'</a>'
+        +(entry?' · '+esc(entry.label)+' · '+esc(entry.asOf)
+          +(entry.changePct==null?'':' · '+(entry.changePct>0?'+':'')+num.format(entry.changePct)+'%')
+          +(entry.phase?' · '+text(entry.phase):''):' · '+text('자료 없음'))+'</li>';
+    };
+    el.querySelector('[data-mj-context]').innerHTML='<p><strong>'+text('배경 맥락 · 방향 판정에 미반영')+'</strong></p><ul>'
+      +contextLine(context.world,'세계시황','#view/market/global')
+      +contextLine(context.sector,'섹터 이동','#view/market/sectors')+'</ul>';
+    var release=model.upcomingRelease;
+    el.querySelector('[data-mj-next]').innerHTML=release
+      ? '<a href="#view/market/calendar">'+text('다음 확인')+'</a>: '+esc(release.name)+' · '+esc(release.kst)
+      : '<a href="#view/market/calendar">'+text('다음 발표 시각 미확인')+'</a>';
+    var scenarios=el.querySelector('[data-mj-scenarios]');
+    scenarios.hidden=!model.scenarios.length;
+    scenarios.innerHTML=model.scenarios.length
+      ? '<h3>'+text('다음 거래일의 확인 조건')+'</h3><ul><li>'+text('상방: 두 지수 종가가 각각 기준 종가를 웃돌고, 두 시장 모두 외국인·기관 합산 순매수일 때 확인.')
+        +'</li><li>'+text('하방: 두 지수 종가가 각각 기준 종가를 밑돌고, 두 시장 모두 외국인·기관 합산 순매도일 때 확인.')
+        +'</li></ul><p>'+text('어느 한 조건이라도 어긋나면 해당 가설은 무효입니다. 지표 발표 자체는 방향 근거에 넣지 않습니다.')+'</p>'
+      : '';
+  }
+
   /* ③ 오늘 확인할 것 — 행동 지시가 아니라 확인 항목. 새 계산 없이 이미 있는 값만 모은다. */
   function nextEvent() {
     var now = Date.now(), best = null;
@@ -2939,6 +3099,9 @@
     setL2('watch', '관심 <b>' + c.w + '</b> · 투자계획 <b>' + c.p + '</b> · 가격 조건 <b>' + c.a + '</b> · 이 브라우저에만 저장');
   }
   try { paintMood(); } catch (e) { window.__errs.push('L1 mood: ' + e.message); }
+  paintMarketJudgment();
+  document.addEventListener('visibilitychange',function(){ if (!document.hidden) paintMarketJudgment(); });
+  setInterval(function(){ if (!document.hidden) paintMarketJudgment(); },60000);
   try { paintRisk(); } catch (e) { window.__errs.push('L1 risk: ' + e.message); }
   try { paintL2(); } catch (e) { window.__errs.push('L2: ' + e.message); }
 
@@ -2947,6 +3110,7 @@
     var n = ev.detail;
     if (n === 'search' || n === 'search_rich') IDX.forEach(function (e) { if (e && e.t) idxBy[e.t] = e; });
     try { renderWatch(); } catch (e) {}
+    if (n==='core') paintMarketJudgment();
     try { paintL2(); paintCheck(); } catch (e) {}
     if (n === 'detail' || n === 'board') { try { decorateDetailRoot(); } catch (e) {} }
   });
