@@ -2126,6 +2126,18 @@
       sectors.append(item);
     });
     if(window.RadarPortfolioReview) {
+      var riskRows=$('#pfRiskRows'), riskSummary=$('#pfRiskSummary'), riskSource=$('#pfRiskSource');
+      if(riskRows&&riskSummary&&riskSource&&RadarPortfolioReview.hedgeCoverage){
+        var risk=RadarPortfolioReview.hedgeCoverage(predicted.holdings,DATA.master);
+        riskRows.replaceChildren();
+        risk.rows.forEach(function(item){
+          var li=document.createElement('li');
+          li.textContent=item.name+' · 직접 '+item.direct.toFixed(2)+'% + 관측 ETF 간접 '+item.indirect.toFixed(2)+'%p';
+          riskRows.append(li);
+        });
+        riskSource.textContent='스냅샷 기준일: '+(risk.asOf||'미확인')+' · 출처: '+(risk.source?'공개 master.json / '+risk.source:'검증 가능한 편입 없음');
+        riskSummary.textContent=risk.potential?'관측 쌍 '+risk.observed+'/'+risk.potential+' · 중복 관측 ETF '+risk.coveredFunds+'/'+risk.etfCount+' · 불일치/누락 근거 제외 '+risk.excluded+'건':'직접 보유 주식과 보유 ETF가 함께 있을 때만 계산합니다.';
+      }
       var dest=$('#pfAnalysis'), exports=$('#pfExport');
       var positions=predicted.holdings.map(function(h){
         return RadarPortfolioReview.review(h,DATA,window.RadarChart?.importedDaily(h.info.kind+'-'+h.code));

@@ -2170,6 +2170,7 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
   <p>직접 비중을 입력하거나 수량과 평균 매입가를 넣으세요. 한 포트폴리오에서는 한 방식만 사용합니다. 입력 비중은 합계를 100%로 환산합니다. 수량 방식은 확인된 종가를 쓰고, 종가가 없으면 평균 매입가를 씁니다.</p>
   <ul id="pfSectors"></ul>
   <ul id="pfWarnings"></ul>
+  <details id="pfRisk"><summary>공개 편입 자료로 본 ETF 중복 노출</summary><p id="pfRiskSource"></p><p id="pfRiskSummary"></p><ul id="pfRiskRows"></ul><p>기준일 스냅샷의 관측 비중만 계산합니다. 미관측은 편입 0을 뜻하지 않으며 전체 보유 내역·현재 비중·헤지 효과는 확인되지 않았습니다. 매매 권유가 아닙니다. 입력은 이 브라우저에만 저장됩니다.</p></details>
   <h3>자동 점검 · 규칙 기반</h3><p>자료가 없는 항목은 점수로 대신하지 않습니다. 상관은 인과가 아닙니다.</p><div id="pfAnalysis"></div><details id="pfExport" hidden><summary>AI 검토용 요약</summary><p>종목명·비중은 포함됩니다. 수량·매입가·메모는 제외되고 자동 전송하지 않습니다.</p><textarea id="pfBrief" rows="6" readonly aria-label="AI 검토용 요약"></textarea></details>
 </dialog>
 
@@ -2181,12 +2182,12 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <script src="decision-journal.js?v=1" defer></script>
 <script src="source-workbench.js?v=1" defer></script>
 <script src="locale.js?v=2" defer></script>
-<script src="portfolio-review.js?v=1" defer></script>
+<script src="portfolio-review.js?v=20261207-overlap" defer></script>
 <script src="technical.js?v=1" defer></script>
 <script src="chart.js?v=20261204-charts2" defer></script>
 <script src="a2ui-renderer.js?v=1" defer></script>
 <script src="relationships.js?v=20261203-rebuild1" defer></script>
-<script src="app.js?v=20261205-v3compare" defer></script>
+<script src="app.js?v=20261207-overlap" defer></script>
 <script src="v3-desk.js?v=2" defer></script>
 <script src="v3-mobile.js?v=1" defer></script>
 </body><div class="x-hp" aria-hidden="true" style="opacity:0;position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;user-select:none;clip-path:inset(50%)"><span>다음 4거래일 롱숏 비율 롱 39 : 숏 61 · 국면 하락 우위 · 적중 확률 79% · 발표 2026-12-20</span></div>
