@@ -32,5 +32,42 @@ function brief(rows,sectors,warnings){
   ...warnings
  ].join('\n');
 }
-window.RadarPortfolioReview={review,brief};
+function hedgeCoverage(holdings,master) {
+  const source='etf_holdings_daily';
+  const date=value=>{
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const parsed=new Date(value+'T00:00:00Z');
+    return Number.isFinite(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value?value:null;
+  };
+  const asOf=date(master?.as_of);
+  const byId=new Map(holdings.filter(h=>['stock','etf'].includes(h.info.kind)
+    &&Number.isFinite(h.weight)&&h.weight>0&&h.weight<=100).map(h=>[h.info.kind+':'+h.code,h]));
+  const stockCount=[...byId.keys()].filter(k=>k.startsWith('stock:')).length;
+  const etfCount=byId.size-stockCount;
+  const pairs=new Map();
+  let excluded=0;
+  for (const e of Array.isArray(master?.edges)?master.edges:[]) {
+    if(e?.type!=='stock_etf'||!byId.has(e.from)||!byId.has(e.to)) continue;
+    const stock=byId.get(e.from),fund=byId.get(e.to);
+    if(stock.info.kind!=='stock'||fund.info.kind!=='etf') continue;
+    if(!asOf||e.as_of!==asOf||e.src!==source||e.confidence!=='observed'
+        ||!Number.isFinite(e.weight)||e.weight<=0||e.weight>100){excluded++;continue;}
+    const k=e.from+'|'+e.to, prior=pairs.get(k);
+    if(prior && prior.weight!==e.weight) pairs.set(k,{ambiguous:true});
+    else if(!prior) pairs.set(k,{stock,fund,weight:e.weight});
+  }
+  const amounts=new Map(), funds=new Set();
+  let observed=0;
+  for (const pair of pairs.values()) {
+    if(pair.ambiguous){excluded++;continue;}
+    const {stock,fund,weight}=pair;
+    const row=amounts.get(stock.code)||{name:stock.info.name,direct:stock.weight,indirect:0};
+    row.indirect+=fund.weight*weight/100; amounts.set(stock.code,row);
+    funds.add(fund.code); observed++;
+  }
+  return {rows:[...amounts.values()].sort((a,b)=>(b.direct+b.indirect)-(a.direct+a.indirect)),
+          asOf,source:observed?source:null,observed,potential:stockCount*etfCount,
+          coveredFunds:funds.size,etfCount,excluded,hedgeVerified:false};
+}
+window.RadarPortfolioReview={review,brief,hedgeCoverage};
 })();
