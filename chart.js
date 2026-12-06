@@ -106,6 +106,7 @@
     return {daily:a,min5:b};
   }
   const officialMissingSource=Object.freeze({
+    'stock-NVDA': ['https://investor.nvidia.com/stock-info/historical-price-lookup/default.aspx','NVIDIA 공식 과거 주가 조회','NVIDIA historic price lookup'],
     'stock-011810': ['https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015800819','STX 거래소 공시 보기','View STX exchange filing'],
     'etf-0239Z0': ['https://www.plusetf.co.kr/product/detail?n=006410','운용사 일자별 시장가격·기준가 보기','View issuer market closes and NAV']
   });
@@ -157,6 +158,35 @@
     return '<details class="candle-macro-context"><summary>'+word('공식 발표 시각 · 시장 참고','Official release times · market context')+
       '</summary><p>'+word('공식 RSS의 게시 시각을 한국 시간으로 표시합니다. 선별한 과거 발표이며 해당 종목의 공시나 가격 변동 원인을 뜻하지 않습니다.','Korea time from the official RSS release timestamp. Selected historical items, not instrument filings or evidence of a price move.')+'</p><ul>'+rows+'</ul></details>';
   }
+  const ibmReleases = [
+  [
+    "2026-12-03T18:44:00Z",
+    "https://newsroom.ibm.com/2026-12-03-ibm-ceo-urges-immediate-action-on-post-quantum-security,-points-to-technology-and-expertise-available-today",
+    "IBM 양자내성보안 발표",
+    "IBM post-quantum security release",
+    "2026-12-03",
+    true
+  ],
+  [
+    "2026-10-21T20:08:00Z",
+    "https://newsroom.ibm.com/2026-10-21-IBM-RELEASES-THIRD-QUARTER-RESULTS",
+    "IBM 3분기 실적 발표",
+    "IBM third-quarter results",
+    "2026-10-21",
+    false
+  ]
+];
+  function issuerPanel(key) {
+    if(key!=='stock-IBM')return '';
+    const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    return '<details class="candle-issuer-context"><summary>'+word('IBM 공식 발표 · 시세 날짜 연결','IBM releases · trading-date context')+
+      '</summary><p>'+word('회사 보도자료 기준입니다. 가격 변동의 원인을 뜻하지 않습니다.','Issuer releases do not establish the cause of a price move.')+'</p><ul>'+
+      ibmReleases.map(([utc,url,ko,en,day,regular])=>'<li><time datetime="'+utc+'">'+stamp.format(new Date(utc))+
+      ' KST</time> · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+word(ko,en)+'</a> · '+
+      (regular?'<button type="button" data-issuer-date="'+day+'">'+word('해당 거래일 일봉 보기','Show that trading day')+'</button>':
+        word('미국 정규장 종료 후 발표 · 당일 일봉에 연결하지 않음','After the US regular session; not attached to that daily candle'))+'</li>').join('')+
+      '</ul><p class="candle-issuer-status" role="status"></p></details>';
+  }
   function html(kind, code) {
     const key = kind + '-' + String(code);
     if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
@@ -172,7 +202,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      '<p class="candle-source"></p>'+macroPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      '<p class="candle-source"></p>'+macroPanel(key)+issuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -313,6 +343,18 @@
       slider.max=series.length-1; slider.disabled=series.length<2;
       selected=series.length-1; selectedBar();
     }
+    root.querySelectorAll('[data-issuer-date]').forEach(b=>b.addEventListener('click',()=>{
+      const target=b.dataset.issuerDate,status=root.querySelector('.candle-issuer-status');
+      if(imports.get(key)?.daily?.length||!model.daily?.some(row=>row[0]===target)){
+        status.textContent=word('승인된 차트에서 이 거래일을 확인할 수 없습니다.','This trading day is unavailable in the published chart.');
+        return;
+      }
+      period='daily';page=0;paint();
+      const index=series.findIndex(row=>row[0]===target);
+      if(index<0){status.textContent=word('현재 표시 범위 밖입니다.','Outside the visible history.');return;}
+      selected=index;selectedBar();
+      status.textContent=word('뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+'.');
+    }));
     checkboxes.forEach(c=>c.addEventListener('change',()=>{
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
       status();if(series.length)selectedBar();
