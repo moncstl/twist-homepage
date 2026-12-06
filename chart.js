@@ -109,6 +109,54 @@
     'stock-011810': ['https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015800819','STX 거래소 공시 보기','View STX exchange filing'],
     'etf-0239Z0': ['https://www.plusetf.co.kr/product/detail?n=006410','운용사 일자별 시장가격·기준가 보기','View issuer market closes and NAV']
   });
+  const macroReleases = [
+  [
+    "ecb",
+    "2026-12-02T09:00:00Z",
+    "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261202~8d3afd2a05.en.html",
+    "ECB 디지털 유로 진행 보고",
+    "ECB digital euro update"
+  ],
+  [
+    "ecb",
+    "2026-11-27T09:00:00Z",
+    "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261127~2e53af695e.en.html",
+    "ECB 소비자 기대 조사 결과",
+    "ECB consumer expectations survey"
+  ],
+  [
+    "fed",
+    "2026-11-24T19:00:00Z",
+    "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
+    "연준 재할인율 회의록",
+    "Fed discount-rate minutes"
+  ],
+  [
+    "fed",
+    "2026-11-18T19:00:00Z",
+    "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+    "10월 FOMC 의사록 공개",
+    "October FOMC minutes"
+  ],
+  [
+    "fed",
+    "2026-10-28T18:00:00Z",
+    "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+    "10월 FOMC 성명 발표",
+    "October FOMC statement"
+  ]
+];
+  function macroPanel(key) {
+    if(!['metric-NQ','metric-VIX'].includes(key))return '';
+    const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const rows=macroReleases.map(([source,utc,url,ko,en])=>{
+      const provider=source==='fed'?word('미 연준','US Federal Reserve'):'ECB';
+      return '<li><time datetime="'+utc+'">'+stamp.format(new Date(utc))+' KST</time> · '+provider+
+        ' · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+word(ko,en)+'</a></li>';
+    }).join('');
+    return '<details class="candle-macro-context"><summary>'+word('공식 발표 시각 · 시장 참고','Official release times · market context')+
+      '</summary><p>'+word('공식 RSS의 게시 시각을 한국 시간으로 표시합니다. 선별한 과거 발표이며 해당 종목의 공시나 가격 변동 원인을 뜻하지 않습니다.','Korea time from the official RSS release timestamp. Selected historical items, not instrument filings or evidence of a price move.')+'</p><ul>'+rows+'</ul></details>';
+  }
   function html(kind, code) {
     const key = kind + '-' + String(code);
     if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
@@ -124,7 +172,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      '<p class="candle-source"></p>'+macroPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
