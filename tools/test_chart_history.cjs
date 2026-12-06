@@ -21,10 +21,16 @@ const bars=Array.from({length:1432},(_,i)=>[new Date(Date.UTC(2026,0,1)+(i*36000
 const daily=[['2026-01-01',10,12,9,11,100],['2026-12-03',11,13,10,12,200]];
 const fallback=[['2026-12-01',null,null,null,8,null]];
 let attempt=0, requests=[];
-const context={window:{RadarTechnical:{analyze:()=>({averages:{},bb:[],crosses:[]})}},document:{documentElement:{lang:'en'},createTextNode:String,createElement:element},
+const context={window:{},document:{documentElement:{lang:'en'},createTextNode:String,createElement:element},
   fetch:async url=>{requests.push(url); if(url.includes('stock-005930')&&++attempt===1)return {ok:false,status:503};
     if(url.includes('etf-MISSING'))return {ok:false,status:404};
     return {ok:true,json:async()=>({daily,minute:{'60':bars},zone:'KST'})};}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','technical.js'),'utf8'),context);
+const originalAnalyze=context.window.RadarTechnical.analyze, indicatorInputs=[];
+context.window.RadarTechnical.analyze=input=>{
+  indicatorInputs.push({count:input.length,last:input.at(-1)?.[0]});
+  return originalAnalyze(input);
+};
 vm.runInNewContext(code,context);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
@@ -38,11 +44,14 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  a.buttons.at(-1).click();
  assert.match(a.node('.candle-history-meta').textContent,/Window 1 of 6.*1,432/);
  assert.match(a.node('.candle-meta').textContent,/240개/);
+ assert.deepEqual(indicatorInputs.at(-1),{count:1432,last:bars.at(-1)[0]});
  for(let i=0;i<5;i++)a.node('[data-history="older"]').click();
  assert.match(a.node('.candle-meta').textContent,/2026-01-01 00:00.*232개/);
  assert.equal(a.node('[data-history="older"]').disabled,true);
+ assert.deepEqual(indicatorInputs.at(-1),{count:232,last:bars[231][0]});
  a.node('[data-history="newer"]').click();
  assert.match(a.node('.candle-history-meta').textContent,/Window 5 of 6/);
+ assert.deepEqual(indicatorInputs.at(-1),{count:472,last:bars[471][0]});
  a.buttons[0].click();assert.equal(a.node('.candle-history').hidden,true);
  a.buttons.at(-1).click();assert.match(a.node('.candle-history-meta').textContent,/Window 1 of 6/);
  const b=view('etf-MISSING'); context.window.RadarChart.mount(b.scope,{daily:fallback});await tick();
