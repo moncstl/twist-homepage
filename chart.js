@@ -105,9 +105,15 @@
     if (a.length!==daily.length||b.length!==min5.length) throw Error('고가·저가가 시가나 종가와 맞지 않는 행이 있습니다.');
     return {daily:a,min5:b};
   }
+  const officialMissingSource=Object.freeze({
+    'stock-011810': ['https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015800819','STX 거래소 공시 보기','View STX exchange filing'],
+    'etf-0239Z0': ['https://www.plusetf.co.kr/product/detail?n=006410','운용사 일자별 시장가격·기준가 보기','View issuer market closes and NAV']
+  });
   function html(kind, code) {
     const key = kind + '-' + String(code);
     if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
+    const reference=officialMissingSource[key];
+    const sourceLink=reference?'<p class="candle-official-source" hidden><a href="'+reference[0]+'" target="_blank" rel="noopener noreferrer">'+word(reference[1],reference[2])+'</a></p>':'';
     return '<section id="sec-chart" class="card d-card wide candle-box" data-chart="'+key+'" aria-label="가격 차트">'+
       '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
       '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
@@ -116,7 +122,7 @@
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
       '<button type="button" data-history="newer">'+word('다음 구간','Newer')+'</button></div><p class="candle-history-meta" role="status"></p></div>'+
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
-      '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p><div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
+      '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
       '<p class="candle-source"></p><details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
@@ -221,6 +227,9 @@
         '최신부터 '+(page+1)+' / '+slice.pages+' 구간 · 전체 '+fmt.format(slice.total)+'개',
         'Window '+(page+1)+' of '+slice.pages+' from latest · '+fmt.format(slice.total)+' total'):'';
       loadState.hidden=!fault;
+      const sourceLink=root.querySelector('.candle-official-source');
+      if(sourceLink)sourceLink.hidden=fault!=='missing'||Boolean(local?.daily.length);
+
       retry.disabled=loading;
       loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
