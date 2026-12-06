@@ -12,7 +12,7 @@ function view(key){
   const parts=new Map();
   const node=s=>{if(!parts.has(s))parts.set(s,element());return parts.get(s)};
   const buttons=['daily','5','10','15','30','60'].map(k=>Object.assign(element(),{dataset:{period:k}}));
-  const root={isConnected:true,dataset:{chart:key},querySelector:node,querySelectorAll:s=>s==='[data-period]'?buttons:[]};
+  const root={isConnected:true,dataset:{chart:key},querySelector:s=>s==='.candle-issuer-disclosures'?null:node(s),addEventListener(){},querySelectorAll:s=>s==='[data-period]'?buttons:[]};
   node('.candle-plot').clientWidth=390;
   node('.candle-plot').parentElement={querySelector:node};
   return {scope:{querySelector:()=>root},node,buttons};

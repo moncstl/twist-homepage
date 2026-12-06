@@ -1,0 +1,2944 @@
+{
+  "schema": "official_disclosures/v1",
+  "by_security": {
+    "stock-000660": [
+      {
+        "id": "dart:20261203000407",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-03T07:40:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000407",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261203000402",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-03T07:38:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000402",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261201800674",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-01T07:38:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800674",
+        "ko": "전자공시 원문",
+        "en": "Official disclosure",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261201800250",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-01T00:57:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800250",
+        "ko": "전자공시 원문",
+        "en": "Official disclosure",
+        "trading_day": null
+      }
+    ],
+    "stock-005930": [
+      {
+        "id": "dart:20261204000637",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-04T08:27:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000637",
+        "ko": "대량보유 공시",
+        "en": "Large shareholding filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261204000176",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-04T03:06:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000176",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261203000318",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-03T06:53:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000318",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261203000080",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-03T02:12:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000080",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000449",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-02T22:30:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000449",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000438",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-02T08:53:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000438",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000255",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-02T06:45:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000255",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000059",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-02T01:53:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000059",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000050",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-02T01:43:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000050",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261202000003",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-01T23:50:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000003",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261201000441",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-01T22:30:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000441",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      },
+      {
+        "id": "dart:20261201000371",
+        "time_kind": "dart_rss",
+        "utc": "2026-12-01T07:52:00Z",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000371",
+        "ko": "임원·주요주주 증권 소유 공시",
+        "en": "Insider or major shareholder filing",
+        "trading_day": null
+      }
+    ],
+    "stock-ABT": [
+      {
+        "id": "sec:000110465926127273",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T22:59:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1800/000110465926127273/tm2629582d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026070154",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T21:13:29Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1800/000162828026070154/abt-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926117587",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T13:19:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1800/000110465926117587/tm2627971d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026066601",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T11:36:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1800/000162828026066601/abt-20261021.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926099247",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-20T20:33:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1800/000110465926099247/tm2623675d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-ACN": [
+      {
+        "id": "sec:000146737326000049",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-16T10:22:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000146737326000042",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-14T10:44:29Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000042/acn-20261014.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000146737326000037",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-01T10:42:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000037/acn-20261001.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526300813",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-10T19:13:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1467373/000119312526300813/d181172d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000146737326000035",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-06-23T11:05:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000035/acn-20260623.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-AMT": [
+      {
+        "id": "sec:000105350726000175",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-04T13:05:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000175/amt-20261203.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526478472",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-25T21:05:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1053507/000119312526478472/d114688d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000105350726000169",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-23T13:05:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000169/amt-20261123.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000105350726000167",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-16T21:20:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000167/amt-20261116.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526460610",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T21:05:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1053507/000119312526460610/d500777d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-ASX": [
+      {
+        "id": "sec:000095010326017186",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-10T11:07:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326017186/dp256592_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000095010326016324",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T10:11:45Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326016324/dp255760_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000095010326016323",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T10:08:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326016323/dp255782_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000095010326015458",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T10:04:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326015458/dp254866_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000095010326013682",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-09T10:03:31Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1122411/000095010326013682/dp253117_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-BDX": [
+      {
+        "id": "sec:000114036126046120",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-30T22:45:43Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/10795/000114036126046120/ef20086557_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001079526000039",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-24T21:16:22Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/10795/000001079526000039/bdx-20260930.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026070511",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T11:31:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/10795/000162828026070511/bdx-20261105.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001079526000035",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:36:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/10795/000001079526000035/bdx-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026053790",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T10:31:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/10795/000162828026053790/bdx-20260806.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-BE": [
+      {
+        "id": "sec:000162828026066931",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T21:25:55Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026066890",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:09:25Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066890/be-20261022.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026050247",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-28T21:27:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026050247/be-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026050150",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-28T20:07:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026050150/be-20260728.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026047734",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-09T12:17:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026047734/be-20260709.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-BRKb": [
+      {
+        "id": "sec:000119312526468549",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-19T21:05:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526468549/d197844d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526452530",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-09T11:10:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452530/brka-20261107.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526452412",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-09T11:01:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526344495",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-11T19:52:27Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526344495/d159922d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526341032",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-10T10:01:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526341032/brka-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-CAT": [
+      {
+        "id": "sec:000001823026000057",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T15:49:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000057/cat-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001823026000052",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T10:33:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000052/cat-20261029.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926116198",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-15T19:31:00Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000110465926116198/tm2627668d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926104197",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-01T16:10:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000110465926104197/tm2624321d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001823026000046",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T12:43:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000046/cat-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-CCJ": [
+      {
+        "id": "sec:000119312526451174",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T16:44:41Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526451174/d58993d6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526449424",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T19:28:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526449424/d172780d6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526447681",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T22:29:08Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526447681/d183354d6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526439858",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T10:57:37Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526439858/d106072d6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526410308",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-01T17:02:29Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526410308/d59652d6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-CLS": [
+      {
+        "id": "sec:000103089426000054",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T11:18:35Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000054/cls-20261030.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926118978",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T11:17:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000110465926118978/tm2628147d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103089426000050",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-26T20:26:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000050/cls-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103089426000049",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-26T20:23:49Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000103089426000049/cls-20261026.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926107079",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-11T20:22:49Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1030894/000110465926107079/tm2625204d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-CLX": [
+      {
+        "id": "sec:000120677426000606",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-19T21:15:49Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677426000606/clx4717351-8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002107626000046",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:45:18Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21076/000002107626000046/clx-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002107626000044",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:11:53Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21076/000002107626000044/clx-20261102.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000120677426000586",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T11:05:37Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677426000586/clx4708451-8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002107626000034",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-07T20:15:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21076/000002107626000034/clx-20260630.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      }
+    ],
+    "stock-COP": [
+      {
+        "id": "sec:000116316526000045",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T12:24:35Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000116316526000043",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T12:13:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000043/cop-20261105.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926094062",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-11T20:15:53Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000110465926094062/tm2622739d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000116316526000032",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T11:39:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000032/cop-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000116316526000030",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T11:23:39Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000030/cop-20260806.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-CRS": [
+      {
+        "id": "sec:000001784326000052",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-16T21:12:45Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/17843/000001784326000052/crs-20261110.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001784326000049",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:19:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/17843/000001784326000049/crs-20261022.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001784326000047",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:12:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/17843/000001784326000047/crs-20261022.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001784326000045",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:05:48Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/17843/000001784326000045/crs-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001784326000040",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-15T20:41:04Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/17843/000001784326000040/crs-20261012.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-CVX": [
+      {
+        "id": "sec:000009341026000200",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T16:20:55Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009341026000196",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T10:16:00Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000196/cvx-20261030.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009341026000192",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-06T21:16:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000192/cvx-20261006.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009341026000188",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-05T13:01:20Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000188/cvx-20260930.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009341026000167",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T15:12:47Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000167/cvx-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-DLR": [
+      {
+        "id": "sec:000119312526441892",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T21:28:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1297996/000119312526441892/d170330d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926120710",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T20:43:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926120212",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T20:17:20Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120212/dlr-20261029x8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526419168",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-09T20:33:49Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1297996/000119312526419168/d368817d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526415815",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-06T21:19:48Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1297996/000119312526415815/d106844d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-ETN": [
+      {
+        "id": "sec:000155118226000040",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T17:07:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000040/etn-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000155118226000037",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:08:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000037/etn-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000155118226000034",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-16T20:51:43Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000034/etn-20261016.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000114036126038523",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-05T10:30:45Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000114036126038523/ef20083229_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000155118226000030",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-31T16:16:16Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000030/etn-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-FIX": [
+      {
+        "id": "sec:000110465926129104",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T21:43:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926129104/tm2630100d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926122938",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T11:01:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926122938/tm2629087d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926119613",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T20:02:34Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926119613/tm2628385d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926118159",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:12:01Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926118159/fix-20260930x10q.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926118156",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:10:19Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926118156/fix-20261022x8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-FN": [
+      {
+        "id": "sec:000140871026000041",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:14:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000041/fn-20260925.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140871026000034",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:30:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000034/fn-20261102.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140871026000028",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-18T11:12:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000028/fn-20260626.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140871026000026",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-17T20:22:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000026/fn-20260811.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140871026000016",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-05-05T11:14:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1408710/000140871026000016/fn-20260327.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-FPS": [
+      {
+        "id": "sec:000208012626000046",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T11:36:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2080126/000208012626000046/fps-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000208012626000045",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T11:33:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2080126/000208012626000045/fps-20261112.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526428945",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:17:32Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2080126/000119312526428945/d176631d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526428301",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T11:00:25Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2080126/000119312526428301/d187586d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000208012626000035",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-15T10:43:36Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2080126/000208012626000035/fps-20260630.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      }
+    ],
+    "stock-GEV": [
+      {
+        "id": "sec:000199681026000163",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T10:19:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/gev-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000199681026000162",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T10:16:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000162/gev-20261028.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000199681026000153",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-27T20:20:31Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000153/gev-20260825.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000199681026000148",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-22T10:27:25Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000148/gev-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000199681026000147",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-22T10:25:18Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000147/gev-20260722.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-GLW": [
+      {
+        "id": "sec:000120677426000621",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-02T17:17:08Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000120677426000621/glw4723971-8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002474126000279",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T14:55:04Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/glw-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002474126000273",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T11:01:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000273/glw-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526389321",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-11T20:25:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000119312526389321/d154232d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000120677426000517",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-04T20:31:39Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/24741/000120677426000517/glw4684541-8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-GS": [
+      {
+        "id": "sec:000119312526460732",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T21:24:39Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/886982/000119312526460732/d187542d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000088698226000532",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:35:36Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000088698226000529",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T11:32:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000529/gs-20261013.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526344912",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-11T20:50:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/886982/000119312526344912/d179572d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000088698226000297",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-03T21:24:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000297/gs-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-HD": [
+      {
+        "id": "sec:000162828026075287",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-20T21:21:23Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000035495026000184",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T11:18:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000184/hd-20261117.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000035495026000182",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T11:08:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000182/hd-20261113.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026058715",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-24T21:49:11Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026058715/hd-20260802.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000035495026000148",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-21T20:13:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000148/hd-20260820.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-IBM": [
+      {
+        "id": "ibm:2026-12-03",
+        "time_kind": "issuer_rss",
+        "utc": "2026-12-03T18:44:00Z",
+        "url": "https://newsroom.ibm.com/2026-12-03-ibm-ceo-urges-immediate-action-on-post-quantum-security,-points-to-technology-and-expertise-available-today",
+        "ko": "IBM 양자내성보안 발표",
+        "en": "IBM post-quantum security release",
+        "trading_day": "2026-12-03"
+      },
+      {
+        "id": "sec:000110465926130189",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-19T21:46:26Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000110465926130189/tm2630132d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005114326000095",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T22:15:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000095/ibm-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005114326000093",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T20:19:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000093/ibm-20261021.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "ibm:2026-10-21",
+        "time_kind": "issuer_rss",
+        "utc": "2026-10-21T20:08:00Z",
+        "url": "https://newsroom.ibm.com/2026-10-21-IBM-RELEASES-THIRD-QUARTER-RESULTS",
+        "ko": "IBM 3분기 실적 발표",
+        "en": "IBM third-quarter results",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005114326000086",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-01T20:18:19Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000086/ibm-20261001.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926097089",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-14T20:05:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/51143/000110465926097089/tm2623193d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-JNJ": [
+      {
+        "id": "sec:000020040626000201",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-01T21:28:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000201/jnj-20261201.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000020040626000197",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T20:18:47Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000020040626000189",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T12:12:35Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000189/jnj-20261013.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000020040626000167",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-04T12:48:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000167/jnj-20260804.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000020040626000163",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-29T21:25:05Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000163/jnj-20260729.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-JPM": [
+      {
+        "id": "sec:000001961726000407",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T13:00:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000407/jpm-20261117.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026069523",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T21:17:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526426704",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-20T20:15:28Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000119312526426704/d351999d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026065616",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T13:38:53Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026065616/jpm-20261013.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026065582",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T10:30:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026065582/jpm-20261013.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-KO": [
+      {
+        "id": "sec:000155278126000567",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-23T21:35:42Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21344/000155278126000567/e26458_ko-8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067844",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T18:22:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/ko-20261002.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067403",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T10:58:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/ko-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026050503",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-29T18:04:37Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026050503/ko-20260703.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026049922",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-28T10:58:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026049922/ko-20260728.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-LLY": [
+      {
+        "id": "sec:000005947826000108",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T15:35:46Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005947826000104",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T11:03:30Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000104/lly-20261029.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005947826000081",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T18:40:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000081/lly-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000005947826000077",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T11:05:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000077/lly-20260805.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526232707",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-05-20T20:30:32Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000119312526232707/d148580d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-LOW": [
+      {
+        "id": "sec:000006066726000130",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-25T21:35:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006066726000126",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-18T13:45:11Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000126/low-20261118.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006066726000122",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T21:10:08Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000122/low-20261113.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006066726000119",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-02T20:26:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000119/low-20260828.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006066726000117",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-27T20:44:37Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000117/low-20260731.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-MCD": [
+      {
+        "id": "sec:000110465926129050",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T21:05:45Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/63908/000110465926129050/tm2630018d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006390826000083",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T17:07:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000083/mcd-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006390826000080",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T12:01:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/mcd-20261104.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006390826000076",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-23T12:01:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000076/mcd-20260923.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000006390826000073",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-07T16:52:32Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000073/mcd-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-MDA": [
+      {
+        "id": "sec:000110465926122961",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T11:06:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926122961/tm2628958d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926109104",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-21T11:43:36Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926109104/tm2625762d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926092384",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-07T12:23:43Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926092384/tm2621766d2_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926092383",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-07T12:22:32Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926092383/tm2621766d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926090812",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T14:02:04Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1857047/000110465926090812/tm2622185d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-MRK": [
+      {
+        "id": "sec:000031015826000257",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-04T21:11:44Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000257/mrk-20261201.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000031015826000255",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-18T21:27:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000255/mrk-20261116.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000031015826000248",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T21:14:20Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926119825",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T10:43:01Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000110465926119825/tm2628203d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000031015826000237",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T16:36:57Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000237/mrk-20261009.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-MTD": [
+      {
+        "id": "sec:000103764626000074",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T15:00:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000074/mtd-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103764626000072",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:33:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000072/mtd-20261105.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103764626000054",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-03T20:48:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000054/mtd-20260730.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103764626000051",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-31T17:17:02Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000051/mtd-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000103764626000049",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-30T20:32:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1037646/000103764626000049/mtd-20260730.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-MTZ": [
+      {
+        "id": "sec:000119312526483788",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-01T21:33:10Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/15615/000119312526483788/d504280d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526470279",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-20T21:15:18Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/15615/000119312526470279/d174795d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001561526000127",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T20:49:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/15615/000001561526000127/mtz-20261029.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000001561526000125",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T20:45:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/mtz-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526354111",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-17T20:24:01Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/15615/000119312526354111/d299977d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-NET": [
+      {
+        "id": "sec:000147733326000061",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:21:33Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/cloud-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000147733326000060",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:18:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000060/cloud-20261105.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000095010326012340",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-13T21:01:16Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000095010326012340/dp251721_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000147733326000054",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:24:31Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000054/cloud-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000147733326000053",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:20:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000053/cloud-20260806.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-NOK": [
+      {
+        "id": "sec:000110465926132970",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-01T11:00:55Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/924613/000110465926132970/tm2630981d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926126794",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T17:05:26Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/924613/000110465926126794/tm2629738d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926124366",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-09T18:15:25Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/924613/000110465926124366/tm2629353d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926117972",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T11:51:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/924613/000110465926117972/tm2628115d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926116141",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-15T17:37:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/924613/000110465926116141/tm2627676d1_6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-NVDA": [
+      {
+        "id": "sec:000104581026000090",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-23T13:57:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104581026000088",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T21:20:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/nvda-20261117.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104581026000082",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T13:52:41Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104581026000078",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-03T12:03:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000078/nvda-20260902.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104581026000075",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-26T20:36:00Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-O": [
+      {
+        "id": "sec:000110465926129070",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T21:16:42Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/726728/000110465926129070/tm2630077d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000072672826000063",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T21:06:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000063/o-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000072672826000059",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T22:39:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000059/o-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000072672826000056",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:07:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-20261102.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926100789",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-25T20:00:30Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/726728/000110465926100789/tm2623824d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PFE": [
+      {
+        "id": "sec:000007800326000132",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T21:19:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000132/pfe-20261030.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007800326000127",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:19:32Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000127/pfe-20260927.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007800326000125",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:07:34Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000125/pfe-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007800326000095",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-04T11:04:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000095/pfe-20260628.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007800326000094",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-04T11:02:43Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000094/pfe-20260804.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PG": [
+      {
+        "id": "sec:000162828026069608",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T21:42:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/80424/000162828026069608/pg-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026068909",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T21:33:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/80424/000162828026068909/pg-20261102.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026068591",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T20:23:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/80424/000162828026068591/pg-20261030.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000008042426000256",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T20:10:33Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000256/pg-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000008042426000252",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-22T14:29:34Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000252/pg-20261022.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PL": [
+      {
+        "id": "sec:000119312526382016",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-03T20:52:34Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526382016/pl-20260731.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526381874",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-03T20:05:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526381874/pl-20260903.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526300286",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-10T12:00:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526300286/pl-20260709.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000114036126024109",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-06-05T12:44:48Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000114036126024109/ef20075554_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526258304",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-06-05T10:08:30Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526258304/pl-20260430.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-PLD": [
+      {
+        "id": "sec:000110465926120653",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T20:02:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045609/000110465926120653/tm2621013d3_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526436160",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T20:14:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045609/000119312526436160/pld-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526422375",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-15T13:18:18Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045609/000119312526422375/pld-20261015.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926092072",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:36:05Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045609/000110465926092072/tm2621154d3_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926090724",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T11:22:33Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045609/000110465926090724/tm2621155d5_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PNR": [
+      {
+        "id": "sec:000007736026000058",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T20:46:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/77360/000007736026000058/pnr-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007736026000055",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T10:51:51Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/77360/000007736026000055/pnr-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007736026000050",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-22T10:52:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/77360/000007736026000050/pnr-20260921.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007736026000047",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-18T10:52:19Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/77360/000007736026000047/pnr-20260917.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926104725",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-02T20:01:20Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/77360/000110465926104725/tm2624576d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PPG": [
+      {
+        "id": "sec:000007987926000318",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T18:03:46Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79879/000007987926000318/ppg-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007987926000315",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T20:22:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79879/000007987926000315/ppg-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007987926000252",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-29T19:03:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79879/000007987926000252/ppg-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007987926000246",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-28T20:26:42Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79879/000007987926000246/ppg-20260728.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000007987926000170",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-04-29T19:03:10Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/79879/000007987926000170/ppg-20260331.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-PSA": [
+      {
+        "id": "sec:000119312526463447",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-16T21:05:35Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1393311/000119312526463447/d192487d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526456624",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T11:03:57Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1393311/000119312526456624/d158518d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526453645",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-09T21:19:54Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1393311/000119312526453645/d139771d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526451826",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T21:05:23Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1393311/000119312526451826/d191331d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526441763",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T20:32:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1393311/000119312526441763/d90432d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-PWR": [
+      {
+        "id": "sec:000105091526000041",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T14:10:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000105091526000041/pwr-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526436949",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-29T10:58:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000119312526436949/d77812d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526391989",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-15T20:30:22Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000119312526391989/d78508d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526337945",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:05:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000119312526337945/d164254d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526331400",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-04T10:04:14Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1050915/000119312526331400/d114917d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-RDW": [
+      {
+        "id": "sec:000181981026000142",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:15:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819810/000181981026000142/rdw-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000181981026000139",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T21:21:19Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819810/000181981026000139/rdw-20261104.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000181981026000124",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-06T20:15:15Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819810/000181981026000124/rdw-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000181981026000121",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T20:28:41Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819810/000181981026000121/rdw-20260805.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000181981026000104",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-14T20:07:16Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1819810/000181981026000104/rdw-20260710.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-RRX": [
+      {
+        "id": "sec:000008281126000238",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T20:46:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/82811/000008281126000238/rbc-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000008281126000236",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:14:48Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/82811/000008281126000236/rrx-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000008281126000229",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T17:49:44Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/82811/000008281126000229/rbc-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000008281126000226",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-05T11:06:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/82811/000008281126000226/rrx-20260805.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026039279",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-06-01T11:09:27Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/82811/000162828026039279/rbc-20260526.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-S": [
+      {
+        "id": "sec:000158370826000064",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-03T22:40:50Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000064/s-20261031.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000158370826000062",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-03T21:12:01Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000062/s-20261203.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926126231",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T21:07:21Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000110465926126231/tm2629627d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926116654",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-16T21:16:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000110465926116654/tm2627397d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000158370826000055",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-27T22:04:31Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000055/s-20260731.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-SPG": [
+      {
+        "id": "sec:000110465926123591",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-06T12:24:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123591/spg-20260930x10q.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926123325",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:08:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926123325/tm2627777d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926093360",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-10T20:08:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926093360/spg-20260630x10q.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926093361",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-10T20:07:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926093361/tm2620726d2_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000110465926062012",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-05-15T14:14:08Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926062012/tm2614706d1_8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-SWK": [
+      {
+        "id": "sec:000009355626000039",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T18:58:27Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93556/000009355626000039/swk-20261003.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009355626000036",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-04T11:08:40Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93556/000009355626000036/swk-20261104.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526383511",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-04T19:02:50Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93556/000119312526383511/d493257d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009355626000031",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-29T19:58:50Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93556/000009355626000031/swk-20260704.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009355626000028",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-29T10:22:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/93556/000009355626000028/swk-20260729.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-TGT": [
+      {
+        "id": "sec:000002741926000053",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-25T18:52:30Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000053/tgt-20261031.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002741926000051",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-18T11:46:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000051/tgt-20261118.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002741926000049",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T21:35:43Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000049/tgt-20261111.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002741926000042",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-28T17:53:59Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000042/tgt-20260801.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000002741926000034",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-19T11:51:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000034/tgt-20260819.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-TMO": [
+      {
+        "id": "sec:000009774526000181",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T20:16:11Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000181/tmo-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009774526000179",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T14:52:48Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/tmo-20260926.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009774526000173",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-21T10:03:16Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000173/tmo-20261021.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009774526000144",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-31T14:51:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000144/tmo-20260627.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000009774526000138",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-23T10:04:03Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000138/tmo-20260723.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-TSM": [
+      {
+        "id": "sec:000104617926000807",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-25T11:11:07Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000807/tsm-dividendadjustmentx202.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104617926000805",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-25T11:02:34Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000805/tsm-monthend6kx20261125.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104617926000801",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T11:02:30Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/tsm-fsx20261113x6k.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104617926000800",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T13:03:05Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000800/a20261112statementregardin.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000104617926000797",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-10T13:41:38Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000797/tsm-boardx202611xx.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-UMC": [
+      {
+        "id": "sec:000119312526487665",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-12-04T11:22:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526487665/6k_on_12042026.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526464702",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-17T11:10:06Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526464702/6k_on_11172026.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526456932",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-12T12:21:01Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526456932/6k_on_11122026.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526448404",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T11:15:36Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526448404/6k_on_11052026.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526444403",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T13:11:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1033767/000119312526444403/6k_on_11032026.htm",
+        "ko": "SEC 6-K",
+        "en": "SEC 6-K",
+        "trading_day": null
+      }
+    ],
+    "stock-UNH": [
+      {
+        "id": "sec:000073176626000274",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-09T21:33:53Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000274/unh-20261103.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000073176626000266",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-03T21:04:13Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000073176626000255",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-13T10:14:45Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/unh-20261013.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000073176626000205",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-08T20:04:56Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000205/unh-20260908.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000073176626000197",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-10T20:07:52Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000197/unh-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-V": [
+      {
+        "id": "sec:000140316126000143",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-23T21:13:18Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000143/v-20261118.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140316126000134",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-05T21:07:24Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+        "ko": "SEC 10-K",
+        "en": "SEC 10-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140316126000126",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T20:05:22Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000126/v-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140316126000121",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-23T20:06:31Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000121/v-20260918.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000140316126000104",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-07-28T22:08:12Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000104/v-20260630.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      }
+    ],
+    "stock-VRT": [
+      {
+        "id": "sec:000162828026073564",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-13T11:35:50Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026073564/vrt-20261113.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067893",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T20:16:05Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067707",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-28T10:02:00Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067707/vrt-20261028.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067393",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-27T10:34:09Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067393/vrt-20261027.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000162828026067127",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-26T10:40:00Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067127/vrt-20261026.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ],
+    "stock-XOM": [
+      {
+        "id": "sec:000211543626000020",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-11-02T17:41:17Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm",
+        "ko": "SEC 10-Q",
+        "en": "SEC 10-Q",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000211543626000018",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-30T10:32:50Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000018/xom-20261030.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000211543626000013",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-10-16T12:02:58Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000013/xom-20261016.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526402986",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-09-25T21:20:49Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000119312526402986/d15072d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      },
+      {
+        "id": "sec:000119312526373026",
+        "time_kind": "edgar_accepted",
+        "utc": "2026-08-28T15:26:26Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000119312526373026/d82162d8k.htm",
+        "ko": "SEC 8-K",
+        "en": "SEC 8-K",
+        "trading_day": null
+      }
+    ]
+  }
+}

@@ -158,34 +158,63 @@
     return '<details class="candle-macro-context"><summary>'+word('공식 발표 시각 · 시장 참고','Official release times · market context')+
       '</summary><p>'+word('공식 RSS의 게시 시각을 한국 시간으로 표시합니다. 선별한 과거 발표이며 해당 종목의 공시나 가격 변동 원인을 뜻하지 않습니다.','Korea time from the official RSS release timestamp. Selected historical items, not instrument filings or evidence of a price move.')+'</p><ul>'+rows+'</ul></details>';
   }
-  const ibmReleases = [
-  [
-    "2026-12-03T18:44:00Z",
-    "https://newsroom.ibm.com/2026-12-03-ibm-ceo-urges-immediate-action-on-post-quantum-security,-points-to-technology-and-expertise-available-today",
-    "IBM 양자내성보안 발표",
-    "IBM post-quantum security release",
-    "2026-12-03",
-    true
-  ],
-  [
-    "2026-10-21T20:08:00Z",
-    "https://newsroom.ibm.com/2026-10-21-IBM-RELEASES-THIRD-QUARTER-RESULTS",
-    "IBM 3분기 실적 발표",
-    "IBM third-quarter results",
-    "2026-10-21",
-    false
-  ]
-];
-  function issuerPanel(key) {
-    if(key!=='stock-IBM')return '';
+  let officialIndex=null;
+  function disclosures() {
+    if(!officialIndex)officialIndex=fetch('data/official-disclosures.json',{credentials:'omit',cache:'no-cache',redirect:'error'})
+      .then(r=>{if(!r.ok)throw Error('disclosure index unavailable');return r.text();})
+      .then(raw=>{if(raw.length>1000000)throw Error('disclosure index limit');const v=JSON.parse(raw);
+        if(v.schema!=='official_disclosures/v1'||!v.by_security||Array.isArray(v.by_security))throw Error('disclosure schema');
+        return v.by_security;}).catch(()=>{officialIndex=null;return null;});
+    return officialIndex;
+  }
+  function generalIssuerPanel(key) {
+    const m=/^(stock|etf)-([A-Z0-9]+)$/i.exec(key);if(!m)return '';
+    const kr=/^[0-9][A-Z0-9]{5}$/i.test(m[2]);
+    const source=kr?'https://dart.fss.or.kr/dsab002/main.do':'https://www.sec.gov/edgar/search/';
+    return '<details class="candle-issuer-disclosures'+(key==='stock-IBM'?' candle-issuer-context':'')+'"><summary>'+word('공식 발표·공시','Official releases and filings')+'</summary>'+
+      '<p class="candle-issuer-state">'+word('공식 기록을 확인하는 중입니다.','Checking verified official items.')+'</p><ul class="candle-issuer-items"></ul>'+
+      '<p class="candle-issuer-status" role="status"></p>'+
+      '<p><a href="'+source+'" target="_blank" rel="noopener noreferrer">'+(kr?word('DART 공식 공시 검색','Search DART filings'):word('SEC EDGAR 공식 공시 검색','Search SEC EDGAR filings'))+'</a></p></details>';
+  }
+  function eventValid(e) {
+    if(!e||typeof e.url!=='string'||typeof e.utc!=='string'||typeof e.ko!=='string'||typeof e.en!=='string'||
+       e.ko.length>200||e.en.length>200||!e.utc.endsWith('Z')||!Number.isFinite(new Date(e.utc).valueOf()))return false;
+    let u;try{u=new URL(e.url);}catch{return false;}
+    if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return false;
+    if(e.time_kind==='dart_rss')return u.hostname==='dart.fss.or.kr'&&u.pathname==='/dsaf001/main.do'&&/^\?rcpNo=\d{14}$/.test(u.search);
+    if(e.time_kind==='edgar_accepted')return u.hostname==='www.sec.gov'&&!u.search&&/^\/Archives\/edgar\/data\/\d+\/\d{18}\/[A-Za-z0-9._-]+[.]htm$/.test(u.pathname);
+    if(e.time_kind==='issuer_rss')return u.hostname==='newsroom.ibm.com'&&!u.search&&/^\/\d{4}-\d{2}-\d{2}-/.test(u.pathname);
+    return false;
+  }
+  function mountIssuerReferences(root,key) {
+    const panel=root.querySelector('.candle-issuer-disclosures');if(!panel)return;
+    const state=panel.querySelector('.candle-issuer-state'), list=panel.querySelector('.candle-issuer-items');
+    if(!state||!list)return;
     const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    return '<details class="candle-issuer-context"><summary>'+word('IBM 공식 발표 · 시세 날짜 연결','IBM releases · trading-date context')+
-      '</summary><p>'+word('회사 보도자료 기준입니다. 가격 변동의 원인을 뜻하지 않습니다.','Issuer releases do not establish the cause of a price move.')+'</p><ul>'+
-      ibmReleases.map(([utc,url,ko,en,day,regular])=>'<li><time datetime="'+utc+'">'+stamp.format(new Date(utc))+
-      ' KST</time> · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+word(ko,en)+'</a> · '+
-      (regular?'<button type="button" data-issuer-date="'+day+'">'+word('해당 거래일 일봉 보기','Show that trading day')+'</button>':
-        word('미국 정규장 종료 후 발표 · 당일 일봉에 연결하지 않음','After the US regular session; not attached to that daily candle'))+'</li>').join('')+
-      '</ul><p class="candle-issuer-status" role="status"></p></details>';
+    const labels={
+      dart_rss:word('DART 회사별 RSS 시각','DART company feed time'),
+      edgar_accepted:word('SEC EDGAR 접수 시각 · 최초 공개 시각 아님','SEC EDGAR acceptance time · not first publication'),
+      issuer_rss:word('발행사 공식 RSS 게시 시각','Issuer official RSS publication time')};
+    disclosures().then(index=>{
+      if(!root.isConnected)return;
+      if(!index){state.textContent=word('공식 기록 목록을 불러오지 못했습니다.','The official reference index could not be loaded.');return;}
+      const found=Object.prototype.hasOwnProperty.call(index,key)&&Array.isArray(index[key])?index[key].slice(0,20).filter(eventValid):[];
+      state.textContent=found.length?word('시각 종류를 구분합니다. 공시와 발표는 가격 변동의 원인을 뜻하지 않습니다.','Time types are distinct. These records do not establish trading causes.'):
+        word('이 차트에 연결 검증된 발표·공시는 아직 없습니다. 공시 자체가 없다는 뜻은 아닙니다.','No item has been verified for this chart yet. Filings may still exist.');
+      for(const row of found){
+        const li=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
+        time.dateTime=row.utc;time.textContent=stamp.format(new Date(row.utc))+' KST';
+        link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=word(row.ko,row.en);
+        li.append(time,' · '+labels[row.time_kind]+' · ',link);
+        if(row.time_kind==='issuer_rss'){
+          if(typeof row.trading_day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.trading_day)){
+            const jump=document.createElement('button');jump.type='button';jump.dataset.issuerDate=row.trading_day;
+            jump.textContent=word('해당 거래일 일봉 보기','Show that trading day');li.append(' · ',jump);
+          }else li.append(' · '+word('정규장 일봉에 연결하지 않음','Not linked to a regular-session daily candle'));
+        }
+        list.append(li);
+      }
+    });
   }
   function html(kind, code) {
     const key = kind + '-' + String(code);
@@ -202,7 +231,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      '<p class="candle-source"></p>'+macroPanel(key)+issuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      '<p class="candle-source"></p>'+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -343,7 +372,9 @@
       slider.max=series.length-1; slider.disabled=series.length<2;
       selected=series.length-1; selectedBar();
     }
-    root.querySelectorAll('[data-issuer-date]').forEach(b=>b.addEventListener('click',()=>{
+    mountIssuerReferences(root,key);
+    root.addEventListener('click',event=>{
+      const b=event.target.closest?.('[data-issuer-date]');if(!b||!root.contains(b))return;
       const target=b.dataset.issuerDate,status=root.querySelector('.candle-issuer-status');
       if(imports.get(key)?.daily?.length||!model.daily?.some(row=>row[0]===target)){
         status.textContent=word('승인된 차트에서 이 거래일을 확인할 수 없습니다.','This trading day is unavailable in the published chart.');
@@ -354,7 +385,7 @@
       if(index<0){status.textContent=word('현재 표시 범위 밖입니다.','Outside the visible history.');return;}
       selected=index;selectedBar();
       status.textContent=word('뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+'.');
-    }));
+    });
     checkboxes.forEach(c=>c.addEventListener('change',()=>{
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
       status();if(series.length)selectedBar();
