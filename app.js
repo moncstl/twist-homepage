@@ -592,6 +592,9 @@
     if (e.m === 'ETF') links += '<a class="sm-chip link" href="#etf" data-jump="1">ETF 2안으로</a>';
     if (e.m === 'ETF' && (DET.etfs || {})[e.t]) links += '<a class="sm-chip link" href="#detail/etf/' + esc(e.t) + '">ETF 상세페이지</a>';
     else if ((DET.stocks || {})[e.t]) links += '<a class="sm-chip link" href="#detail/stock/' + esc(e.t) + '">종목 상세페이지</a>';
+    else if (e.nd && (e.m === 'KOSPI' || e.m === 'KOSDAQ') && /^[A-Z0-9]{6}$/.test(String(e.t))) {
+      links += '<a class="sm-chip link" href="#detail/stock/' + encodeURIComponent(e.t) + '?sec=chart">공개 차트 조회</a>';
+    }
     links += '<a class="sm-chip link" href="#scorecard" data-jump="1">성적표</a>';
 
     openModal(head + '<div class="sm-grid">' + grid + '</div>' + body
