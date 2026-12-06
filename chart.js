@@ -11,6 +11,17 @@
     const end=data.length-p*PAGE_SIZE;
     return {bars:data.slice(Math.max(0,end-PAGE_SIZE),end),page:p,pages,total:data.length};
   }
+  function analyzeWindow(input, displayed) {
+    const engine=window.RadarTechnical;
+    if(!displayed.length)return engine.analyze([]);
+    const start=input.findIndex(r=>r[0]===displayed[0][0]);
+    const end=start+displayed.length;
+    if(start<0||input[end-1]?.[0]!==displayed.at(-1)[0])return engine.analyze(displayed);
+    const full=engine.analyze(end===input.length?input:input.slice(0,end));
+    const cut=rows=>rows.slice(start,end);
+    return {...full,averages:Object.fromEntries(Object.entries(full.averages).map(([k,v])=>[k,cut(v)])),
+      bb:cut(full.bb),rsi:cut(full.rsi),macd:cut(full.macd),signal:cut(full.signal),crosses:cut(full.crosses)};
+  }
   function loadChart(key) {
     if (requests.has(key)) return requests.get(key);
     const req=fetch('data/charts/'+key+'.json').then(async r=>{
@@ -179,10 +190,10 @@
     let levels=[];
     function status(){
       const absent=[];
-      for(const n of [5,20,60,120]) if(active.has(String(n))&&series.length<n) absent.push('MA'+n);
-      if(active.has('bb')&&series.length<20)absent.push('Bollinger');
-      if(active.has('rsi')&&series.length<15)absent.push('RSI');
-      if(active.has('macd')&&series.length<34)absent.push('MACD');
+      for(const n of [5,20,60,120]) if(active.has(String(n))&&!technical.averages[n].some(Number.isFinite)) absent.push('MA'+n);
+      if(active.has('bb')&&!technical.bb.some(Boolean))absent.push('Bollinger');
+      if(active.has('rsi')&&!technical.rsi.some(Number.isFinite))absent.push('RSI');
+      if(active.has('macd')&&!technical.signal.some(Number.isFinite))absent.push('MACD');
       if(active.has('volume')&&!series.some(b=>b[5]!=null))absent.push(text('거래량'));
       if(active.has('levels')&&!levels.length)absent.push(text('공개 참고 가격선'));
       const mark=levels.length&&active.has('levels')?levels.map((x,i)=>(i+1)+'. '+x.label+' '+fmt.format(x.value)+' ('+x.date+')').join(' · '):'';
@@ -213,7 +224,7 @@
       retry.disabled=loading;
       loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
-      technical=window.RadarTechnical.analyze(series);
+      technical=analyzeWindow(period==='daily'?daily:full,series);
       levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
       status();
       const imported=period==='daily'?Boolean(local?.daily.length):Boolean(local?.min5.length);
