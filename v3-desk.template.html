@@ -25,6 +25,7 @@
       <button aria-pressed="{{thG.on}}" onClick="{{thG.pick}}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{thG.bg}};color:{{thG.col}};transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"></path></svg>그레이</button>
       <button aria-pressed="{{thD.on}}" onClick="{{thD.pick}}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{thD.bg}};color:{{thD.col}};transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>다크</button>
     </div>
+    <sc-language></sc-language>
   </header>
   <sc-if value="{{dataOpen}}">
     <div role="dialog" aria-label="데이터 기준 시점과 점검 항목" style="position:absolute;right:20px;top:56px;z-index:40;width:min(460px,calc(100vw - 40px));max-height:min(620px,80vh);overflow:auto;background:var(--pn);border:1px solid var(--ln2);border-radius:14px;padding:12px 16px;box-sizing:border-box;box-shadow:0 24px 48px -16px rgba(0,0,0,.35);animation:in .2s ease both">

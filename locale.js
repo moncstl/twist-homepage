@@ -1,6 +1,43 @@
 (function(){
 'use strict';
 const en={
+"오늘":"Today",
+"주요 메뉴":"Main navigation",
+"하단 메뉴":"Bottom navigation",
+"검색 열기":"Open search",
+"검색 닫기":"Close search",
+"검색":"Search",
+"데이터 기준 시점과 점검 항목 보기":"View source timestamps and data checks",
+"데이터 기준 시점과 점검 항목":"Source timestamps and data checks",
+"행 간격":"Row density",
+"기본":"Standard",
+"촘촘":"Compact",
+"라이트":"Light",
+"그레이":"Gray",
+"다크":"Dark",
+"라이트 테마":"Light theme",
+"그레이 테마":"Gray theme",
+"다크 테마":"Dark theme",
+"오늘의 결론":"Today’s conclusions",
+"오늘의 결론 · 누르면 근거로 이동":"Today’s conclusions · Open supporting evidence",
+"주요 시세":"Market quotes",
+"지수 · 2주 흐름":"Indices · Two-week trend",
+"차트에서 날짜 고르기":"Select a date on the chart",
+"이전 거래일":"Previous trading day",
+"다음 거래일":"Next trading day",
+"원 데이터 점검":"Source data checks",
+"점검 항목 닫기":"Close data checks",
+"정렬":"Sort",
+"섹터 보기":"Sector view",
+"성적표 종류":"Scorecard category",
+"내 보드 닫기":"Close my board",
+"국면을 만든 지표":"Indicators behind the market view",
+"종목·업종·일정 검색":"Search stocks, sectors and events",
+"세상을비틀다 홈":"Market Radar home",
+"확인된 공개 자료가 없습니다.":"No verified public data available.",
+'2주 통합 롱숏 일정표':'Two-week long/short calendar',
+'🇺🇸 미국 거시지표 — 예상 vs 실제':'🇺🇸 U.S. economic releases: forecast vs. actual',
+'미국 거시지표 — 예상 범위 vs 실제':'U.S. economic releases: forecast range vs. actual',
 'ETF 일일 원장':'ETF ledger','공시·공식 뉴스':'Filings & official news','공시 원문·자료':'Filings and sources','홈':'Home','시장':'Markets','종목 탐색':'Explore','검증':'Validation','내 보드':'My board',
 '시장 한눈에':'Market overview','지수·일정·업종':'Indices, calendar, sectors','종목·수급·ETF·테마':'Stocks, flows, ETFs, themes','성과·방법·기록':'Performance, methods, records','관심종목·투자계획':'Watchlist & plans','오늘 상황판':'Market dashboard','글로벌 릴레이·유동성':'Global markets & liquidity','경제 일정(2주)':'Economic calendar · 2 weeks','업종 자금이동':'Sector flows','관찰 구간 TOP 5':'Top 5 setups','수급·공매도':'Flows & short interest','ETF 2안':'ETF ideas','테마 레이더':'Themes','전략 성적표':'Strategy results','영상 허브':'Video hub','보는 법·방법론':'Methodology','관심종목·계획':'Watchlist & plans','연결 데이터 예시':'Linked-data example','기관 비교 예시':'Institutional example','개인 예측 기록':'Personal forecast log',
 '시장 레이더 메뉴':'Market navigation','메뉴':'Menu','메뉴 닫기':'Close menu','주 메뉴':'Main menu','현재 위치':'Current location','이 메뉴의 하위 화면':'Subpages','언어':'Language','통합 검색':'Search','본문으로 건너뛰기':'Skip to content','상위 메뉴와 하위 메뉴':'Site navigation','내 보유':'Portfolio','공개 시장 데이터':'Public market data','⚙ 표시 설정':'Display settings','? 도움말 센터':'Help center','대상에서 시작하세요':'Start with an instrument','상세에서 소속 업종, ETF 편입과 관계 근거를 이어 봅니다.':'Open an instrument to see sector links, ETF holdings and their sources.','연결 탐색 시작':'Explore connections',
@@ -12,22 +49,26 @@ function text(s){
  if(Object.hasOwn(en,s))return en[s];
  return s.replace(/^ETF 편입 비중 (.+)$/, 'ETF weight $1').replace(/^상관계수 (.+?)(?: · (\d+)개 관측)?$/,(_,r,n)=>'Correlation '+r+(n?' · '+n+' observations':'')).replace(/^(\d{4}-\d{2}-\d{2}) 거래일( 보기)?$/,'Trading day $1');
 }
+const reactHome=!!document.getElementById('v3-root');
 let language='ko';
 try{
  const saved=localStorage.getItem('radar:locale'), explicit=new URL(location.href).searchParams.get('lang');
- language=['en','ko'].includes(explicit)?explicit:(saved||((navigator.language||'ko').startsWith('ko')?'ko':'en'));
+ language=['en','ko'].includes(explicit)?explicit:(saved||(reactHome?'ko':((navigator.language||'ko').startsWith('ko')?'ko':'en')));
 }catch(e){}
 if(!['en','ko'].includes(language))language='ko';
 document.documentElement.lang=language;
+function switchTo(next){
+ if(!['ko','en'].includes(next))return;
+ const url=new URL(location.href);url.searchParams.set('lang',next);
+ try{localStorage.setItem('radar:locale',next);}catch(e){}
+ location.replace(url.href);
+}
 function init(){
  const box=document.getElementById('localeSwitch'),notice=document.getElementById('localeNotice');
  if(box){
- box.value=language;box.addEventListener('change',()=>{
-  const url=new URL(location.href);url.searchParams.set('lang',box.value);
-  try{localStorage.setItem('radar:locale',box.value);}catch(e){}
-  location.replace(url.href);
- });
+ box.value=language;box.addEventListener('change',()=>switchTo(box.value));
  }
+ if(reactHome)return; // React owns these nodes; translate at render time.
  if(notice)notice.hidden=language!=='en';
  if(language!=='en')return;
  const seen=new WeakSet();
@@ -51,7 +92,7 @@ function init(){
  }))).observe(document.body,{childList:true,subtree:true});
 }
 document.addEventListener('DOMContentLoaded',init);
-window.RadarLocale={language,text,formatDate:value=>{
+window.RadarLocale={language,text,switchTo,formatDate:value=>{
  const d=/^\d{4}-\d{2}-\d{2}$/.test(value||'')?new Date(value+'T00:00:00Z'):null;
  return d&&Number.isFinite(+d)?new Intl.DateTimeFormat(language==='ko'?'ko-KR':'en',{dateStyle:'medium',timeZone:'UTC'}).format(d):value;
 }};
