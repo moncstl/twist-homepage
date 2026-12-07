@@ -20,6 +20,10 @@
       link.href=official;link.textContent=event.title;
       row.append(time,' · ',link);out.append(row);
     }
+    const seconds=ms=>new Date(ms).toISOString().replace(/\.\d{3}Z$/,'Z');
+    window.V3OfficialCalendar={status:upcoming.length?'upcoming':'no_upcoming',
+      retrieved:seconds(fetched),nextAt:upcoming.length?seconds(Date.parse(upcoming[0].scheduled_at_utc)):null,nextTitle:upcoming[0]?.title||''};
+    document.dispatchEvent(new Event('v3:context'));
     if(!upcoming.length)status.textContent+=' · 이 파일에 남은 예정 항목이 없습니다. 공식 일정을 확인하세요.';
   }
   load().catch(()=>{status.textContent='현재 일정 자료를 확인할 수 없습니다. BEA 공식 일정을 이용하세요.';});

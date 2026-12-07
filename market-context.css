@@ -7,3 +7,6 @@
 .market-context-grid a{font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}
 .market-context-grid p{margin:2px 0;font-size:.88rem}
 @media(max-width:620px){.market-context .market-context-grid{grid-template-columns:minmax(0,1fr)}}
+
+#v3-market-context{width:auto;max-width:1100px;box-sizing:border-box;margin:1rem auto;background:var(--pn,#fff);color:var(--ink,#1e293b)}
+@media(max-width:1140px){#v3-market-context{margin-left:1rem;margin-right:1rem}}

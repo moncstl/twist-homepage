@@ -1,9 +1,15 @@
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports){module.exports=api;return;}
-  const mount=()=>{const el=document.getElementById('market-context');if(el)api.mount(el,root.__MR?.DATA||{},root.RadarLocale?.language==='en',document);};
+  const mount=()=>{
+    const el=document.getElementById('market-context');
+    if(el)api.mount(el,root.__MR?.DATA||{},root.RadarLocale?.language==='en',document);
+    const home=document.getElementById('v3-market-context');
+    if(home)api.mount(home,root.V3Core||{},false,document,{home:true,calendar:root.V3OfficialCalendar});
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   document.addEventListener('mr:data',mount);
+  document.addEventListener('v3:context',mount);
 })(typeof window==='undefined'?globalThis:window,function(){
  'use strict';
  const records=[
@@ -28,6 +34,17 @@
    const iso=n=>new Date(n).toISOString().slice(0,19).replace('T',' ');
    return {original:s,kst:iso(t+9*3600000),utc:iso(t)};
  }
+ function calendarSummary(summary,now=Date.now()){
+   if(!summary||!['upcoming','no_upcoming'].includes(summary.status))return null;
+   const retrieval=stamp(summary.retrieved);
+   if(!retrieval?.utc)return null;
+   const ts=Date.parse(retrieval.utc.replace(' ','T')+'Z');
+   if(ts>now+300000)return null;
+   const next=summary.status==='upcoming'?stamp(summary.nextAt):null;
+   if(summary.status==='upcoming'&&(!next?.utc||Date.parse(next.utc.replace(' ','T')+'Z')<now))return null;
+   const title=typeof summary.nextTitle==='string'&&summary.nextTitle.length<=220?summary.nextTitle:'';
+   return {retrieval,next,title,stale:now-ts>48*3600000};
+ }
  function model(data){
    const rows=records.map(([id,ko,en,href,read])=>{const [date,time]=read(data||{});
      return {id,ko,en,href,date:day(date),time:stamp(time)};});
@@ -36,10 +53,12 @@
    const status=known.size>1?'different_days':days.some(d=>!d)?'unknown_days':'same_day_only';
    return {rows,status};
  }
- function mount(el,data,en,doc){
+ function mount(el,data,en,doc,opts={}){
    const t=(ko,eng)=>en?eng:ko;const make=(tag,value)=>{const n=doc.createElement(tag);n.textContent=value;return n;};
    const m=model(data);
-   const title=make('h3',t('시장 데이터 기준 대조','Market snapshot timing'));title.id='market-context-title';
+   const c=opts.home?calendarSummary(opts.calendar,opts.now):null;
+   const formatTime=x=>x.kst+' KST / '+x.utc+' UTC';
+   const title=make('h3',t('시장 데이터 기준 대조','Market snapshot timing'));title.id=opts.home?'v3-market-context-title':'market-context-title';
    const message=make('p',m.status==='different_days'?
       t('기준 거래일이 달라 한 시장 흐름으로 해석하지 않습니다.','Trading dates differ. These snapshots are not combined into a single interpretation.') :
       m.status==='unknown_days'?
@@ -51,7 +70,15 @@
    const list=make('ul','');list.className='market-context-grid';
    for(const r of m.rows){
      const li=make('li','');li.dataset.marketContextSource=r.id;
-     const a=make('a',en?r.en:r.ko);a.href=r.href;
+     const a=make('a',en?r.en:r.ko);
+     a.href=opts.home?(r.id==='calendar'?'#public-us-calendar':'market-detail.html'+r.href):r.href;
+     if(opts.home&&r.id==='calendar'){
+       const basis=make('p','미국 BEA 공식 일정 · 예정 시각은 최초 발표 시각이나 거래 시각이 아닙니다.');
+       const times=make('p',c?'수집 시각: '+formatTime(c.retrieval)+(c.stale?' · 갱신 지연':''):'수집 시각 미확인');
+       li.append(a,basis,times);
+       if(c?.next&&!c.stale)li.append(make('p','다음 예정: '+(c.title?c.title+' · ':'')+formatTime(c.next)));
+       list.append(li);continue;
+     }
      const basis=make('p',r.id==='calendar'?
       t('거래일 비교 대상 아님','Not a trading-date reference'):
       t('기준 거래일: ','Reported trading date: ')+(r.date||t('미확인','unverified')));
@@ -64,5 +91,5 @@
    el.replaceChildren(title,message,note,list);
    el.hidden=false;
  }
- return {day,stamp,model,mount};
+ return {day,stamp,model,mount,calendarSummary};
 });

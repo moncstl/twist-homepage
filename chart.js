@@ -476,11 +476,12 @@
       const sourceLink=root.querySelector('.candle-official-source');
       if(sourceLink)sourceLink.hidden=fault!=='missing'||Boolean(local?.daily.length);
 
-      retry.disabled=loading;
+      retry.hidden=noPrice;
+      retry.disabled=loading||noPrice;
       loadNote.textContent=noPrice?
-        (issuerPanel?word('공개가 확인된 가격 원본이 연결되지 않았습니다. 공식 발표·공시는 아래에서 먼저 볼 수 있습니다.',
-          'Verified public price data is not connected. Official filings and releases are available separately below.'):
-          word('검증된 공개 가격 원본이 아직 연결되지 않았습니다.','Verified public price data is not connected.')):
+        (issuerPanel?word('공개 가격 원본은 제공하지 않습니다. 외부 시세와 공식 발표·공시를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.',
+          'Public price files are not provided. View external quotes or official filings, or open your CSV to calculate indicators in this tab.'):
+          word('공개 가격 원본은 제공하지 않습니다. 외부 시세를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.','Public price files are not provided. View external quotes, or open your CSV to calculate indicators in this tab.')):
         fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
       technical=analyzeWindow(period==='daily'?daily:full,series);
