@@ -2621,3 +2621,7 @@ html[lang|="ko"] :is(.v3-theme-switch,.tabbar) [lang="en"],html[lang|="en"] :is(
 html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"]{display:none}
 @media(max-width:720px){.v3-compare-body{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:375px){.v3-compare-head{align-items:flex-start;flex-direction:column}}
+
+/* No verified price: show official records and local import without inactive controls. */
+.candle-box[data-price-state="official-price-unavailable"] .candle-top .candle-periods[hidden],
+.candle-box[data-price-state="official-price-unavailable"] .tech-controls[hidden]{display:none}
