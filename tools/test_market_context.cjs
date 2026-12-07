@@ -34,3 +34,27 @@ for(const en of [true,false]){
  assert.match(rows[1].children[2].textContent,/KST.*UTC/);
  assert.match(rows[2].children[2].textContent,en?/timezone not specified/:/시간대 미기록/);
 }
+const bea=JSON.parse(fs.readFileSync(path.join(root,'data/us-economic-calendar.json'),'utf8'));
+const upcoming=bea.items.find(e=>e.status==='upcoming');
+const utc=s=>new Date(s).toISOString().replace(/\.\d{3}Z$/,'Z');
+const calendar={status:'upcoming',retrieved:utc(bea.retrieved_at_utc),
+  nextAt:utc(upcoming.scheduled_at_utc),nextTitle:upcoming.title};
+const now=Date.parse(bea.retrieved_at_utc);
+const home=fakeDoc.createElement('aside');
+ctx.mount(home,core,false,fakeDoc,{home:true,calendar,now});
+assert.equal(home.children[0].id,'v3-market-context-title');
+assert.equal(home.dataset.marketContextState,'different_days');
+const homeRows=home.children[3].children;
+assert.deepEqual(homeRows.map(r=>r.children[0].href),['#public-us-calendar','market-detail.html#view/market/global','market-detail.html#view/explore/flow','market-detail.html#view/market/sectors']);
+assert.match(homeRows[0].children[1].textContent,/BEA 공식 일정/);
+assert.match(homeRows[0].children[2].textContent,/KST.*UTC/);
+assert.match(homeRows[0].children[3].textContent,/다음 예정/);
+assert.match(homeRows[0].children[3].textContent,/KST.*UTC/);
+assert.equal(ctx.calendarSummary({...calendar,retrieved:'2026-12-09T00:00:00Z'},now),null);
+assert.equal(ctx.calendarSummary({...calendar,nextAt:'2026-12-07T00:00:00Z'},now),null);
+const stale={...calendar,retrieved:new Date(now-50*3600000).toISOString().replace(/\.\d{3}Z$/,'Z')};
+assert.equal(ctx.calendarSummary(stale,now).stale,true);
+ctx.mount(home,core,false,fakeDoc,{home:true,calendar:stale,now});
+assert.match(home.children[3].children[0].children[2].textContent,/갱신 지연/);
+assert.equal(home.children[3].children[0].children.length,3);
+console.log('home: official BEA; distinct planned/KST/UTC; stale and future rejected; real four-link snapshot');

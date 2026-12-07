@@ -48,6 +48,7 @@
     data.sectorBenchmark=Number.isFinite(baseline)?baseline:null;
     data.storyAt=story?.stories?.as_of||story?.as_of;
     window.V3Core=core;
+    document.dispatchEvent(new Event('v3:context'));
     const ds=V3Template(desk), ms=V3Template(mobile);
     const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;
     const draw=()=>{
