@@ -26,5 +26,28 @@
     document.dispatchEvent(new Event('v3:context'));
     if(!upcoming.length)status.textContent+=' · 이 파일에 남은 예정 항목이 없습니다. 공식 일정을 확인하세요.';
   }
+  async function loadEmploymentReview(){
+    const box=document.querySelector('#public-us-employment-review');
+    if(!box)return;
+    const response=await fetch('data/market-analysis.json',{cache:'no-cache'});
+    if(!response.ok)return;
+    const data=await response.json(), item=data.sections?.macro?.US;
+    if(data.schema!=='market_analysis_public/v1'||item?.state!=='reviewed_current'
+      ||item.as_of!==data.market_sessions?.US||!/^\d{4}-\d\d-\d\d$/.test(item.as_of)
+      ||item.fields?.release_theme!=='employment'||item.fields?.release_state!=='published'
+      ||item.field_sources?.release_theme?.join(',')!=='bls'
+      ||item.field_sources?.release_state?.join(',')!=='bls')return;
+    const day=new Date(item.as_of+'T12:00:00Z');
+    if(!Number.isFinite(day.valueOf())||day.toISOString().slice(0,10)!==item.as_of||day>Date.now())return;
+    const time=document.createElement('time'), link=document.createElement('a');
+    time.dateTime=item.as_of;
+    time.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(day);
+    const parts=item.as_of.split('-');
+    link.href='https://www.bls.gov/news.release/archives/empsit_'+parts[1]+parts[2]+parts[0]+'.htm';
+    link.textContent='미 노동통계국 원문';
+    box.replaceChildren('분석에 반영한 미국 고용 발표 기준일: ',time,' · ',link);
+    box.hidden=false;
+  }
+  loadEmploymentReview().catch(()=>{});
   load().catch(()=>{status.textContent='현재 일정 자료를 확인할 수 없습니다. BEA 공식 일정을 이용하세요.';});
 })();
