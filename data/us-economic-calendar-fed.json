@@ -1,0 +1,28 @@
+{
+  "schema": "studio_us_economic_calendar/v1",
+  "scope": "partial_us_fed_fomc_only",
+  "retrieved_at_utc": "2026-12-07T06:50:56Z",
+  "items": [
+    {
+      "title": "FOMC 정례회의 결과 발표",
+      "source": "Fed",
+      "scheduled_at_utc": "2026-12-09T19:00:00Z",
+      "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "FOMC 기자회견",
+      "source": "Fed",
+      "scheduled_at_utc": "2026-12-09T19:30:00Z",
+      "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "FOMC 의사록",
+      "source": "Fed",
+      "scheduled_at_utc": "2026-12-30T19:00:00Z",
+      "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+      "status": "upcoming"
+    }
+  ]
+}
