@@ -28,8 +28,9 @@
       if (!r.ok) return {fault:r.status===404?'missing':'failed'};
       const raw=await r.json();
       if (!raw||typeof raw!=='object'||Array.isArray(raw)) return {fault:'failed'};
-      const daily=rows(raw.daily,false);
-      const periods=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(raw.minute?.[k],true)]));
+      const positivePrice=/^(stock|etf)-/.test(key);
+      const daily=rows(raw.daily,false,positivePrice);
+      const periods=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(raw.minute?.[k],true,positivePrice)]));
       if (!daily.length&&!Object.values(periods).some(x=>x.length)) return {fault:'failed'};
       return {model:{...raw,daily,minute:periods}};
     }).catch(()=>({fault:'failed'})).then(result=>{
@@ -49,13 +50,14 @@
     const t = Date.parse(s + (s.length === 10 ? 'T00:00Z' : 'Z'));
     return Number.isFinite(t) && new Date(t).toISOString().slice(0,s.length) === s ? t : NaN;
   }
-  function rows(raw, intraday) {
+  function rows(raw, intraday, positivePrice=false) {
     const out = new Map();
     (Array.isArray(raw)?raw:[]).forEach(r => {
       if (!Array.isArray(r) || !Number.isFinite(time(r[0])) || (intraday ? !minute.test(r[0]) : !day.test(r[0]))) return;
       const n = v => v == null || String(v).trim() === '' ? null : Number(v);
       let [o,h,l,c,v] = r.slice(1,6).map(n);
       if (!Number.isFinite(c)) return;
+      if (positivePrice&&[o,h,l,c].some(x=>x!=null&&x<=0)) return;
       if ([o,h,l].some(x=>x!=null) && (!([o,h,l].every(Number.isFinite)) || l>Math.min(o,c) || h<Math.max(o,c))) return;
       out.set(r[0],[r[0],o??null,h??null,l??null,c,Number.isFinite(v)&&v>=0?v:null]);
     });
@@ -466,7 +468,13 @@
       loading=true;fault=null;paint();
       loadChart(key).then(result=>{
         if (!root.isConnected) return;
-        if (result.model) model=result.model;
+        if (result.model) {
+          model=result.model;
+          if(period==='daily'&&!model.daily.length&&!fallback?.daily?.length&&!imports.get(key)?.daily?.length){
+            const supported=labels.slice(1).find(([k])=>model.minute[k].length);
+            if(supported){period=supported[0];page=0;}
+          }
+        }
         fault=result.fault||null;
         loading=false;paint();
       });
