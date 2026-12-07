@@ -110,6 +110,15 @@
     'stock-011810': ['https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015800819','STX 거래소 공시 보기','View STX exchange filing'],
     'etf-0239Z0': ['https://www.plusetf.co.kr/product/detail?n=006410','운용사 일자별 시장가격·기준가 보기','View issuer market closes and NAV']
   });
+  const externalPriceSymbols=Object.freeze({'stock-NVDA':'NASDAQ:NVDA'});
+  function externalPricePanel(key) {
+    if(!Object.hasOwn(externalPriceSymbols,key))return '';
+    return '<section class="candle-provider" hidden><h4>'+word('가격 차트 · TradingView','Price chart · TradingView')+'</h4>'+
+      '<p>'+word('버튼을 누르면 외부 차트를 불러옵니다. 데이터는 지연될 수 있으며, 개인 입력은 전송하지 않습니다.',
+        'Load the external chart on request. Quotes may be delayed; your inputs are not sent.')+'</p>'+
+      '<button type="button" class="candle-provider-load">'+word('실제 가격 차트 불러오기','Load price chart')+'</button>'+
+      '<div class="candle-provider-view"></div><p><a href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank" rel="noopener noreferrer">NASDAQ:NVDA · TradingView</a></p></section>';
+  }
   const macroReleases = [
   [
     "ecb",
@@ -231,7 +240,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      '<p class="candle-source"></p>'+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      externalPricePanel(key)+'<p class="candle-source"></p>'+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -302,6 +311,23 @@
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
     const techNote=find('.tech-note');
+    const provider=find('.candle-provider'), providerButton=provider?.querySelector?.('button'), providerView=provider?.querySelector?.('.candle-provider-view');
+    providerButton?.addEventListener('click',()=>{
+      const active=providerView.querySelector('iframe');
+      if(active){active.remove();providerButton.textContent=word('실제 가격 차트 불러오기','Load price chart');return;}
+      const frame=document.createElement('iframe');
+      frame.title=word('TradingView 가격 차트','TradingView price chart');
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');
+      frame.referrerPolicy='no-referrer';
+      // Only the verified external symbol goes to the provider. Never send page state, uploads or holdings.
+      const symbol=externalPriceSymbols[key];
+      frame.src='https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale='+word('kr','en')+'#'+encodeURIComponent(JSON.stringify({
+        symbol,interval:'D',autosize:true,timezone:'America/New_York',
+        theme:'light',style:'1',allow_symbol_change:false,hide_side_toolbar:true,withdateranges:true,
+        save_image:false,locale:word('kr','en')
+      }));
+      providerView.append(frame);providerButton.textContent=word('외부 차트 닫기','Close external chart');
+    });
     let levels=[];
     function status(){
       const absent=[];
@@ -337,6 +363,7 @@
         'Window '+(page+1)+' of '+slice.pages+' from latest · '+fmt.format(slice.total)+' total'):'';
       const noPrice=fault==='missing'&&!daily.length&&!labels.slice(1).some(([k])=>minFor(k).length);
       if(issuerPanel&&noPrice&&!openedDisclosureFallback){issuerPanel.open=true;openedDisclosureFallback=true;}
+      if(provider)provider.hidden=!noPrice;
       intervalGroup.hidden=noPrice;
       techControls.hidden=noPrice;
       root.dataset.priceState=noPrice?'official-price-unavailable':fault==='failed'?'retryable':
