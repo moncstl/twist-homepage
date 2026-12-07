@@ -164,7 +164,20 @@
   const embeddablePriceKeys=new Set(['stock-NVDA','metric-USDKRW','metric-EURUSD']);
   const externalMetric = code => Object.hasOwn(externalPriceSymbols,'metric-'+code);
   const tvUrl = identifier => 'https://www.tradingview.com/symbols/'+encodeURIComponent(identifier.replace(':','-'))+'/';
+  const koreanIndexQuotes=Object.freeze({
+    KOSPI:Object.freeze({yahoo:'^KS11',tradingView:'KRX:KOSPI'}),
+    KOSDAQ:Object.freeze({yahoo:'^KQ11',tradingView:'KRX:KOSDAQ'})
+  });
   function quoteLinks(kind, code, market) {
+    if(kind==='index'){
+      if(!Object.hasOwn(koreanIndexQuotes,code))return [];
+      const provider=koreanIndexQuotes[code];
+      return [
+        ['Npay 증권 / Naver','https://stock.naver.com/domestic/index/'+encodeURIComponent(code)+'/price'],
+        ['Yahoo Finance','https://finance.yahoo.com/quote/'+encodeURIComponent(provider.yahoo)+'/'],
+        ['TradingView',tvUrl(provider.tradingView)]
+      ];
+    }
     if(kind!=='stock'&&kind!=='etf')return [];
     const domestic = /^(?:[0-9]{6}|[0-9]{4}[A-Z][0-9])$/.test(code);
     const knownMarket=typeof market==='string'?market.trim().toUpperCase():'';
@@ -200,16 +213,6 @@
         'Load the external chart on request. Quotes may be delayed; your inputs are not sent.')+'</p>'+
       '<button type="button" class="candle-provider-load">'+word('실제 가격 차트 불러오기','Load price chart')+'</button>'+
       '<div class="candle-provider-view"></div><p><a href="'+tvUrl(symbol)+'" target="_blank" rel="noopener noreferrer">'+symbol+' · TradingView</a></p></section>';
-  }
-  const regularIndexLinks=Object.freeze({
-    'index-KOSPI':'https://www.tradingview.com/symbols/KRX-KOSPI/',
-    'index-KOSDAQ':'https://www.tradingview.com/symbols/KRX-KOSDAQ/'
-  });
-  function regularIndexSourceLink(key) {
-    if(!Object.hasOwn(regularIndexLinks,key))return '';
-    return '<p class="candle-index-source-link"><a target="_blank" rel="noopener noreferrer" href="'+regularIndexLinks[key]+'">'+
-      word('TradingView에서 지수 차트 보기','View index chart on TradingView')+'</a> · '+
-      word('외부 사이트에서 열립니다. 시세는 지연될 수 있습니다.','Opens the external site. Quotes may be delayed.')+'</p>';
   }
   const macroReleases = [
   [
@@ -346,7 +349,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      quoteLinksPanel(kind,String(code),market)+externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      quoteLinksPanel(kind,String(code),market)+externalPricePanel(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
