@@ -24,6 +24,17 @@ RAW_ARRAYS = frozenset(("closes", "ohlc", "ohlcv", "candles"))
 
 def scrub(data, path=()):
     if isinstance(data, dict):
+        # These cards and relay entries display the provider widget instead.
+        # Remove both the quote and its cached as-of/return anywhere mirrored.
+        code = data.get("key", data.get("symbol"))
+        external = isinstance(code, str) and code.upper() in {"NQ", "NQ=F", "VIX", "^VIX", "CBOE:VIX", "CME_MINI:NQ1!"}
+        if external and (path == ("market", "cards") or path[:3] == ("relay", "regions", "items")):
+            for key in ("value", "price", "pct", "spark", "as_of", "source", "note", "live", "stale"):
+                if key in data:
+                    data[key] = None
+            for key in ("state", "status"):
+                if key in data:
+                    data[key] = "외부 위젯"
         for k in list(data):
             value = data[k]
             p = path + (k,)
