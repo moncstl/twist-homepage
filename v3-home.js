@@ -40,6 +40,7 @@
       request('v3-desk.template.html','text'),request('v3-mobile.template.html','text')
     ]);
     const story=/^stories\/\d{4}-\d{2}-\d{2}$/.test(core.story_ref||'')?await optional('data/'+core.story_ref+'.json'):undefined;
+    window.V3SessionReference?.render(core.meta);
     const data=V3PublicData(core,{board,search,story,charts:{KOSPI:kp,KOSDAQ:kq}});
     data.tones=window.V3Tones;
     const targets=(core.calendar?.future||[]).filter(x=>x.iso?.slice(0,7)===data.marketDate?.slice(0,7)).map(x=>x.call?.target).filter(Number.isFinite);

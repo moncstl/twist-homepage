@@ -22,10 +22,14 @@
 <script defer src="v3-desk-view.js?v=20261207-analysis"></script>
 <script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
 <script defer src="market-context.js?v=20261207-us-calendar"></script>
-<script defer src="v3-home.js?v=20261207-home-context"></script>
+<script defer src="public-session-reference.js?v=20261207-prior-session"></script>
+<script defer src="v3-home.js?v=20261207-prior-session"></script>
 <script defer src="public-calendar.js?v=4"></script>
 </head>
 <body>
+<aside id="public-session-reference" hidden aria-label="공개 데이터 기준일" style="max-width:1100px;margin:.5rem auto;padding:.35rem .8rem;line-height:1.6;font-size:13px;overflow-wrap:anywhere">
+  목표 기준일 <strong data-expected></strong> · 실제 공개 데이터 <strong data-actual></strong> · <span data-context-status></span>
+</aside>
 <div id="v3-root"><p class="v3-status" role="status">공개 시장 자료를 불러오는 중입니다.</p></div>
 <noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요.</noscript>
 <aside id="v3-market-context" class="market-context" aria-labelledby="v3-market-context-title" hidden></aside>
