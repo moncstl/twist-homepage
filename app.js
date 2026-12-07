@@ -1199,7 +1199,37 @@
     });
   }
 
-  function openDetail(kind, code, sec, quoteLookupDone) {
+  function listedQuote(code) {
+    return IDX.find(function(row) { return row.t === code && (row.m === 'KOSPI' || row.m === 'KOSDAQ'); });
+  }
+
+  function fillMissingQuoteLink(code, capturedRoot) {
+    if (!capturedRoot) return;
+    var requested = location.hash;
+    var stillHere = function() { return capturedRoot.isConnected && location.hash === requested; };
+    function attempt(retries) {
+      if (!stillHere()) return;
+      loadPart('search').then(function(ok) {
+        if (!stillHere()) return;
+        if (!ok) {
+          if (retries > 0) setTimeout(function() { attempt(retries - 1); }, 400);
+          return;
+        }
+        var entry = listedQuote(code);
+        var links = capturedRoot.querySelector('.candle-quote-links');
+        if (!entry || !links || links.querySelector('a[href^="https://finance.yahoo.com/quote/"]')) return;
+        var quote = RadarChart.quoteLinks('stock', code, entry.m).find(function(pair) { return pair[0] === 'Yahoo Finance'; });
+        if (!quote) return;
+        var a = document.createElement('a');
+        a.className = 'obj-action'; a.href = quote[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = quote[0] + ' ↗';
+        links.querySelector('a')?.after(a);
+      });
+    }
+    attempt(1);
+  }
+
+  function openDetail(kind, code, sec) {
     if (!dRoot) return;
     if (dRoot.hidden) _savedScrollY = window.scrollY || 0;
     // v6 W2: 상세·타임라인은 data/detail.json·board.json 에 있다 — 처음 열 때 1회 받고 다시 그린다
@@ -1230,22 +1260,19 @@
     }
     else { box = (DET.indices || {})[code]; html = box ? renderIndex(box) : detailNotFound(kind, code); }
     if (window.RadarChart) RadarChart.unmount(dRoot);
+    var lookupQuoteMarket = false;
     if (!box && window.RadarChart && !['sector','theme'].includes(kind)) {
       var quoteMarket = '';
       if (kind === 'stock' && /^(?:[0-9]{6}|[0-9]{4}[A-Z][0-9])$/.test(code)) {
-        var quoteEntry = IDX.find(function (row) { return row.t === code && (row.m === 'KOSPI' || row.m === 'KOSDAQ'); });
-        if (!quoteEntry && !PART_OK.search && !quoteLookupDone) {
-          var quoteRequest = location.hash;
-          loadPart('search').then(function (ok) {
-            if (ok && location.hash === quoteRequest) openDetail(kind, code, sec, true);
-          });
-        }
+        var quoteEntry = listedQuote(code);
+        lookupQuoteMarket = !quoteEntry && !PART_OK.search;
         quoteMarket = quoteEntry ? quoteEntry.m : '';
       }
       html += '<div class="wrap d-wrap">' + RadarChart.html(kind, code, quoteMarket) + '</div>';
     }
     dRoot.innerHTML = html;
     mountPriceChart(dRoot, kind, code, box);
+    if (lookupQuoteMarket) fillMissingQuoteLink(code, dRoot.querySelector('[data-chart]'));
     dRoot.hidden = false;
     document.body.classList.add('detail-open');
     bindCalc(dRoot);
