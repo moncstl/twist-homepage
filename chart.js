@@ -296,6 +296,8 @@
       file=find('input[type=file]'), reset=find('.candle-reset'), error=find('.candle-error');
     const history=find('.candle-history'), historyMeta=find('.candle-history-meta'), older=find('[data-history="older"]'), newer=find('[data-history="newer"]'),
       loadState=find('.candle-load-state'), loadNote=find('.candle-load-note'), retry=find('.candle-retry');
+    const issuerPanel=find('.candle-issuer-disclosures'), intervalGroup=find('.candle-top .candle-periods'), techControls=find('.tech-controls');
+    let openedDisclosureFallback=false;
     let model={}, period='daily', selected=0, page=0, series=[], clickGeom, loading=false, fault=null, technical;
     const checkboxes=[...root.querySelectorAll('[data-tech]')];
     const active=new Set(checkboxes.filter(c=>c.checked).map(c=>c.dataset.tech));
@@ -333,12 +335,22 @@
       historyMeta.textContent=slice.pages>1?word(
         '최신부터 '+(page+1)+' / '+slice.pages+' 구간 · 전체 '+fmt.format(slice.total)+'개',
         'Window '+(page+1)+' of '+slice.pages+' from latest · '+fmt.format(slice.total)+' total'):'';
-      loadState.hidden=!fault;
+      const noPrice=fault==='missing'&&!daily.length&&!labels.slice(1).some(([k])=>minFor(k).length);
+      if(issuerPanel&&noPrice&&!openedDisclosureFallback){issuerPanel.open=true;openedDisclosureFallback=true;}
+      intervalGroup.hidden=noPrice;
+      techControls.hidden=noPrice;
+      root.dataset.priceState=noPrice?'official-price-unavailable':fault==='failed'?'retryable':
+        series.length?'available':loading?'loading':'period-unavailable';
+      loadState.hidden=!fault||Boolean(local?.daily.length||local?.min5.length);
       const sourceLink=root.querySelector('.candle-official-source');
       if(sourceLink)sourceLink.hidden=fault!=='missing'||Boolean(local?.daily.length);
 
       retry.disabled=loading;
-      loadNote.textContent=fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
+      loadNote.textContent=noPrice?
+        (issuerPanel?word('공개가 확인된 가격 원본이 연결되지 않았습니다. 공식 발표·공시는 아래에서 먼저 볼 수 있습니다.',
+          'Verified public price data is not connected. Official filings and releases are available separately below.'):
+          word('검증된 공개 가격 원본이 아직 연결되지 않았습니다.','Verified public price data is not connected.')):
+        fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
       technical=analyzeWindow(period==='daily'?daily:full,series);
       levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
@@ -354,7 +366,7 @@
         b.disabled=k!=='daily'&&!minFor(k).length;
         b.title=b.disabled?'이 간격의 분봉 원본이 없습니다.':'';
       });
-      graph.hidden=!series.length; nav.hidden=!series.length; empty.hidden=Boolean(series.length)||loading;
+      graph.hidden=!series.length; nav.hidden=!series.length; empty.hidden=Boolean(series.length)||loading||noPrice;
       empty.textContent='1년 일봉 원본이 연결되지 않았습니다. 아래에서 보유한 시세 CSV를 열 수 있습니다.';
       source.replaceChildren();
       if (series.length) {
