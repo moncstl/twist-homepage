@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'chart.js'
+      - 'v3-*'
+      - 'tests/top5-public-links.cjs'
       - 'index.html'
       - 'market-detail.html'
       - 'sw.js'
@@ -14,6 +16,8 @@ on:
       - 'tools/audit_public_charts.py'
       - 'tools/test_chart_history.cjs'
       - '.github/workflows/차트_공개배포_검증.yml'
+  pull_request:
+    branches: [main]
   schedule:
     # 평일 21:17 KST (12:17 UTC); 실제 수집/발행을 실행하지 않습니다.
     - cron: '17 12 * * 1-5'
@@ -33,6 +37,7 @@ jobs:
       - name: 차트 입력과 실패 복구 검증
         run: |
           node tools/test_chart_history.cjs
+          node tests/top5-public-links.cjs
           python3 -m unittest discover -s tools -p test_strip_public_market_prices.py
           python3 tools/strip_public_market_prices.py --root . --check
       - name: 실제 공개본과 파일 해시 대조

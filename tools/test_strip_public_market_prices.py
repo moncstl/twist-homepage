@@ -30,6 +30,19 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(data["sectors"], {"strength":35})
         self.assertEqual(data["schedule"], [{"value":3.1,"name":"CPI"}])
 
+    def test_futures_and_vix_are_external_only(self):
+        data = {"market": {"cards": [{"key": "VIX", "value": 21.67, "pct": 17.39,
+                                      "as_of": "2026-12-04", "spark": [20, 21], "state": "확정"}]},
+                "relay": {"regions": [{"items": [{"symbol": "NQ=F", "price": 100, "pct": 1,
+                                                   "as_of": "old", "status": "확정"}]}]},
+                "macro": {"value": 4}}
+        scrub(data)
+        self.assertEqual(data["market"]["cards"][0], {"key": "VIX", "value": None, "pct": None,
+                           "as_of": None, "spark": None, "state": "외부 위젯"})
+        self.assertEqual(data["relay"]["regions"][0]["items"][0], {"symbol": "NQ=F",
+                           "price": None, "pct": None, "as_of": None, "status": "외부 위젯"})
+        self.assertEqual(data["macro"]["value"], 4)
+
     def test_check_catches_both_disk_and_html(self):
         with tempfile.TemporaryDirectory() as dest:
             root = pathlib.Path(dest)

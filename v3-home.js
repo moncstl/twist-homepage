@@ -50,10 +50,22 @@
     data.storyAt=story?.stories?.as_of||story?.as_of;
     window.V3Core=core;
     document.dispatchEvent(new Event('v3:context'));
+    const stockMarkets=new Map();
+    for(const x of (Array.isArray(search?.search_index)?search.search_index:[])){
+      if(typeof x?.t!=='string') continue;
+      if(!stockMarkets.has(x.t)) stockMarkets.set(x.t,new Set());
+      stockMarkets.get(x.t).add(x.m);
+    }
     const adaptChart = vals => {
       const idxProviders=V3PublicIndexLinks(vals.indexUrl===window.V3IndexLink('KOSDAQ')?'KOSDAQ':'KOSPI')
         .map(([name,url])=>({name,url}));
-      return {...vals,idxProviders,externalIndex:true,hasIndexSeries:false};
+      const rows=vals.rows?.map(row=>{
+        const markets=stockMarkets.get(row.code);
+        const stockLinks=markets?.size===1
+          ? (window.V3PublicStockLinks?.(row.code,markets.values().next().value)||[]) : [];
+        return {...row,stockLinks,hasStockLinks:stockLinks.length>0};
+      });
+      return {...vals,rows,idxProviders,externalIndex:true,hasIndexSeries:false};
     };
     const withPublicChart = render => scope => render({
       ...adaptChart(scope), phones:scope.phones?.map(adaptChart),mountMarketChart:window.V3MountPublicMarketChart
