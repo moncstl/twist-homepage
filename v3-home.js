@@ -35,13 +35,13 @@
   const legacy=()=>{if(/^#(?:view|story|stock|search|detail)\//.test(location.hash))location.replace('market-detail.html'+location.hash);};
   legacy();addEventListener('hashchange',legacy);
   async function run(){
-    const [core, board, search, kp,kq,desk,mobile]=await Promise.all([
-      request('data/core.json'),optional('data/board.json'),optional('data/search.json'),optional('data/charts/index-KOSPI.json'),optional('data/charts/index-KOSDAQ.json'),
+    const [core, board, search, desk,mobile]=await Promise.all([
+      request('data/core.json'),optional('data/board.json'),optional('data/search.json'),
       request('v3-desk.template.html','text'),request('v3-mobile.template.html','text')
     ]);
     const story=/^stories\/\d{4}-\d{2}-\d{2}$/.test(core.story_ref||'')?await optional('data/'+core.story_ref+'.json'):undefined;
     window.V3SessionReference?.render(core.meta);
-    const data=V3PublicData(core,{board,search,story,charts:{KOSPI:kp,KOSDAQ:kq}});
+    const data=V3PublicData(core,{board,search,story});
     data.tones=window.V3Tones;
     const targets=(core.calendar?.future||[]).filter(x=>x.iso?.slice(0,7)===data.marketDate?.slice(0,7)).map(x=>x.call?.target).filter(Number.isFinite);
     if(targets.length && Math.max(...targets)>Math.min(...targets)) data.band={low:Math.min(...targets),high:Math.max(...targets)};
@@ -50,7 +50,15 @@
     data.storyAt=story?.stories?.as_of||story?.as_of;
     window.V3Core=core;
     document.dispatchEvent(new Event('v3:context'));
-    const ds=V3Template(desk), ms=V3Template(mobile);
+    const adaptChart = vals => {
+      const idxProviders=V3PublicIndexLinks(vals.indexUrl===window.V3IndexLink('KOSDAQ')?'KOSDAQ':'KOSPI')
+        .map(([name,url])=>({name,url}));
+      return {...vals,idxProviders,externalIndex:true,hasIndexSeries:false};
+    };
+    const withPublicChart = render => scope => render({
+      ...adaptChart(scope), phones:scope.phones?.map(adaptChart),mountMarketChart:window.V3MountPublicMarketChart
+    });
+    const ds=withPublicChart(V3Template(desk)), ms=withPublicChart(V3Template(mobile));
     const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;
     const draw=()=>{
       const page=h(mq.matches?V3Mobile:V3Desk,{data,template:mq.matches?ms:ds});
