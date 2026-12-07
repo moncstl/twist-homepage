@@ -207,6 +207,18 @@
     "October FOMC statement"
   ]
 ];
+  // NBIM publishes holdings snapshots, not a trade feed. No guessed intraday timestamp.
+  const verifiedNbimHoldings = new Set(['stock-005930','stock-000660']);
+  function pensionSnapshotPanel(key) {
+    if (!verifiedNbimHoldings.has(key)) return '';
+    return '<details class="candle-pension-snapshot"><summary>'+word('공식 연기금 보유 공시','Official pension-fund holdings')+
+      '</summary><p>NBIM · '+word('2026년 상반기','2026 first half')+
+      ' · '+word('보유 기준일','Holdings as of')+' <time datetime="2026-06-30">2026-06-30</time>'+
+      ' · '+word('공개일(시각 미확인)','Published date (time not verified)')+' <time datetime="2026-08-12">2026-08-12</time></p>'+
+      '<p>'+word('보유 현황으로, 매수·매도일이 아닙니다.','A holdings snapshot, not a purchase or sale date.')+'</p>'+
+      '<p><a href="https://www.nbim.no/en/investments/all-investments/" target="_blank" rel="noopener noreferrer">'+word('NBIM 공식 보유 목록','Official NBIM holdings')+'</a>'+
+      ' · <a href="https://www.nbim.no/en/news-and-insights/reports/2026/half-year-report-2026/" target="_blank" rel="noopener noreferrer">'+word('NBIM 공식 반기 보고서','Official NBIM half-year report')+'</a></p></details>';
+  }
   function macroPanel(key) {
     if(!['metric-NQ','metric-VIX'].includes(key))return '';
     const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -291,7 +303,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
