@@ -124,7 +124,7 @@ window.V3Mobile = class extends window.V3Logic {
       checkN: String(D.checks.length), nxShort: nx.name.split(' ')[0] + ' ' + cd,
       openSheet: () => set({ sheet: true }), closeSheet: () => set({ sheet: false }), sheet: st.sheet,
       dataItems: D.checks.map(x => ({ st: x[0], k: x[1], v: x[2], c: chkTone[x[0]][0], bg: chkTone[x[0]][1] })).concat(D.okItems.map(x => ({ st: '정상', k: x[0], v: x[1], c: 'var(--i2)', bg: 'var(--wl)' }))),
-      quotes, concl, idxTabs,
+      quotes, concl, idxTabs, hasIndexSeries: n > 0, externalIndex: n === 0, indexUrl: V3IndexLink(st.idx),
       ixV: fmt(S.val, 2), ixD: (S.pct > 0 ? '▲ ' : '▼ ') + pc(S.pct), ixCol: col(S.pct), ixBg: S.pct > 0 ? 'var(--upb)' : 'var(--dnb)',
       ticks: S.ticks.map(v => ({ v: fmt(v), t: Tp(v) })), showBand: isK && !!D.band, bandT: D.band ? Tp(D.band.high) : '0', bandH: D.band ? (Number(Tp(D.band.low)) - Number(Tp(D.band.high))).toFixed(2) : '0',
       solid: solidPath, gapPath: discontinuities, chartAria: (isK ? '코스피' : '코스닥') + ' 2주 종가, 저점 ' + D.dates[li] + ' ' + fmt(lo, 2),

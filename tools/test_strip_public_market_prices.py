@@ -1,0 +1,50 @@
+import json
+import pathlib
+import tempfile
+import unittest
+
+from strip_public_market_prices import MIRRORS, run, scrub
+
+
+class RedactionTests(unittest.TestCase):
+    def test_quote_and_mirrored_fields(self):
+        data = {
+            "market": {"kr": {"KOSPI": {"close": 100.3, "diff": 0.5}}, "cards":[{"value":100.3}]},
+            "details": {"stocks":{"005930":{"px":123456, "series":[1,2], "plan":{"entry":123456,"target":130000}}},
+                        "indices":{"KOSPI":{"series":[{"d":"x","c":100.3,"up":18}]}}},
+            "calendar":{"history":[{"close_raw":"100.30","close":100.3}]},
+            "relay":{"regions":[{"items":[{"price":49.4}]}]},
+            "league":{"closes":[["x", 4]]},
+            "longshort":{"long":58,"short":42}, "sectors":{"strength":35},
+            "schedule":[{"value":3.1,"name":"CPI"}],
+        }
+        scrub(data)
+        self.assertEqual(data["market"]["kr"]["KOSPI"], {"close": None,"diff": None})
+        self.assertIsNone(data["market"]["cards"][0]["value"])
+        self.assertEqual(data["details"]["stocks"]["005930"],{"px":None,"series":[],"plan":{"entry":None,"target":130000}})
+        self.assertEqual(data["details"]["indices"]["KOSPI"]["series"], [{"d":"x","up":18}])
+        self.assertEqual(data["calendar"]["history"], [{"close_raw":None,"close":None}])
+        self.assertEqual(data["relay"]["regions"][0]["items"], [{"price":None}])
+        self.assertEqual(data["league"]["closes"], [])
+        self.assertEqual(data["longshort"], {"long":58,"short":42})
+        self.assertEqual(data["sectors"], {"strength":35})
+        self.assertEqual(data["schedule"], [{"value":3.1,"name":"CPI"}])
+
+    def test_check_catches_both_disk_and_html(self):
+        with tempfile.TemporaryDirectory() as dest:
+            root = pathlib.Path(dest)
+            (root / "data" / "charts").mkdir(parents=True)
+            for name in MIRRORS:
+                (root / "data" / name).write_text('{"close":123}',encoding="utf-8")
+            chart = root / "data/charts/stock-000001.json"
+            chart.write_text('{"source":"example","daily":[["2026-03-01",1,1,1,1]]}',encoding="utf-8")
+            page = root / "market-detail.html"
+            page.write_text('<div>keep</div><script type="application/json" id="site-data">{"close":34,"longshort":{"long":56}}</script><div>also keep</div>',encoding="utf-8")
+            self.assertTrue(run(root, True))
+            self.assertTrue(chart.exists())
+            self.assertFalse(run(root, False))
+            self.assertFalse(chart.exists())
+            self.assertEqual(json.loads((root / "data/core.json").read_text()),{"close":None})
+            self.assertIn('{"close":null,"longshort":{"long":56}}', page.read_text())
+            self.assertTrue(page.read_text().endswith("<div>also keep</div>"))
+            self.assertFalse(run(root, True))

@@ -1,0 +1,67 @@
+{
+  "schema": "studio_us_economic_calendar/v1",
+  "scope": "partial_us_bea_only",
+  "retrieved_at_utc": "2026-12-07T02:46:26.451897+00:00",
+  "items": [
+    {
+      "id": "bea-24ad66f8-b973-454d-93c1-9fd339a61d9b",
+      "title": "GDP by County and Personal Income by County, 2025",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-02T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-02T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-02T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "past_scheduled_time"
+    },
+    {
+      "id": "bea-fcb9a791-4080-4f4b-87cf-b5f189e6d1a2",
+      "title": "U.S. International Trade in Goods and Services, October 2026",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-08T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-08T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-08T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "upcoming"
+    },
+    {
+      "id": "bea-1fedfe18-0b6c-4a41-8079-5d07b8e6e6de",
+      "title": "Real Personal Consumption Expenditures by State and Real Personal Income by State, 2025",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-10T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-10T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-10T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "upcoming"
+    },
+    {
+      "id": "bea-4666e9ef-89c0-422f-b8cb-fef7bd2fe8f6",
+      "title": "U.S. International Transactions and Investment Position, 3rd Quarter 2026",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-18T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-18T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-18T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "upcoming"
+    },
+    {
+      "id": "bea-0a2682b1-41aa-4ec7-992e-07c8bfc1b92e",
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-23T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-23T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-23T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "upcoming"
+    },
+    {
+      "id": "bea-715d281b-925d-40f9-8400-6a9096a861ec",
+      "title": "Personal Income and Outlays, November 2026",
+      "source": "BEA",
+      "scheduled_at_utc": "2026-12-23T13:30:00+00:00",
+      "scheduled_at_et": "2026-12-23T08:30:00-05:00",
+      "scheduled_at_kst": "2026-12-23T22:30:00+09:00",
+      "url": "https://www.bea.gov/news/schedule",
+      "status": "upcoming"
+    }
+  ]
+}

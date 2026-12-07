@@ -5,9 +5,9 @@
    v6 W2(2026-11-30): 실패 시 index.html 폴백은 **문서 이동(navigate)에만** 쓴다.
    예전에는 모든 GET 에 HTML 을 돌려줘 지연 로드 JSON(data/*.json)이 HTML 로 바뀌어 파싱 오류가 났다.
    data/*.json 은 network-first + 캐시, 둘 다 없으면 503 JSON 으로 끝낸다(HTML 금지). */
-const CACHE = 'market-radar-v3-original-layout-1';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
+const CACHE = 'market-radar-v3-analysis-only-2';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
-                './data/core.json', './data/search.json', './data/board.json', './data/charts/index-KOSPI.json', './data/charts/index-KOSDAQ.json',
+                './data/core.json', './data/search.json', './data/board.json',
                 './v3-original.css', './v3-desk.template.html', './v3-mobile.template.html', './v3-desk-view.js', './v3-mobile-view.js',
                 './v3-home.js', './v3-runtime.js', './v3-public-data.js', './v3-tones.js', './vendor/react.js', './vendor/react-dom.js', './assets/v3-pretendard.woff2'];
 self.addEventListener('install', (e) => {
@@ -23,7 +23,7 @@ const offline = () => new Response(JSON.stringify({ error: 'offline' }),
   { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
   e.respondWith(fetch(req).then((res) => {
     if (res && res.ok) {
       const copy = res.clone();

@@ -151,14 +151,55 @@
     'stock-011810': ['https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015800819','STX 거래소 공시 보기','View STX exchange filing'],
     'etf-0239Z0': ['https://www.plusetf.co.kr/product/detail?n=006410','운용사 일자별 시장가격·기준가 보기','View issuer market closes and NAV']
   });
-  const externalPriceSymbols=Object.freeze({'stock-NVDA':'NASDAQ:NVDA'});
+  const externalPriceSymbols=Object.freeze({
+    'stock-NVDA':'NASDAQ:NVDA',
+    'metric-NQ':'CME_MINI:NQ1!',
+    'metric-ES':'CME_MINI:ES1!',
+    'metric-VIX':'CBOE:VIX',
+    'metric-USDKRW':'FX_IDC:USDKRW',
+    'metric-EURUSD':'FX:EURUSD',
+    'metric-SPX':'SP:SPX'
+  });
+  // Only symbols verified to render in the official widget. Direct links remain available for blocked symbols.
+  const embeddablePriceKeys=new Set(['stock-NVDA','metric-USDKRW','metric-EURUSD']);
+  const externalMetric = code => Object.hasOwn(externalPriceSymbols,'metric-'+code);
+  const tvUrl = identifier => 'https://www.tradingview.com/symbols/'+encodeURIComponent(identifier.replace(':','-'))+'/';
+  function quoteLinks(kind, code, market) {
+    if(kind!=='stock'&&kind!=='etf')return [];
+    const domestic = /^(?:[0-9]{6}|[0-9]{4}[A-Z][0-9])$/.test(code);
+    const knownMarket=typeof market==='string'?market.trim().toUpperCase():'';
+    const result=[];
+    if(domestic){
+      result.push(['Npay 증권 / Naver','https://finance.naver.com/item/main.naver?code='+encodeURIComponent(code)]);
+      const suffix=knownMarket==='KOSDAQ'?'.KQ':knownMarket==='KOSPI'||kind==='etf'?'.KS':'';
+      if(suffix)result.push(['Yahoo Finance','https://finance.yahoo.com/quote/'+encodeURIComponent(code+suffix)+'/']);
+      result.push(['TradingView',tvUrl('KRX:'+code)]);
+    }else if(/^[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z]{1,3})?$/.test(code)){
+      const tick=code.replace('.','-');
+      result.push(['Yahoo Finance','https://finance.yahoo.com/quote/'+encodeURIComponent(tick)+'/']);
+      result.push(['TradingView',tvUrl(externalPriceSymbols[kind+'-'+code]||tick)]);
+    }
+    return result;
+  }
+  function quoteLinksPanel(kind, code, market){
+    const links=quoteLinks(kind,code,market);
+    if(!links.length)return '';
+    return '<nav class="candle-quote-links candle-periods" aria-label="'+word('외부 시세 제공처','External quote providers')+'">'+
+      links.map(([label,url])=>'<a class="obj-action" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('')+
+      '<small>'+word('새 탭에서 열립니다. 제공처별로 시세 지연 또는 미지원이 있을 수 있습니다.','Opens in a new tab. Quotes may be delayed or unavailable at individual providers.')+'</small></nav>';
+  }
   function externalPricePanel(key) {
     if(!Object.hasOwn(externalPriceSymbols,key))return '';
-    return '<section class="candle-provider" hidden><h4>'+word('가격 차트 · TradingView','Price chart · TradingView')+'</h4>'+
+    const symbol=externalPriceSymbols[key];
+    if(!embeddablePriceKeys.has(key))return '<p class="candle-index-source-link"><a target="_blank" rel="noopener noreferrer" href="'+tvUrl(symbol)+'">'+
+      word('TradingView에서 차트 보기','View chart on TradingView')+'</a> · '+
+      word('이 종목은 외부 임베드에서 제공되지 않습니다. 제공처에서 직접 열립니다.',
+        'This symbol is not available in the external embed. It opens directly on the provider site.')+'</p>';
+    return '<section class="candle-provider"'+(key.startsWith('metric-')?'':' hidden')+' aria-label="TradingView"><h4>'+word('가격 차트 · TradingView','Price chart · TradingView')+'</h4>'+
       '<p>'+word('버튼을 누르면 외부 차트를 불러옵니다. 데이터는 지연될 수 있으며, 개인 입력은 전송하지 않습니다.',
         'Load the external chart on request. Quotes may be delayed; your inputs are not sent.')+'</p>'+
       '<button type="button" class="candle-provider-load">'+word('실제 가격 차트 불러오기','Load price chart')+'</button>'+
-      '<div class="candle-provider-view"></div><p><a href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank" rel="noopener noreferrer">NASDAQ:NVDA · TradingView</a></p></section>';
+      '<div class="candle-provider-view"></div><p><a href="'+tvUrl(symbol)+'" target="_blank" rel="noopener noreferrer">'+symbol+' · TradingView</a></p></section>';
   }
   const regularIndexLinks=Object.freeze({
     'index-KOSPI':'https://www.tradingview.com/symbols/KRX-KOSPI/',
@@ -288,7 +329,7 @@
       }
     });
   }
-  function html(kind, code) {
+  function html(kind, code, market) {
     const key = kind + '-' + String(code);
     if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
     const reference=officialMissingSource[key];
@@ -303,7 +344,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      quoteLinksPanel(kind,String(code),market)+externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -426,7 +467,7 @@
         'Window '+(page+1)+' of '+slice.pages+' from latest · '+fmt.format(slice.total)+' total'):'';
       const noPrice=fault==='missing'&&!daily.length&&!labels.slice(1).some(([k])=>minFor(k).length);
       if(issuerPanel&&noPrice&&!openedDisclosureFallback){issuerPanel.open=true;openedDisclosureFallback=true;}
-      if(provider)provider.hidden=!noPrice;
+      if(provider)provider.hidden=!key.startsWith('metric-')&&!noPrice;
       intervalGroup.hidden=noPrice;
       techControls.hidden=noPrice;
       root.dataset.priceState=noPrice?'official-price-unavailable':fault==='failed'?'retryable':
@@ -556,5 +597,5 @@
     refresh();
   }
   function unmount(scope) {scope?.querySelectorAll('[data-chart]').forEach(r=>mounted.get(r)?.());}
-  window.RadarChart={html,mount,unmount,rows,parse,aggregate,year,reviewIntradayCoverage,importedDaily:key=>imports.get(key)?.daily||[]};
+  window.RadarChart={html,mount,externalMetric,quoteLinks,unmount,rows,parse,aggregate,year,reviewIntradayCoverage,importedDaily:key=>imports.get(key)?.daily||[]};
 })();
