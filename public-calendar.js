@@ -1,30 +1,72 @@
 (() => {
   'use strict';
   const panel=document.querySelector('#public-us-calendar'), out=panel.querySelector('ul'), status=panel.querySelector('p');
-  const official='https://www.bea.gov/news/schedule';
+  const feeds=[
+    {
+      source:'BEA', file:'data/us-economic-calendar.json', scope:'partial_us_bea_only',
+      officialUrl:url=>url==='https://www.bea.gov/news/schedule'
+    },
+    {
+      source:'BLS', file:'data/us-economic-calendar-bls.json', scope:'partial_us_bls_only',
+      officialUrl:url=>{
+        if(typeof url!=='string'||!url.startsWith('https://www.bls.gov/')||/[\s\\]/.test(url))return false;
+        return new URL(url).origin==='https://www.bls.gov';
+      }
+    }
+  ];
   const format=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  async function load(){
-    const response=await fetch('data/us-economic-calendar.json',{cache:'no-cache'});
-    if(!response.ok) throw Error('calendar unavailable');
+  function exactUtc(value){
+    if(typeof value!=='string')return NaN;
+    const parts=/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(?:Z|\+00:00)$/.exec(value);
+    if(!parts||parts[0]!==value)return NaN;
+    const normalized=parts[1]+'.'+(parts[2]||'').padEnd(3,'0').slice(0,3)+'Z';
+    const timestamp=Date.parse(normalized);
+    return Number.isFinite(timestamp)&&new Date(timestamp).toISOString()===normalized?timestamp:NaN;
+  }
+  async function loadFeed(feed){
+    const response=await fetch(feed.file,{cache:'no-cache'});
+    if(!response.ok)throw Error('calendar unavailable');
     const d=await response.json();
-    if(d.schema!=='studio_us_economic_calendar/v1'||d.scope!=='partial_us_bea_only'||!Array.isArray(d.items)||d.items.length>100)throw Error('calendar schema');
-    const fetched=Date.parse(d.retrieved_at_utc), now=Date.now();
-    if(!Number.isFinite(fetched)||fetched>now+300000)throw Error('retrieval time');
-    const events=d.items.filter(item=>item?.source==='BEA'&&item.url===official&&typeof item.title==='string'&&item.title.length<=220&&Number.isFinite(Date.parse(item.scheduled_at_utc)));
-    events.sort((a,b)=>Date.parse(a.scheduled_at_utc)-Date.parse(b.scheduled_at_utc));
-    const upcoming=events.filter(item=>Date.parse(item.scheduled_at_utc)>=now&&item.status==='upcoming');
-    status.textContent='BEA 공식 발표 예정 · 한국시간(KST) · 최종 확인 '+format.format(fetched)+(now-fetched>48*3600000?' · 갱신 지연':'');
-    for(const event of upcoming){
+    if(d.schema!=='studio_us_economic_calendar/v1'||d.scope!==feed.scope||!Array.isArray(d.items)||d.items.length>100)throw Error('calendar schema');
+    const retrieved=exactUtc(d.retrieved_at_utc);
+    if(!Number.isFinite(retrieved)||retrieved>Date.now()+300000)throw Error('retrieval time');
+    const events=[];
+    for(const item of d.items){
+      if(item?.source!==feed.source||item.status!=='upcoming'||typeof item.title!=='string'
+        ||item.title.length>220||!feed.officialUrl(item.url))continue;
+      const timestamp=exactUtc(item.scheduled_at_utc);
+      if(Number.isFinite(timestamp))events.push({item,timestamp,retrieved});
+    }
+    return {retrieved,events};
+  }
+  async function load(){
+    const results=await Promise.allSettled(feeds.map(loadFeed));
+    const now=Date.now(), upcoming=[];
+    let latest=-Infinity;
+    status.textContent=results.map((result,index)=>{
+      const {source}=feeds[index];
+      if(result.status==='rejected')return source+' 일정 자료를 확인할 수 없습니다. 공식 일정을 이용하세요.';
+      const {retrieved,events}=result.value;
+      latest=Math.max(latest,retrieved);
+      const remaining=events.filter(event=>event.timestamp>=now);
+      upcoming.push(...remaining);
+      return source+' 공식 발표 예정 · 한국시간(KST) · 최종 확인 '+format.format(retrieved)
+        +(now-retrieved>48*3600000?' · 갱신 지연':'')
+        +(remaining.length?'':' · 이 파일에 남은 예정 항목이 없습니다. 공식 일정을 확인하세요.');
+    }).join(' / ');
+    if(!Number.isFinite(latest))return;
+    upcoming.sort((a,b)=>a.timestamp-b.timestamp);
+    for(const {item,timestamp} of upcoming){
       const row=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
-      time.dateTime=event.scheduled_at_utc;time.textContent=format.format(Date.parse(event.scheduled_at_utc));
-      link.href=official;link.textContent=event.title;
+      time.dateTime=item.scheduled_at_utc;time.textContent=format.format(timestamp);
+      link.href=item.url;link.textContent=item.title;
       row.append(time,' · ',link);out.append(row);
     }
     const seconds=ms=>new Date(ms).toISOString().replace(/\.\d{3}Z$/,'Z');
-    window.V3OfficialCalendar={status:upcoming.length?'upcoming':'no_upcoming',
-      retrieved:seconds(fetched),nextAt:upcoming.length?seconds(Date.parse(upcoming[0].scheduled_at_utc)):null,nextTitle:upcoming[0]?.title||''};
+    const next=upcoming[0];
+    window.V3OfficialCalendar={status:next?'upcoming':'no_upcoming',
+      retrieved:seconds(next?next.retrieved:latest),nextAt:next?seconds(next.timestamp):null,nextTitle:next?.item.title||'',nextSource:next?.item.source||''};
     document.dispatchEvent(new Event('v3:context'));
-    if(!upcoming.length)status.textContent+=' · 이 파일에 남은 예정 항목이 없습니다. 공식 일정을 확인하세요.';
   }
   async function loadEmploymentReview(){
     const box=document.querySelector('#public-us-employment-review');
@@ -49,5 +91,5 @@
     box.hidden=false;
   }
   loadEmploymentReview().catch(()=>{});
-  load().catch(()=>{status.textContent='현재 일정 자료를 확인할 수 없습니다. BEA 공식 일정을 이용하세요.';});
+  load();
 })();
