@@ -160,6 +160,16 @@
       '<button type="button" class="candle-provider-load">'+word('실제 가격 차트 불러오기','Load price chart')+'</button>'+
       '<div class="candle-provider-view"></div><p><a href="https://www.tradingview.com/symbols/NASDAQ-NVDA/" target="_blank" rel="noopener noreferrer">NASDAQ:NVDA · TradingView</a></p></section>';
   }
+  const regularIndexLinks=Object.freeze({
+    'index-KOSPI':'https://www.tradingview.com/symbols/KRX-KOSPI/',
+    'index-KOSDAQ':'https://www.tradingview.com/symbols/KRX-KOSDAQ/'
+  });
+  function regularIndexSourceLink(key) {
+    if(!Object.hasOwn(regularIndexLinks,key))return '';
+    return '<p class="candle-index-source-link"><a target="_blank" rel="noopener noreferrer" href="'+regularIndexLinks[key]+'">'+
+      word('TradingView에서 지수 차트 보기','View index chart on TradingView')+'</a> · '+
+      word('외부 사이트에서 열립니다. 시세는 지연될 수 있습니다.','Opens the external site. Quotes may be delayed.')+'</p>';
+  }
   const macroReleases = [
   [
     "ecb",
@@ -281,7 +291,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      externalPricePanel(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      externalPricePanel(key)+regularIndexSourceLink(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
