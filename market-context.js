@@ -73,7 +73,7 @@
      const a=make('a',en?r.en:r.ko);
      a.href=opts.home?(r.id==='calendar'?'#public-us-calendar':'market-detail.html'+r.href):r.href;
      if(opts.home&&r.id==='calendar'){
-       const calendarAgency=opts.calendar?.nextSource==='BLS'?'BLS':'BEA';
+       const calendarAgency=({BLS:'BLS',Fed:'미 연준',BEA:'BEA'})[opts.calendar?.nextSource]||'BEA';
        const basis=make('p','미국 '+calendarAgency+' 공식 일정 · 예정 시각은 최초 발표 시각이나 거래 시각이 아닙니다.');
        const times=make('p',c?'수집 시각: '+formatTime(c.retrieval)+(c.stale?' · 갱신 지연':''):'수집 시각 미확인');
        li.append(a,basis,times);

@@ -3,6 +3,10 @@
   const panel=document.querySelector('#public-us-calendar'), out=panel.querySelector('ul'), status=panel.querySelector('p');
   const feeds=[
     {
+      source:'Fed', file:'data/us-economic-calendar-fed.json', scope:'partial_us_fed_fomc_only',
+      officialUrl:url=>url==='https://www.federalreserve.gov/newsevents/2026-december.htm'
+    },
+    {
       source:'BEA', file:'data/us-economic-calendar.json', scope:'partial_us_bea_only',
       officialUrl:url=>url==='https://www.bea.gov/news/schedule'
     },
@@ -59,7 +63,7 @@
     for(const {item,timestamp} of upcoming){
       const row=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
       time.dateTime=item.scheduled_at_utc;time.textContent=format.format(timestamp);
-      link.href=item.url;link.textContent=item.title;
+      link.href=item.url;link.textContent=item.source+' · '+item.title;
       row.append(time,' · ',link);out.append(row);
     }
     const seconds=ms=>new Date(ms).toISOString().replace(/\.\d{3}Z$/,'Z');
