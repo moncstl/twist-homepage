@@ -261,7 +261,9 @@
       ' · <a href="https://www.nbim.no/en/news-and-insights/reports/2026/half-year-report-2026/" target="_blank" rel="noopener noreferrer">'+word('NBIM 공식 반기 보고서','Official NBIM half-year report')+'</a></p></details>';
   }
   function macroPanel(key) {
-    if(!['metric-NQ','metric-VIX'].includes(key))return '';
+    // The two verified holdings cards may show the same market-wide policy
+    // context as the index charts; these releases are not company filings.
+    if(!['metric-NQ','metric-VIX'].includes(key)&&!verifiedNbimHoldings.has(key))return '';
     const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     const rows=macroReleases.map(([source,utc,url,ko,en])=>{
       const provider=source==='fed'?word('미 연준','US Federal Reserve'):'ECB';
