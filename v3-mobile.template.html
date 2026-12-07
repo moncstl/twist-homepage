@@ -45,6 +45,8 @@
 
             <div class="pn" style="padding:0 0 12px">
               <div class="ch"><p class="ct">지수 · 2주 흐름</p><span role="group" aria-label="지수" style="display:flex;padding:2px;border-radius:12px;border:1px solid var(--ln)"><sc-for list="{{p.idxTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:40px;min-width:60px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></span></div>
+<sc-if value="{{p.externalIndex}}"><p class="v3-status">지수 시세는 외부에서 확인하세요. <a href="{{p.indexUrl}}" target="_blank" rel="noopener noreferrer">TradingView에서 지수 보기</a></p></sc-if>
+<sc-if value="{{p.hasIndexSeries}}">
               <p style="margin:0;padding:0 14px;display:flex;align-items:baseline;gap:8px"><span class="n" style="font-size:34px;line-height:1.05;font-weight:300;letter-spacing:-.04em">{{p.ixV}}</span><span class="n" style="font-size:14px;font-weight:700;color:{{p.ixCol}};padding:2px 8px;border-radius:7px;background:{{p.ixBg}}">{{p.ixD}}</span></p>
               <div style="position:relative;margin:14px 14px 0;height:156px">
                 <sc-for list="{{p.ticks}}" as="g"><span style="position:absolute;left:0;right:0;top:{{g.t}}%;height:1px;background:var(--ln)"></span><span class="n" style="position:absolute;right:0;top:calc({{g.t}}% - 15px);font-size:10.5px;color:var(--i3)">{{g.v}}</span></sc-for>
@@ -72,6 +74,7 @@
                 <span class="lb">비교 기준</span><span class="lb" style="text-align:right">기준값</span><span class="lb" style="text-align:right">현재 대비</span>
                 <sc-for list="{{p.ixCmp}}" as="r"><span style="color:var(--i2)">{{r.k}}</span><span style="text-align:right">{{r.b}}</span><span style="text-align:right;font-weight:700;color:{{r.col}}">{{r.d}}</span></sc-for>
               </div>
+</sc-if>
             </div>
 
             <div id="{{p.evId}}" class="pn" style="overflow:hidden">

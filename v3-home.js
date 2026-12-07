@@ -28,6 +28,7 @@
       vixAt:d.risk.find(r=>r.k.startsWith('VIX'))?.at||'—',scenarioBand:d.band?'당시 콜 시나리오 목표 '+num(d.band.low)+' – '+num(d.band.high):''
     };
   };
+  window.V3IndexLink=k=>k==='KOSDAQ'?'https://www.tradingview.com/symbols/KRX-KOSDAQ/':'https://www.tradingview.com/symbols/KRX-KOSPI/';
   const mq=matchMedia('(max-width: 780px)');
   const request=async (path,type='json')=>{const r=await fetch(path);if(!r.ok)throw Error('공개 자료 '+r.status);return r[type]();};
   const optional=p=>request(p).catch(()=>undefined);
@@ -47,7 +48,6 @@
     data.sectorBenchmark=Number.isFinite(baseline)?baseline:null;
     data.storyAt=story?.stories?.as_of||story?.as_of;
     window.V3Core=core;
-    if(!data.ser.KOSPI.closes.length || !data.ser.KOSDAQ.closes.length) throw Error('공개 지수 시계열 없음');
     const ds=V3Template(desk), ms=V3Template(mobile);
     const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;
     const draw=()=>{

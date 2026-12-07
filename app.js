@@ -820,7 +820,7 @@
       + '<div class="d-price"><b>' + (d.px != null ? won(d.px) : '—') + '</b>'
       + '<span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span></div></div>'
       + '<div class="d-grid">';
-    if (window.RadarChart) h += RadarChart.html('stock', d.c);
+    if (window.RadarChart) h += RadarChart.html('stock', d.c, d.m);
 
     /* 시세 */
     h += '<section class="card d-card"><h3>시세·등락 <em>최근 20거래일</em></h3>'
@@ -949,7 +949,7 @@
       + '<div class="d-sub">ETF · ' + esc(d.issuer || '') + (d.d ? ' · ' + esc(d.d) + ' 기준' : '') + '</div></div>'
       + '<div class="d-price"><b>' + (d.px != null ? won(d.px) : '—') + '</b>'
       + '<span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span></div></div><div class="d-grid">';
-    if (window.RadarChart) h += RadarChart.html('etf', d.c);
+    if (window.RadarChart) h += RadarChart.html('etf', d.c, d.m);
 
     h += '<section class="card d-card"><h3>시세 · NAV <em>괴리율 포함</em></h3><div class="d-kv">'
       + kv('현재가', d.px != null ? won(d.px) + '원' : '—', '')
@@ -1308,7 +1308,7 @@
     document.body.classList.add('detail-open');
     dRoot.innerHTML = '<div class="wrap d-wrap"><header class="d-top"><button type="button" class="d-back" data-dback>← 돌아가기</button>'
       + '<div class="d-title"><h2>' + esc(card.label) + '</h2><p class="d-sub">' + esc(card.source || '공개 지표') + '</p></div></header>'
-      + (window.RadarChart && ['BTC','NQ','VIX'].includes(key) ? RadarChart.html('metric', key) : '')
+      + (window.RadarChart && (key === 'BTC'|| RadarChart.externalMetric(key)) ? RadarChart.html('metric', key) : '')
       + (key === 'BTC' ? '<section class="card d-card"><a class="obj-action" href="#metric/VIX">VIX 변동성 지표</a></section></div>' : '<section class="card d-card wide"><h3>최근 관측값 <em>기존 대시보드 스냅샷</em></h3><div class="d-kv">'
       + kv('수치', card.value == null ? '—' : comma(card.value, card.digits == null ? 2 : card.digits), '')
       + kv('등락', card.pct == null ? '—' : pct(card.pct), '') + kv('기준시각', esc(card.as_of || '미확인'), card.state)

@@ -6,7 +6,11 @@ on:
     paths:
       - 'chart.js'
       - 'index.html'
-      - 'data/charts/**'
+      - 'market-detail.html'
+      - 'sw.js'
+      - 'data/**'
+      - 'tools/strip_public_market_prices.py'
+      - 'tools/test_strip_public_market_prices.py'
       - 'tools/audit_public_charts.py'
       - 'tools/test_chart_history.cjs'
       - '.github/workflows/차트_공개배포_검증.yml'
@@ -29,7 +33,8 @@ jobs:
       - name: 차트 입력과 실패 복구 검증
         run: |
           node tools/test_chart_history.cjs
-          python3 tools/audit_public_charts.py
+          python3 -m unittest discover -s tools -p test_strip_public_market_prices.py
+          python3 tools/strip_public_market_prices.py --root . --check
       - name: 실제 공개본과 파일 해시 대조
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: python3 tools/audit_public_charts.py --live
+        run: python3 tools/strip_public_market_prices.py --root . --check --live

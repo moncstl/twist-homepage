@@ -176,7 +176,7 @@ window.V3Desk = class extends window.V3Logic {
       onKey: e => { if (e.key === 'Escape') this.setState({ palette: false, q: '' }); else if (e.key === 'Enter' && results.length) results[0].pick(); },
       dataOpen: s.dataOpen, toggleData: () => this.setState(x => ({ dataOpen: !x.dataOpen })), dataItems, checkN: String(D.checks.length),
       quotes, concl,
-      idxTabs, rail: s.rail, railBg: s.rail ? 'var(--i2)' : 'transparent', toggleRail: () => this.setState(x => ({ rail: !x.rail })), noRail: !isK,
+      idxTabs, hasIndexSeries: n > 0, externalIndex: n === 0, indexUrl: V3IndexLink(s.idx), rail: s.rail, railBg: s.rail ? 'var(--i2)' : 'transparent', toggleRail: () => this.setState(x => ({ rail: !x.rail })), noRail: !isK,
       ixName: S.name, ixEn: S.en, ixV1: vTxt.slice(0, dp), ixV2: vTxt.slice(dp), ixD: (S.pct > 0 ? '▲ ' : '▼ ') + pc(S.pct), ixCol: col(S.pct), ixBg: S.pct > 0 ? 'var(--upb)' : 'var(--dnb)', ixCmp,
       ticks: S.ticks.map(v => ({ v: fmt(v), t: Tp(v) })), showBand: isK && !!D.band, bandT: D.band ? Tp(D.band.high) : '0', bandH: D.band ? (Number(Tp(D.band.low)) - Number(Tp(D.band.high))).toFixed(2) : '0',
       solid: solidPath, gapPath: discontinuities,
