@@ -1,0 +1,70 @@
+{
+  "schema": "studio_us_economic_calendar/v1",
+  "scope": "partial_us_bls_only",
+  "retrieved_at_utc": "2026-12-07T05:29:23Z",
+  "items": [
+    {
+      "title": "Productivity and Costs (R) for Third Quarter 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-08T13:30:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Consumer Price Index for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-10T13:30:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Real Earnings for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-10T13:30:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Producer Price Index for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-15T13:30:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Employer Costs for Employee Compensation for September 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-16T15:00:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "U.S. Import and Export Price Indexes for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-17T13:30:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "State Employment and Unemployment (Monthly) for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-18T15:00:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Work Experience of the Population (Annual) for 2025",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-18T15:00:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    },
+    {
+      "title": "Metropolitan Area Employment and Unemployment (Monthly) for November 2026",
+      "source": "BLS",
+      "scheduled_at_utc": "2026-12-30T15:00:00Z",
+      "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+      "status": "upcoming"
+    }
+  ]
+}
