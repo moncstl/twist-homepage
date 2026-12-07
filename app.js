@@ -1199,7 +1199,7 @@
     });
   }
 
-  function openDetail(kind, code, sec) {
+  function openDetail(kind, code, sec, quoteLookupDone) {
     if (!dRoot) return;
     if (dRoot.hidden) _savedScrollY = window.scrollY || 0;
     // v6 W2: 상세·타임라인은 data/detail.json·board.json 에 있다 — 처음 열 때 1회 받고 다시 그린다
@@ -1230,7 +1230,20 @@
     }
     else { box = (DET.indices || {})[code]; html = box ? renderIndex(box) : detailNotFound(kind, code); }
     if (window.RadarChart) RadarChart.unmount(dRoot);
-    if (!box && window.RadarChart && !['sector','theme'].includes(kind)) html += '<div class="wrap d-wrap">' + RadarChart.html(kind, code) + '</div>';
+    if (!box && window.RadarChart && !['sector','theme'].includes(kind)) {
+      var quoteMarket = '';
+      if (kind === 'stock' && /^(?:[0-9]{6}|[0-9]{4}[A-Z][0-9])$/.test(code)) {
+        var quoteEntry = IDX.find(function (row) { return row.t === code && (row.m === 'KOSPI' || row.m === 'KOSDAQ'); });
+        if (!quoteEntry && !PART_OK.search && !quoteLookupDone) {
+          var quoteRequest = location.hash;
+          loadPart('search').then(function (ok) {
+            if (ok && location.hash === quoteRequest) openDetail(kind, code, sec, true);
+          });
+        }
+        quoteMarket = quoteEntry ? quoteEntry.m : '';
+      }
+      html += '<div class="wrap d-wrap">' + RadarChart.html(kind, code, quoteMarket) + '</div>';
+    }
     dRoot.innerHTML = html;
     mountPriceChart(dRoot, kind, code, box);
     dRoot.hidden = false;
