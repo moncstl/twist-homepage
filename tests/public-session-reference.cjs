@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const nodes=new Map(['[data-expected]','[data-actual]','[data-context-status]'].map(x=>[x,{}]));
+const banner={hidden:true,dataset:{},querySelector:k=>nodes.get(k)};
+const ctx={window:{},document:{getElementById:()=>banner}};
+vm.runInNewContext(fs.readFileSync('public-session-reference.js','utf8'),ctx);
+const {render,prior}=ctx.window.V3SessionReference;
+assert.equal(prior(new Date('2026-12-07T06:45:00Z')),'2026-12-04');
+assert.equal(prior(new Date('2026-12-28T09:00:00Z')),'2026-12-24');
+assert.equal(prior(new Date('2027-01-04T09:00:00Z')),null);
+render({market_date:'2026-12-02'},new Date('2026-12-07T06:45:00Z'));
+assert.equal(banner.dataset.status,'stale');
+assert.equal(nodes.get('[data-actual]').textContent,'2026-12-02');
+assert.equal(nodes.get('[data-expected]').textContent,'2026-12-04');
+console.log('date reference, actual date and safe calendar limits verified');
