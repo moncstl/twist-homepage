@@ -4,6 +4,10 @@
   const text=k=>window.RadarLocale?.text(k)||k;
   const controls=[['5','MA5'],['20','MA20'],['60','MA60'],['120','MA120'],['bb','Bollinger (20, 2σ)'],['rsi','RSI (14)'],['macd','MACD'],['volume','거래량'],['levels','공개 참고 가격선'],['crosses','MA5/20 교차']];
   const PAGE_SIZE = 240;
+  const intradayReviewMarkets = new Set(['index-KOSPI','index-KOSDAQ']);
+  const intradayReviewStart = '2026-12-04'; // First date after the previously examined sample, not an approved holdout.
+  const intradayReviewHours = [9,10,11,12,13];
+  const intradayReviewMin = 30;
   const word=(ko,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ko;
   function historyPage(data, page) {
     const pages=Math.max(1,Math.ceil(data.length/PAGE_SIZE));
@@ -32,7 +36,8 @@
       const daily=rows(raw.daily,false,positivePrice);
       const periods=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(raw.minute?.[k],true,positivePrice)]));
       if (!daily.length&&!Object.values(periods).some(x=>x.length)) return {fault:'failed'};
-      return {model:{...raw,daily,minute:periods}};
+      return {model:{...raw,daily,minute:periods,
+        intradayReview:intradayReviewMarkets.has(key)?reviewIntradayCoverage(raw):null}};
     }).catch(()=>({fault:'failed'})).then(result=>{
       if (result.fault&&requests.get(key)===req) requests.delete(key);
       return result;
@@ -49,6 +54,40 @@
     if (!(day.test(s) || minute.test(s))) return NaN;
     const t = Date.parse(s + (s.length === 10 ? 'T00:00Z' : 'Z'));
     return Number.isFinite(t) && new Date(t).toISOString().slice(0,s.length) === s ? t : NaN;
+  }
+  // Coverage only. Use untouched public OHLCV so duplicate or invalid bars cannot become a complete window.
+  // Do not run the trading-pattern evaluation or convert candidate dates into independent sample.
+  function reviewIntradayCoverage(raw) {
+    const rows60=raw?.minute?.['60'];
+    if (!Array.isArray(rows60) || !['KST','Asia/Seoul'].includes(raw?.zone)) return null;
+    const observed=new Map(), invalid=new Set();
+    for(const r of rows60){
+      if(!Array.isArray(r)||typeof r[0]!=='string')return null;
+      const stamp=r[0].length===19&&r[0].endsWith(':00')?r[0].slice(0,16):r[0];
+      if(!minute.test(stamp)||!Number.isFinite(time(stamp)))return null;
+      const d=stamp.slice(0,10), hour=Number(stamp.slice(11,13)), mins=Number(stamp.slice(14,16));
+      if(!observed.has(d))observed.set(d,new Set());
+      if(hour<9 || hour>=14 || (hour===13 && mins!==0))continue;
+      const seen=observed.get(d);
+      const [o,h,l,c]=r.slice(1,5);
+      if(mins!==0 || seen.has(hour) || ![o,h,l,c].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)
+        || l>Math.min(o,c) || h<Math.max(o,c)) { invalid.add(d);continue; }
+      seen.add(hour);
+    }
+    const dates=[...observed.keys()].sort();
+    const complete=dates.filter(d=>!invalid.has(d)&&intradayReviewHours.every(hour=>observed.get(d).has(hour)));
+    return {first:dates[0]||null,last:dates.at(-1)||null,observed:dates.length,complete:complete.length,
+      incomplete:dates.length-complete.length,candidates:complete.filter(d=>d>=intradayReviewStart).length};
+  }
+  function intradayReviewPanel(key) {
+    if(!intradayReviewMarkets.has(key))return '';
+    return '<details class="tech-controls candle-intraday-review"><summary>'+word('장중 패턴 검증','Intraday pattern validation')+'</summary>'+
+      '<p class="candle-intraday-review-status" role="status"></p><p class="candle-intraday-review-coverage"></p>'+
+      '<p>'+word('봉 시작 시각 기준 60분봉 5개 · KST 09:00~14:00 정규장 일부만 비교합니다. 장전·장후·동시호가는 제외합니다.',
+        'Five start-labeled 60-minute bars, 09:00–14:00 KST in the regular session only. No premarket, after-hours, or closing auction.')+'</p>'+
+      '<p>'+word('패턴 검증은 가격 봉만 사용합니다. 이동평균 등 워밍업이 필요한 보조지표는 포함하지 않습니다. 거래소 달력과 충분한 독립 표본을 확인하기 전에는 차트에 마커를 표시하지 않습니다.',
+        'This check uses price bars only, with no moving-average or other indicator warm-up. No chart markers appear before the exchange calendar and sufficient independent data are verified.')+'</p>'+
+      '<p>'+word('데이터 검증 정보이며 매매 추천이 아닙니다.','This is data validation, not a trading recommendation.')+'</p></details>';
   }
   function rows(raw, intraday, positivePrice=false) {
     const out = new Map();
@@ -242,7 +281,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      externalPricePanel(key)+'<p class="candle-source"></p>'+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      externalPricePanel(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -384,6 +423,19 @@
       technical=analyzeWindow(period==='daily'?daily:full,series);
       levels=period==='daily'&&!local?.daily.length&&series.length?(fallback?.levels||[]):[];
       status();
+      const reviewStatus=intradayReviewMarkets.has(key)?find('.candle-intraday-review-status'):null;
+      const reviewCoverage=reviewStatus?find('.candle-intraday-review-coverage'):null;
+      if(reviewStatus&&reviewCoverage){
+        const v=model.intradayReview;
+        reviewStatus.textContent=v?(v.candidates<intradayReviewMin
+          ?word('독립 검증용 표본 부족 · 차트 마커 없음','Insufficient sample for independent validation · no chart markers')
+          :word('후보 표본 확보 · 독립 검증 대기 · 차트 마커 없음','Candidate data available · independent validation pending · no chart markers'))
+          :loading?word('검증용 공개 분봉 불러오는 중…','Loading public intraday data…')
+          :word('검증용 공개 60분봉 미확인 · 차트 마커 없음','Verified public 60-minute input unavailable · no chart markers');
+        reviewCoverage.textContent=v?word(
+          '공개 차트: '+(v.first?v.first+'~'+v.last+' · ':'')+'비교 가능 '+v.complete+'일 · 관측했지만 누락·오류로 제외 '+v.incomplete+'일. '+intradayReviewStart+' 이후 비교 후보 '+v.candidates+'일 (최소 '+intradayReviewMin+'일). 검증된 독립 표본 없음.',
+          'Public chart: '+(v.first?v.first+' to '+v.last+' · ':'')+v.complete+' comparable days, '+v.incomplete+' observed days excluded for missing/invalid bars. '+v.candidates+' candidate days since '+intradayReviewStart+' (minimum '+intradayReviewMin+'). No independently verified sample.'):'';
+      }
       const imported=period==='daily'?Boolean(local?.daily.length):Boolean(local?.min5.length);
       const partial=period==='daily'&&!imported&&!model.daily?.length&&daily.length;
       const dataNote=series.length === 0 ? '' : [series[0][0].replace('T',' '),series.at(-1)[0].replace('T',' ')].join(' ~ ')+' · '+series.length+'개';
@@ -482,5 +534,5 @@
     refresh();
   }
   function unmount(scope) {scope?.querySelectorAll('[data-chart]').forEach(r=>mounted.get(r)?.());}
-  window.RadarChart={html,mount,unmount,rows,parse,aggregate,year,importedDaily:key=>imports.get(key)?.daily||[]};
+  window.RadarChart={html,mount,unmount,rows,parse,aggregate,year,reviewIntradayCoverage,importedDaily:key=>imports.get(key)?.daily||[]};
 })();
