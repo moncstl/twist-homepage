@@ -533,15 +533,22 @@
     root.addEventListener('click',event=>{
       const b=event.target.closest?.('[data-issuer-date]');if(!b||!root.contains(b))return;
       const target=b.dataset.issuerDate,status=root.querySelector('.candle-issuer-status');
-      if(imports.get(key)?.daily?.length||!model.daily?.some(row=>row[0]===target)){
-        status.textContent=word('승인된 차트에서 이 거래일을 확인할 수 없습니다.','This trading day is unavailable in the published chart.');
+      const localDaily=imports.get(key)?.daily, hasLocalDaily=Boolean(localDaily?.length);
+      // Match the visible owner-selected series; never fall back to another series for a missing date.
+      const activeDaily=hasLocalDaily ? localDaily : model.daily;
+      if(!activeDaily?.some(row=>row[0]===target)){
+        status.textContent=hasLocalDaily ?
+          word('내 CSV 일봉에서 이 거래일을 확인할 수 없습니다.','This trading day is unavailable in your local daily CSV.') :
+          word('승인된 차트에서 이 거래일을 확인할 수 없습니다.','This trading day is unavailable in the published chart.');
         return;
       }
       period='daily';page=0;paint();
       const index=series.findIndex(row=>row[0]===target);
       if(index<0){status.textContent=word('현재 표시 범위 밖입니다.','Outside the visible history.');return;}
       selected=index;selectedBar();
-      status.textContent=word('뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+'.');
+      status.textContent=hasLocalDaily ?
+        word('내 CSV에서 뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+' from your local CSV.') :
+        word('뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+'.');
     });
     checkboxes.forEach(c=>c.addEventListener('change',()=>{
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
