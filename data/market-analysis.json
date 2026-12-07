@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-07T05:13:01Z",
+  "market_sessions": {
+    "KR": "2026-12-04",
+    "US": "2026-12-04"
+  },
+  "schema": "market_analysis_public/v1",
+  "sections": {
+    "ai_signals": {
+      "KR": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      },
+      "US": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      }
+    },
+    "longshort": {
+      "KR": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      },
+      "US": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      }
+    },
+    "macro": {
+      "KR": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      },
+      "US": {
+        "as_of": "2026-12-04",
+        "field_sources": {
+          "release_state": [
+            "bls"
+          ],
+          "release_theme": [
+            "bls"
+          ]
+        },
+        "fields": {
+          "release_state": "published",
+          "release_theme": "employment"
+        },
+        "state": "reviewed_current"
+      }
+    },
+    "sectors": {
+      "KR": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      },
+      "US": {
+        "as_of": null,
+        "field_sources": {},
+        "fields": {},
+        "state": "not_updated"
+      }
+    }
+  },
+  "sources": {
+    "bls": {
+      "label": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/"
+    }
+  }
+}
