@@ -23,6 +23,7 @@
 <script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
 <script defer src="market-context.js?v=20261207-fed-calendar"></script>
 <script defer src="public-session-reference.js?v=20261207-prior-session"></script>
+<script defer src="public-collection-status.js?v=1"></script>
 <script defer src="v3-public-chart.js?v=20261207-inline-chart"></script>
 <script defer src="v3-home.js?v=20261207-inline-chart"></script>
 <script defer src="public-calendar.js?v=5"></script>
@@ -30,6 +31,10 @@
 <body>
 <aside id="public-session-reference" hidden aria-label="공개 데이터 기준일" style="max-width:1100px;margin:.5rem auto;padding:.35rem .8rem;line-height:1.6;font-size:13px;overflow-wrap:anywhere">
   목표 기준일 <strong data-expected></strong> · 실제 공개 데이터 <strong data-actual></strong> · <span data-context-status></span>
+</aside>
+<aside id="public-collection-status" aria-label="데이터 수집 상태" role="status" style="max-width:1100px;margin:.5rem auto;padding:.35rem .8rem;line-height:1.6;font-size:13px;overflow-wrap:anywhere">
+  DB 최근 확인 거래일: KRX <strong data-krx>확인 중</strong> · 미국장 참고 범위 <strong data-us>확인 중</strong>
+  <span data-sync></span>
 </aside>
 <div id="v3-root"><p class="v3-status" role="status">공개 시장 자료를 불러오는 중입니다.</p></div>
 <noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요.</noscript>
