@@ -1129,6 +1129,8 @@
 
   function mountPriceChart(scope, kind, code, box) {
     if (!window.RadarChart) return;
+    var refs=window.RadarVideoRefs ? RadarVideoRefs.rows(kind,code) : [];
+    if (refs.length) RadarVideoRefs.attach(scope,refs);
     var fall = [];
     if (kind === 'index' && box) {
       fall = (box.series || []).map(function (r) { return [r.d, null, null, null, r.c]; });
@@ -1154,7 +1156,7 @@
       a.textContent='공개 시세 보기';a.setAttribute('aria-label','공개 시세 보기');
       t.append(a);
     }
-    RadarChart.mount(scope, {daily: RadarChart.rows(fall, false),levels:levels});
+    RadarChart.mount(scope, {daily: RadarChart.rows(fall, false),levels:levels,videoRefs:refs});
   }
 
   function addRelations(root, kind, code, requested) {

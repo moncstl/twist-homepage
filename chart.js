@@ -452,6 +452,7 @@
     function selectedBar() {
       const r=series[selected];
       clickGeom=draw(graph,series,selected,technical,active,levels);
+      if (period==='daily' && window.RadarVideoRefs) RadarVideoRefs.stamp(graph,series,clickGeom,fallback?.videoRefs);
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
       value.textContent=r[0].replace('T',' ')+'  ·  '+(r[1]==null?'':('시 '+fmt.format(r[1])+'  고 '+fmt.format(r[2])+'  저 '+fmt.format(r[3])+'  '))+'종 '+fmt.format(r[4])+(r[5]!=null?'  ·  거래량 '+fmt.format(r[5]):'');
