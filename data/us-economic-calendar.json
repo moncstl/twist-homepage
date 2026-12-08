@@ -1,7 +1,7 @@
 {
   "schema": "studio_us_economic_calendar/v1",
   "scope": "partial_us_bea_only",
-  "retrieved_at_utc": "2026-12-07T02:46:26.451897+00:00",
+  "retrieved_at_utc": "2026-12-08T00:42:24.299979+00:00",
   "items": [
     {
       "id": "bea-24ad66f8-b973-454d-93c1-9fd339a61d9b",
