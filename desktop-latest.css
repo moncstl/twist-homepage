@@ -1,3 +1,17 @@
 .desktop-latest,.archive-caution{box-sizing:border-box;max-width:1440px;margin:10px auto;padding:12px 20px;color:#172538;background:#f5f8fa;font-family:system-ui,sans-serif;border:1px solid #ccd7df;border-radius:8px}
 .desktop-latest a{color:#114f73;text-decoration:underline}.desktop-switch{display:flex;gap:.65rem;align-items:center}.desktop-latest h2,.desktop-latest h3{margin:.55rem 0;font-size:1.05rem}.desktop-latest .chart-heading{display:flex;align-items:center;gap:1rem}.desktop-latest .chart-grid,.desktop-latest .flow-chart,.desktop-latest .glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desktop-latest figure{margin:0}.desktop-latest .db-plot{display:block;width:100%;max-width:360px;height:auto}.desktop-latest .flow-line{display:grid;grid-template-columns:4rem minmax(0,1fr) 4rem;gap:8px}.desktop-latest .flow-track{height:.55rem;background:#dbe5ec;align-self:center}.desktop-latest .flow-track i{display:block;height:100%;width:var(--length);background:#08796e}.desktop-latest .flow-track i.sell{background:#426998}.desktop-latest small{display:block}.archive-caution{font-size:.9rem}
 @media(max-width:780px){.desktop-latest .chart-grid,.desktop-latest .flow-chart,.desktop-latest .glance{grid-template-columns:1fr}.desktop-switch{flex-wrap:wrap}}
+#v3-root .desktop-latest,#v3-root .archive-caution{margin:8px auto;padding:10px 16px;width:calc(100% - 40px);max-width:1400px;background:var(--pn);color:var(--ink);border-color:var(--ln)}
+#v3-root .desktop-latest a{color:var(--ink)}
+#v3-root .desktop-switch{justify-content:space-between}
+#v3-root .desktop-latest :is(.home-ref,.chart-meta,.flow-notes){font-size:.8rem;line-height:1.35;margin:4px 0}
+#v3-root .desktop-latest .chart-grid{gap:8px}
+#v3-root .desktop-latest .db-plot{max-height:76px;max-width:260px}
+#v3-root .desktop-latest .glance{gap:8px}
+#v3-root .archive-caution{margin-block:4px;font-size:.78rem}
+#v3-root .desktop-latest .desktop-market-close{display:block;border-top:1px solid var(--ln);padding-top:6px}
+#v3-root .desktop-latest .desktop-market-close article{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+#v3-root .desktop-latest .desktop-market-close :is(h2,p,small){margin:0}
+#v3-root .desktop-next-release{margin:8px 0 0;padding:6px 10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);border-radius:6px}
+#v3-root .desktop-next-release :is(h2,p){margin:0 0 3px}
+@media(min-width:781px){#v3-root .desktop-latest .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
