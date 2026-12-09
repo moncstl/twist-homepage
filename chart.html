@@ -18,6 +18,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;font-size:.82rem;cursor:pointer}
 .chip[aria-pressed="false"]{opacity:.42}
+.ta-label{display:inline-flex;align-items:center;color:var(--muted);font-size:.8rem;margin-right:2px}
+.chip.ta[aria-pressed="true"]{border-color:#f0a35e66;background:#f0a35e14}
 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .chip[disabled]{opacity:.3;cursor:not-allowed}
 canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none}
@@ -55,6 +57,11 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 </header>
 
 <div class="chips" id="chips" role="group" aria-label="표시 항목"></div>
+<div class="chips" id="taChips" role="group" aria-label="기술지표">
+  <span class="ta-label">기술지표</span>
+  <button class="chip ta" type="button" data-ta="trend" aria-pressed="false"><i style="background:#f0a35e"></i>빗각</button>
+  <button class="chip ta" type="button" data-ta="box" aria-pressed="false"><i style="background:#78dcb2"></i>박스</button>
+</div>
 
 <div id="tip" class="tip" hidden></div>
 <canvas id="c" width="1100" height="520" role="img" aria-label="1년 일봉 차트"></canvas>
@@ -100,6 +107,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var chips = document.getElementById('chips');
 
   var show = {}; LAYERS.forEach(function (l) { show[l.k] = l.on; });
+  var ta = { trend: false, box: false };
   var showMA = true, DPR = Math.min(window.devicePixelRatio || 1, 2);
   var data = null, macro = [], news = [], videos = [], reports = [], sector = [], theme = [], indices = [];
   var markerHits = [];
@@ -139,6 +147,95 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     return out;
   }
   function dateIdx(rows) { var m = {}; rows.forEach(function (r, i) { m[r[0]] = i; }); return m; }
+
+  function drawTech(rows, i0, i1, x, y, padL, iw, padT, ih) {
+    if (!ta.trend && !ta.box) return;
+    var highs = [], lows = [], i, k;
+    for (i = Math.max(i0 + 2, 2); i <= Math.min(i1 - 2, rows.length - 3); i++) {
+      if (rows[i][2] >= rows[i-1][2] && rows[i][2] >= rows[i-2][2] && rows[i][2] >= rows[i+1][2] && rows[i][2] >= rows[i+2][2]) highs.push({ i: i, p: rows[i][2] });
+      if (rows[i][3] <= rows[i-1][3] && rows[i][3] <= rows[i-2][3] && rows[i][3] <= rows[i+1][3] && rows[i][3] <= rows[i+2][3]) lows.push({ i: i, p: rows[i][3] });
+    }
+    function tag(text, px, py, color) {
+      ctx.font = '11px system-ui';
+      var tw = ctx.measureText(text).width + 8;
+      var bx = Math.min(px + 6, padL + iw - tw - 2);
+      ctx.fillStyle = 'rgba(15,18,22,.82)';
+      ctx.fillRect(bx, py - 15, tw, 16);
+      ctx.fillStyle = color;
+      ctx.fillText(text, bx + 4, py - 3);
+    }
+
+    if (ta.trend) {
+      var tr = null;
+      if (lows.length >= 2) {
+        var a = lows[lows.length - 2], b = lows[lows.length - 1];
+        if (b.i - a.i >= 3 && b.p > a.p) tr = { a: a, b: b, up: true };
+      }
+      if (!tr && highs.length >= 2) {
+        var a2 = highs[highs.length - 2], b2 = highs[highs.length - 1];
+        if (b2.i - a2.i >= 3 && b2.p < a2.p) tr = { a: a2, b: b2, up: false };
+      }
+      if (tr) {
+        var m = (tr.b.p - tr.a.p) / (tr.b.i - tr.a.i);
+        var base = function (ii) { return tr.a.p + m * (ii - tr.a.i); };
+        var off = 0;
+        for (k = tr.a.i; k <= i1; k++) {
+          var d = tr.up ? (rows[k][2] - base(k)) : (rows[k][3] - base(k));
+          if (tr.up ? d > off : d < off) off = d;
+        }
+        if (tr.up) off = Math.max(0, off); else off = Math.min(0, off);
+        var st = Math.max(i0, tr.a.i);
+        var col = tr.up ? '#ff928e' : '#8fb8ff';
+        ctx.fillStyle = tr.up ? 'rgba(255,146,142,.07)' : 'rgba(143,184,255,.07)';
+        ctx.beginPath();
+        ctx.moveTo(x(st), y(base(st)));
+        ctx.lineTo(x(i1), y(base(i1)));
+        ctx.lineTo(x(i1), y(base(i1) + off));
+        ctx.lineTo(x(st), y(base(st) + off));
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x(st), y(base(st))); ctx.lineTo(x(i1), y(base(i1))); ctx.stroke();
+        ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x(st), y(base(st) + off)); ctx.lineTo(x(i1), y(base(i1) + off)); ctx.stroke();
+        ctx.setLineDash([]);
+        tag(tr.up ? '상승 채널' : '하락 채널', x(i1), y(base(i1) + off), col);
+      } else {
+        // 회귀 채널 폴백
+        var n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (k = i0; k <= i1; k++) { var xx = k - i0, yy = rows[k][4]; n++; sx += xx; sy += yy; sxx += xx * xx; sxy += xx * yy; }
+        var den = n * sxx - sx * sx;
+        if (den) {
+          var mm = (n * sxy - sx * sy) / den, cc = (sy - mm * sx) / n, dev = 0;
+          for (k = i0; k <= i1; k++) { var fit = mm * (k - i0) + cc; dev = Math.max(dev, Math.abs(rows[k][2] - fit), Math.abs(rows[k][3] - fit)); }
+          var b0 = function (ii) { return mm * (ii - i0) + cc; };
+          ctx.fillStyle = 'rgba(240,163,94,.06)';
+          ctx.fillRect(x(i0), y(b0(i0) + dev), x(i1) - x(i0), y(b0(i0) - dev) - y(b0(i0) + dev));
+          ctx.strokeStyle = '#f0a35e'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x(i0), y(b0(i0))); ctx.lineTo(x(i1), y(b0(i1))); ctx.stroke(); ctx.setLineDash([]);
+          tag('회귀 채널', x(i1), y(b0(i1)), '#f0a35e');
+        }
+      }
+    }
+
+    if (ta.box) {
+      var from = Math.max(i0, i1 - 60), res = -Infinity, sup = Infinity;
+      highs.forEach(function (h) { if (h.i >= from) res = Math.max(res, h.p); });
+      lows.forEach(function (l) { if (l.i >= from) sup = Math.min(sup, l.p); });
+      if (!isFinite(res)) { for (k = from; k <= i1; k++) res = Math.max(res, rows[k][2]); }
+      if (!isFinite(sup)) { for (k = from; k <= i1; k++) sup = Math.min(sup, rows[k][3]); }
+      if (res > sup) {
+        var x0 = x(from), x1 = x(i1);
+        ctx.fillStyle = 'rgba(120,220,178,.07)';
+        ctx.fillRect(x0, y(res), x1 - x0, y(sup) - y(res));
+        ctx.strokeStyle = '#78dcb2'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, y(res)); ctx.lineTo(x1, y(res)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, y(sup)); ctx.lineTo(x1, y(sup)); ctx.stroke();
+        ctx.setLineDash([]);
+        tag('저항 ' + Math.round(res).toLocaleString(), x1, y(res), '#78dcb2');
+        tag('지지 ' + Math.round(sup).toLocaleString(), x1, y(sup), '#78dcb2');
+      }
+    }
+  }
 
   function draw() {
     var w = canvas.clientWidth, h = canvas.clientHeight || 480;
@@ -210,6 +307,8 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
         ctx.stroke(); ctx.lineWidth = 1;
       });
     }
+
+    drawTech(rows, i0, i1, x, y, padL, iw, padT, ih);
 
     // 마커: 회사 이벤트
     if (show.firm && data.events) {
@@ -359,6 +458,13 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   sel.addEventListener('change', function () { load(sel.value); });
   document.getElementById('toggleMA').addEventListener('click', function () {
     showMA = !showMA; this.setAttribute('aria-pressed', String(showMA)); draw();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.chip.ta'), function (b) {
+    b.addEventListener('click', function () {
+      ta[b.dataset.ta] = !ta[b.dataset.ta];
+      b.setAttribute('aria-pressed', String(ta[b.dataset.ta]));
+      draw();
+    });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.ranges button'), function (b) {
     b.addEventListener('click', function () {
