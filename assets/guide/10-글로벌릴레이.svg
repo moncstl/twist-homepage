@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="글로벌 릴레이 보는 법">
+  <rect width="1200" height="760" fill="#0f1216"/>
+  <rect x="24" y="24" width="1152" height="712" rx="18" fill="#171b21" stroke="#2b323c"/>
+  <text x="64" y="96" font-size="20" fill="#9aa5b1" letter-spacing="2">SECTION 10</text>
+  <text x="64" y="146" font-size="42" font-weight="800" fill="#e9edf2">글로벌 릴레이</text>
+  <text x="64" y="190" font-size="21" fill="#9aa5b1">아시아·유럽·미국 장이 시간대를 이어가는 흐름입니다.</text>
+  <line x1="64" y1="222" x2="1136" y2="222" stroke="#2b323c"/>
+  <text x="64" y="262" font-size="19" font-weight="700" fill="#7fb2ff">이렇게 읽습니다</text>
+  
+  <g>
+    <circle cx="92" cy="300" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="306" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">1</text>
+    <text x="126" y="307" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">각 지역의 상태(개장 전 / 거래 중 / 마감)를 먼저 봅니다.</tspan></text>
+  </g>
+  <g>
+    <circle cx="92" cy="364" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="370" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">2</text>
+    <text x="126" y="371" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">등락률은 그 시장의 마지막 체결 기준입니다.</tspan></text>
+  </g>
+  <g>
+    <circle cx="92" cy="428" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="434" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">3</text>
+    <text x="126" y="435" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">미국 선물은 24시간이라 다른 지역과 시각이 다릅니다.</tspan></text>
+  </g>
+  <rect x="64" y="592" width="1072" height="112" rx="12" fill="#0f1216" stroke="#2b323c"/>
+  <text x="88" y="630" font-size="17" font-weight="700" fill="#ff928e">주의</text>
+  <text x="88" y="660" font-size="20" fill="#e9edf2"><tspan x="88" dy="0">마감 전 값과 마감 값을 같은 것으로 보면 안 됩니다.</tspan></text>
+</svg>
