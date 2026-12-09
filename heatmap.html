@@ -18,6 +18,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #map{position:relative;width:100%;height:min(70vh,620px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tile{position:absolute;border-radius:6px;padding:6px 8px;overflow:hidden;cursor:pointer;border:1px solid #0002}
+.tile{position:absolute}
 .tile b{display:block;font-size:.82rem;line-height:1.25;color:inherit;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile span{display:block;font-size:.75rem;color:inherit;opacity:.9;font-variant-numeric:tabular-nums}
 .tile.big b{font-size:.95rem}
@@ -130,10 +131,6 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       .map(function (d) { return { d: d, area: Math.max(0.5, Number(d.v) || 0.5) }; })
       .sort(function (a, b) { return b.area - a.area; });
     var total = items.reduce(function (a, b) { return a + b.area; }, 0) || 1;
-    // 한 타일이 화면을 독점하지 않게 상한(전체의 18%)
-    var cap = total * 0.18;
-    items.forEach(function (it) { it.area = Math.min(it.area, cap); });
-    total = items.reduce(function (a, b) { return a + b.area; }, 0) || 1;
     var norm = items.map(function (it) { return { d: it.d, area: it.area / total * W * H }; });
     var tiles = layout(norm, 0, 0, W, H, []);
     map.innerHTML = '';
@@ -147,6 +144,32 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       el.style.color = ink(d.c);
       if (t.w > 54 && t.h > 30) {
         el.innerHTML = '<b>' + d.n + '</b><span>' + (d.c > 0 ? '+' : '') + d.c + '%</span>';
+      }
+      // 섹터 안 종목 타일
+      if (mode === 'sector') {
+        var hitSec = null;
+        Object.keys(sectorMap).forEach(function (k) { if (sectorMap[k].name === d.n) hitSec = sectorMap[k]; });
+        if (hitSec && hitSec.stocks && hitSec.stocks.length && t.w > 90 && t.h > 70) {
+          var innerPad = 6, headH = (t.w > 54 && t.h > 30) ? 30 : 0;
+          var iw = t.w - innerPad * 2, ihh = t.h - headH - innerPad;
+          if (iw > 40 && ihh > 30) {
+            var box = document.createElement('div');
+            box.className = 'inner';
+            box.style.cssText = 'position:absolute;left:' + innerPad + 'px;top:' + (headH + innerPad / 2) + 'px;width:' + (iw - 2) + 'px;height:' + (ihh - 2) + 'px;display:flex;flex-wrap:wrap;gap:2px;overflow:hidden';
+            var n = hitSec.stocks.length;
+            var cols = Math.max(1, Math.min(6, Math.floor(iw / 46)));
+            var cw = (iw - (cols - 1) * 2) / cols;
+            hitSec.stocks.slice(0, 40).forEach(function (st) {
+              var chip = document.createElement('span');
+              chip.className = 'ichip';
+              chip.style.cssText = 'width:' + cw + 'px;height:18px;line-height:18px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:3px;background:#00000038;color:inherit;padding:0 3px';
+              chip.textContent = st.n;
+              chip.title = st.n;
+              box.appendChild(chip);
+            });
+            el.appendChild(box);
+          }
+        }
       }
       el.addEventListener('mouseenter', function (e) {
         tip.innerHTML = '<b>' + d.n + '</b> · ' + (d.c > 0 ? '+' : '') + d.c + '%<br>거래대금 ' + Number(d.v).toLocaleString() + '억';
