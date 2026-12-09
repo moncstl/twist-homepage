@@ -38,6 +38,23 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .extra{color:var(--text);font-size:.82rem;margin-top:10px;line-height:1.7}
 .extra b{color:var(--accent);font-weight:600}
 .note{color:var(--muted);font-size:.8rem;margin-top:8px}
+.detail{margin-top:12px;border:1px solid var(--accent);border-radius:12px;background:var(--panel);padding:12px 14px}
+.detail .d-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.detail .d-h b{font-size:1rem}
+.detail .d-h button{padding:2px 8px;border-radius:8px;font-size:.8rem}
+.detail .kv{color:var(--muted);font-size:.82rem;line-height:1.7;margin-bottom:8px}
+.detail .kv b{color:var(--text)}
+.detail .sub{font-size:.84rem;font-weight:600;margin:10px 0 4px;color:var(--accent)}
+.detail .sub span{color:var(--muted);font-weight:400;font-size:.76rem;margin-left:4px}
+.detail table{width:100%;border-collapse:collapse;font-size:.8rem}
+.detail th{color:var(--muted);font-weight:500;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line)}
+.detail th:first-child{text-align:left}
+.detail td{padding:3px 6px;text-align:right;border-bottom:1px dashed #232a33;font-variant-numeric:tabular-nums}
+.detail td:first-child{text-align:left}
+.detail .chips{display:flex;flex-wrap:wrap;gap:6px}
+.detail .chip{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:.78rem;color:var(--text)}
+.detail .chip i{color:var(--muted);font-style:normal;font-size:.72rem;margin-left:4px}
+.detail .up{color:#ff8a80}.detail .down{color:#82b1ff}
 </style>
 </head>
 <body>
@@ -56,6 +73,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 
 <div id="tip" class="tip" hidden></div>
 <div id="map" role="img" aria-label="시가총액 히트맵"></div>
+
+<div id="detail" class="detail" hidden></div>
 
 <div class="legend">
   <span>하락</span><span class="bar"></span><span>상승</span>
@@ -82,7 +101,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   var dateSel = document.getElementById('date'), note = document.getElementById('note');
   var sizeNote = document.getElementById('sizeNote');
   var FILES = { sector: 'heatmap_sector.json', theme: 'heatmap_theme.json', stock: 'heatmap_stock.json' };
-  var cache = {}, mode = 'sector', cur = null;
+  var cache = {}, mode = 'sector', cur = null, sortKey = 't';
 
   /* ---------- squarified treemap ---------- */
   function worst(row, w) {
@@ -161,6 +180,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       hd.style.color = ink(d.c);
       hd.textContent = d.n + ' ' + (d.c > 0 ? '+' : '') + d.c + '%';
       el.appendChild(hd);
+      el.addEventListener('click', function () { openDetail(d); });
       map.appendChild(el);
 
       // 섹터 안 종목 타일 (시총 비례)
@@ -248,6 +268,44 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       renderRank();
     });
   });
+
+  /* ---------- 상세 패널 ---------- */
+  function pct(v) { return (v > 0 ? '+' : '') + v + '%'; }
+  function openDetail(d) {
+    var box = document.getElementById('detail');
+    if (!box) return;
+    var cls = function (v) { return v > 0 ? 'up' : (v < 0 ? 'down' : ''); };
+    var h = '<div class="d-h"><b>' + d.n + (d.id ? ' <span style="color:var(--muted);font-size:.75rem">업종 ' + d.id + '</span>' : '') + '</b>' +
+            '<button type="button" id="dClose">닫기 ✕</button></div>';
+    h += '<div class="kv">등락 <b class="' + cls(d.c) + '">' + pct(d.c) + '</b> (시총가중) · 단순평균 ' + pct(d.m) +
+         ' · 상승 비율 <b>' + d.b + '%</b> · 회전율 <b>' + d.t + '%</b> · 시총 <b>' + fmt(d.v) + '</b></div>';
+    var stocks = (d.stocks || []).slice(0, 12);
+    if (stocks.length) {
+      h += '<div class="sub">종목<span>시총 상위 ' + stocks.length + '</span></div>' +
+        '<table><thead><tr><th>종목</th><th>등락</th><th>시총</th></tr></thead><tbody>' +
+        stocks.map(function (s) { return '<tr><td>' + s.n + '</td><td class="' + cls(s.c) + '">' + pct(s.c) + '</td><td>' + fmt(s.v) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
+    var etfs = d.etfs || [];
+    if (etfs.length) {
+      h += '<div class="sub">관련 ETF</div><div class="chips">' +
+        etfs.map(function (e) { return '<span class="chip">' + e.n + '<i>' + e.t + (e.m ? ' · ' + e.m : '') + '</i></span>'; }).join('') + '</div>';
+    }
+    var fl = d.fl || [];
+    if (fl.length) {
+      h += '<div class="sub">수급<span>외인·기관 순매수 상위 60위 안에 든 종목만</span></div>' +
+        '<table><thead><tr><th>종목</th><th>외인</th><th>기관</th></tr></thead><tbody>' +
+        fl.map(function (x) {
+          return '<tr><td>' + x.n + '</td><td class="' + cls(x.f) + '">' + (x.f == null ? '—' : (x.f > 0 ? '+' : '') + x.f + '억') +
+            '</td><td class="' + cls(x.i) + '">' + (x.i == null ? '—' : (x.i > 0 ? '+' : '') + x.i + '억') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else {
+      h += '<div class="sub">수급</div><div class="kv">이 기준일의 종목별 수급 자료가 없습니다.</div>';
+    }
+    box.innerHTML = h;
+    box.hidden = false;
+    document.getElementById('dClose').addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
+  }
 
   function load(m) {
     mode = m;
