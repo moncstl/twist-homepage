@@ -3,8 +3,8 @@
 <meta name="description" content="세상을비틀다 비상업 공개 시장 레이더. 국내·미국 시장 해설, 기업 연구, 공식 경제 일정.">
 <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101f30">
 <title>세상을비틀다 · 비상업 시장 레이더</title>
-<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=4">
-<script defer src="noncommercial-home.js?v=2"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=5">
+<script defer src="noncommercial-home.js?v=2"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script><script defer src="home-market-snapshot.js?v=1"></script>
 </head>
 <body class="mv"><a class="skip" href="#screen">본문으로</a>
 <header><div class="top"><div><p class="eyebrow">세상을비틀다</p><strong>시장 레이더</strong></div><span class="top-badge">비상업 공개판</span></div></header>
@@ -13,23 +13,32 @@
 </nav>
 <main id="screen">
 <section id="today" aria-labelledby="today-title"><p class="eyebrow">오늘의 시장</p><h1 id="today-title">시장 한눈에</h1>
-<p class="home-ref" id="public-collection-status" role="status"><span>수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small></p>
+<p class="home-ref" id="public-collection-status" role="status"><span>DB 수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small><small>아래 한국장 수급 기준일은 별도로 표시합니다.</small></p>
 <section class="home-market-charts" aria-labelledby="home-charts-title">
   <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><a href="#market">시장 상세</a></div>
   <p class="chart-meta">적재 데이터로 직접 그린 차트 · 지표별 마지막 관측일 표시</p>
   <div class="chart-grid">
-    <figure><figcaption>원·달러 환율 <small>12/08</small></figcaption><img class="db-plot" src="charts/home-2026-12-09/won-usd.svg" alt="유럽중앙은행 기준환율로 환산한 원·달러 추이" width="320" height="102"><p class="plot-source">ECB 기준환율로 환산</p></figure>
-    <figure><figcaption>미국 10년물 금리 <small>12/08</small></figcaption><img class="db-plot" src="charts/home-2026-12-09/us-ten-year.svg" alt="미 재무부 일별 미국 국채 10년물 금리 추이" width="320" height="102"><p class="plot-source">미국 재무부 일별 금리</p></figure>
+    <figure><figcaption>원·달러 환율 <time data-db-date="won-usd" datetime="2026-12-08">12/08</time></figcaption><img class="db-plot" data-db-chart="won-usd" src="charts/home-2026-12-09/won-usd.svg" alt="유럽중앙은행 기준환율로 환산한 원·달러 추이" width="320" height="102"><p class="plot-source">ECB 기준환율로 환산</p></figure>
+    <figure><figcaption>미국 10년물 금리 <time data-db-date="us-ten-year" datetime="2026-12-08">12/08</time></figcaption><img class="db-plot" data-db-chart="us-ten-year" src="charts/home-2026-12-09/us-ten-year.svg" alt="미 재무부 일별 미국 국채 10년물 금리 추이" width="320" height="102"><p class="plot-source">미국 재무부 일별 금리</p></figure>
   </div>
   <details class="home-flow">
-    <summary>미국 선물 포지션 <span>12/01 기준 · 펼쳐 보기</span></summary>
+    <summary>미국 선물 포지션 <span><time data-db-date="nasdaq-mini-position" datetime="2026-12-01">12/01</time> 기준 · 펼쳐 보기</span></summary>
     <figure class="position-chart">
-      <img class="db-plot" src="charts/home-2026-12-09/nasdaq-mini-position.svg" alt="나스닥 미니 선물 레버리지 펀드 주간 매수 계약과 매도 계약 차이" width="320" height="102" loading="lazy">
+      <img class="db-plot" data-db-chart="nasdaq-mini-position" src="charts/home-2026-12-09/nasdaq-mini-position.svg" alt="나스닥 미니 선물 레버리지 펀드 주간 매수 계약과 매도 계약 차이" width="320" height="102" loading="lazy">
       <figcaption>나스닥 미니 선물 레버리지 펀드 순포지션. <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm">CFTC 주간 보고서</a> 기준이며 미국 주식 일별 수급은 아닙니다.</figcaption>
     </figure>
   </details>
-  <p class="chart-meta market-scope">코스피·나스닥 종합 차트와 한국 수급은 이 화면에 아직 표시하지 않습니다.</p>
+  <p class="chart-meta market-scope">현물 지수 원본 가격 차트는 표시하지 않습니다.</p>
 </section>
+<section class="kr-flow" hidden aria-labelledby="kr-flow-title">
+  <div class="chart-heading"><h2 id="kr-flow-title">한국장 투자자 수급</h2><time></time></div>
+  <div class="flow-chart"></div>
+  <p class="flow-notes"><span class="flow-source-time"></span> · <a href="https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT022">KRX</a> 시장 집계. 막대는 순매수·순매도 강도 구간이며 원본 금액은 아닙니다. 기타법인은 제외했습니다.</p>
+</section>
+<div class="glance" aria-label="누르지 않고 보는 시장과 일정">
+  <article><h2>마감 한 줄 <time id="home-kr-close-date"></time></h2><p id="home-kr-close-note">한국장 마감 수급 확인 중</p><small id="home-us-close">미국 거래일 확인 중</small><a href="market-briefing.html">마감 분석 보기</a></article>
+  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
+</div>
 <section class="site-map" aria-labelledby="site-map-title">
   <h2 id="site-map-title">한눈에 보는 메뉴</h2>
   <div class="tree-grid" id="home-tree">
@@ -39,10 +48,6 @@
     <section aria-labelledby="tree-reports"><h3 id="tree-reports">리포트·영상</h3><ul><li><a href="reports/index.html">우리 리포트</a></li><li><a href="glossary/index.html">그림 용어집</a></li><li><a href="market-detail.html#view/verify/content">영상 허브</a></li></ul></section>
   </div>
 </section>
-<div class="glance" aria-label="누르지 않고 보는 시장과 일정">
-  <article><h2>마감 한 줄 <time datetime="2026-12-08">12월 8일</time></h2><p>한·미 증시는 반등했지만, 미국 소형주는 하락했습니다.</p><a href="market-briefing.html">마감 분석 보기</a></article>
-  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
-</div>
 </section>
 <section id="market" aria-labelledby="market-title"><p class="eyebrow">02 / 시장</p><h1 id="market-title">시세와 시장 흐름</h1><p class="lead">외부 차트와 해설을 구분해서 확인합니다.</p>
 <div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
