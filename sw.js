@@ -9,7 +9,7 @@ const CACHE = 'market-radar-shared-layout-1';  // 트리 셸과 이전 브라우
 const ASSETS = ['./', './index.html', './desktop-dashboard.html', './home-responsive.css?v=1', './desktop-latest.css?v=3', './desktop-market-place.js?v=1', './noncommercial-home.css?v=2', './noncommercial-home.js?v=2', './styles.css', './app.js', './manifest.webmanifest',
                 './data/core.json', './data/search.json', './data/board.json',
                 './v3-original.css', './v3-desk.template.html', './v3-desk-view.js', './v3-desk-view.js?v=shared-layout-1',
-                './market-briefing.html', './public-session-reference.js?v=20261209-briefing', './public-collection-status.js?v=1',
+                './market-briefing.html', './legacy-market-entry.js?v=1', './public-session-reference.js?v=20261209-briefing', './public-collection-status.js?v=1',
                 './v3-home.js?v=shared-layout-1', './v3-public-chart.js', './v3-runtime.js', './v3-public-data.js', './v3-tones.js', './vendor/react.js', './vendor/react-dom.js', './assets/v3-pretendard.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

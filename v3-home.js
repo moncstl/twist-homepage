@@ -31,7 +31,7 @@
   window.V3IndexLink=k=>k==='KOSDAQ'?'https://www.tradingview.com/symbols/KRX-KOSDAQ/':'https://www.tradingview.com/symbols/KRX-KOSPI/';
   const request=async (path,type='json',options)=>{const r=await fetch(path,options);if(!r.ok)throw Error('공개 자료 '+r.status);return r[type]();};
   const optional=p=>request(p).catch(()=>undefined);
-  const legacy=()=>{if(/^#(?:view|story|stock|search|detail)\//.test(location.hash))location.replace('market-detail.html'+location.hash);};
+  const legacy=()=>{if(location.hash==='#view/home')return;if(/^#(?:view|story|stock|search|detail)\//.test(location.hash))location.replace('market-detail.html'+location.hash);};
   legacy();addEventListener('hashchange',legacy);
   async function run(){
     const [core, board, search, desk]=await Promise.all([

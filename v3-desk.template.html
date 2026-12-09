@@ -3,7 +3,7 @@
 
 <div style="position:relative;border-bottom:1px solid var(--ln);background:var(--pn);transition:background .3s ease">
   <header class="radar-header" style="max-width:1440px;margin:0 auto;padding:10px 20px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <a href="#top" aria-label="세상을비틀다 홈" style="display:flex;align-items:center;gap:9px">
+    <a href="index.html" aria-label="세상을비틀다 시장 홈" style="display:flex;align-items:center;gap:9px">
       <span style="width:30px;height:30px;border-radius:9px;background:var(--sel);color:var(--onsel);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M4.5 14.5c4-.5 5.5-5 7.5-5s3.5 4.5 7.5 4"></path></svg></span>
       <span style="display:flex;flex-direction:column;line-height:1.1"><span style="font-size:15px;font-weight:800;letter-spacing:-.03em">세상을비틀다</span><span class="m" style="font-size:9.5px;letter-spacing:.18em;color:var(--i3)">MARKET RADAR</span></span>
     </a>
@@ -40,10 +40,10 @@
 
 <section id="top" aria-label="주요 시세" style="max-width:1440px;margin:0 auto;padding:12px 20px 0;box-sizing:border-box">
 <nav id="home-tree" class="radar-tree" aria-label="전체 메뉴">
-  <div><strong>시장</strong><a href="market-briefing.html">시황 분석</a><a href="#idx">지수 흐름</a><a href="#sector">섹터 흐름</a><a href="#flow">투자자 수급</a></div>
-  <div><strong>종목·ETF</strong><button onClick="{{openPalette}}">종목·ETF 검색</button><a href="#top5">관찰 종목</a><a href="etf-filings.html">ETF 편입 공시</a><a href="market-detail.html#view/market/sources">기업 공시·뉴스</a></div>
+  <div><strong>시장</strong><a href="market-briefing.html">시황 분석</a><a href="#idx">지수 흐름</a><a href="#sector">섹터 흐름</a><a href="#flow">투자자 수급</a><a href="market-detail.html#view/explore/flow">수급·공매도 상세</a><a href="market-detail.html#view/market/global">글로벌 시장·유동성</a></div>
+  <div><strong>종목·ETF</strong><button onClick="{{openPalette}}">종목·ETF 검색</button><a href="#top5">관찰 종목</a><a href="market-detail.html#view/explore/themes">테마 레이더</a><a href="etf-filings.html">ETF 편입 공시</a><a href="market-detail.html#view/market/sources">기업 공시·뉴스</a></div>
   <div><strong>경제 일정</strong><a href="#public-us-calendar">발표 달력</a><a href="reports/market-qa.html">경제지표 가이드</a></div>
-  <div><strong>리포트·영상</strong><a href="reports/index.html">우리 리포트</a><a href="glossary/index.html">그림 용어집</a><a href="market-detail.html#view/verify/content">영상 허브</a><a href="source-guide.html">데이터 출처</a></div>
+  <div><strong>리포트·영상</strong><a href="reports/index.html">우리 리포트</a><a href="glossary/index.html">그림 용어집</a><a href="market-detail.html#view/verify/content">영상 허브</a><a href="source-guide.html">데이터 출처</a><a href="market-detail.html?archive=1#view/home">이전 상황판 기록</a></div>
 </nav>
   <div class="radar-quotes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px">
     <sc-for list="{{quotes}}" as="q">
