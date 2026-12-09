@@ -2631,3 +2631,5 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
 .candle-provider h4{margin:0 0 .35rem}
 .candle-provider-load{min-height:44px;padding:.45rem .8rem;font:inherit;cursor:pointer}
 .candle-provider-view iframe{display:block;width:100%;height:min(525px,72vh);min-height:380px;border:0;margin-top:.55rem}
+
+.candle-stock-events{margin:12px 0;padding:10px 12px;border:1px solid var(--line,#d1d5db);border-radius:10px}.candle-stock-events summary{font-weight:750;cursor:pointer}.candle-stock-events label{display:inline-flex;align-items:center;min-height:36px}.candle-stock-events li{margin:7px 0;overflow-wrap:anywhere}.chart-verified-event{font-weight:800;paint-order:stroke;stroke:var(--surface,#fff);stroke-width:3px}.chart-verified-news{fill:#1e52ca}.chart-verified-holdings{fill:#067b59}
