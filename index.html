@@ -13,7 +13,6 @@
 <title>세상을비틀다 | MARKET RADAR</title>
 <link rel="stylesheet" href="v3-original.css">
 <link rel="stylesheet" href="market-context.css?v=20261207-home-context">
-<link rel="stylesheet" href="reports/market-qa.css">
 <script defer src="vendor/react.js"></script>
 <script defer src="vendor/react-dom.js"></script>
 <script defer src="v3-public-data.js"></script>
@@ -23,37 +22,13 @@
 <script defer src="v3-desk-view.js?v=20261207-analysis"></script>
 <script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
 <script defer src="market-context.js?v=20261207-fed-calendar"></script>
-<script defer src="public-session-reference.js?v=20261207-prior-session"></script>
-<script defer src="public-collection-status.js?v=1"></script>
 <script defer src="v3-public-chart.js?v=20261207-inline-chart"></script>
 <script defer src="v3-home.js?v=20261207-inline-chart"></script>
 <script defer src="public-calendar.js?v=5"></script>
 </head>
 <body>
-<aside id="public-session-reference" hidden aria-label="공개 데이터 기준일" style="max-width:1100px;margin:.5rem auto;padding:.35rem .8rem;line-height:1.6;font-size:13px;overflow-wrap:anywhere">
-  목표 기준일 <strong data-expected></strong> · 기존 종합 분석 <strong data-actual></strong> · <span data-context-status></span>
-</aside>
-<aside id="public-collection-status" aria-label="데이터 수집 상태" role="status" style="max-width:1100px;margin:.5rem auto;padding:.35rem .8rem;line-height:1.6;font-size:13px;overflow-wrap:anywhere">
-  DB 최근 확인 거래일: KRX <strong data-krx>확인 중</strong> · 미국장 참고 범위 <strong data-us>확인 중</strong>
-  <span data-sync></span>
-</aside>
-<nav class="qa-entry" aria-label="시장 분석 메뉴"><a href="reports/market-qa.html">시황 Q&amp;A · 경제지표 가이드</a></nav>
-<section id="latest-market-close" aria-labelledby="latest-market-close-heading" style="max-width:1100px;margin:.8rem auto;padding:.8rem 1rem;border:1px solid #778395;border-radius:.65rem;line-height:1.6;overflow-wrap:anywhere">
-  <h2 id="latest-market-close-heading" style="margin:0 0 .4rem;font-size:1.125rem">최신 마감 분석 · <time datetime="2026-12-08">12월 8일</time></h2>
-  <p style="margin:.3rem 0"><strong>한국과 미국 주식은 반등했지만, 위험 선호가 시장 전체로 퍼졌다고 보긴 이릅니다.</strong> 한국·미국 모두 현지 정규장 기준입니다.</p>
-  <details id="latest-market-close-details">
-  <summary style="min-height:44px;line-height:1.5;padding:.65rem 0;box-sizing:border-box;cursor:pointer">마감 분석 자세히 보기</summary>
-  <ul style="margin:.5rem 0;padding-inline-start:1.25rem">
-    <li><strong>한국:</strong> 코스피와 코스닥이 함께 올랐고, 코스닥 상승률이 코스피보다 <strong>1.15%p</strong> 높았습니다. 지수 비교이며 전 종목의 상승을 의미하지는 않습니다. <a href="https://ecos.bok.or.kr/">한국은행 ECOS</a></li>
-    <li><strong>미국:</strong> 다우·S&amp;P 500·나스닥 종합은 올랐지만 소형주 지수인 러셀 2000은 내렸습니다. 대형주 지수 반등만으로 시장 전반의 회복을 확인하기 어려운 이유입니다. <a href="https://fred.stlouisfed.org/series/DJIA">다우 · FRED</a> · <a href="https://apnews.com/article/6070d27fec8b7d8d78c399395771e57e">미국 지수 마감 · AP</a></li>
-    <li><strong>금리·환율:</strong> 미 국채 2년물 금리가 오르고 10년물은 유지돼, 10년물과 2년물의 금리 차가 전일보다 <strong>4bp</strong> 좁아졌습니다. 유럽중앙은행 기준환율로 환산한 달러당 원화는 약 <strong>0.5%</strong> 높아졌습니다. 국내 장 마감 환율과는 시점이 다릅니다. <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&amp;field_tdr_date_value_month=202612">미 재무부</a> · <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">유럽중앙은행</a></li>
-  </ul>
-  <p style="margin:.4rem 0"><strong>다음 확인:</strong> <a href="https://www.federalreserve.gov/newsevents/2026-december.htm">미 연준 결정</a>은 한국시간 <time datetime="2026-12-10T04:00:00+09:00">12월 10일 04:00</time> 예정입니다. 결정 이후 소형주도 함께 움직이는지, 단기 금리 상승이 이어지는지를 따로 살펴볼 만합니다.</p>
-  <p style="margin:.4rem 0 0;font-size:.875rem">공식 자료와 마감 보도로 확인한 항목만 반영했습니다. 전 종목 수급·섹터·롱숏·AI 시그널은 아래 기존 기준일과 구분됩니다.</p>
-  </details>
-</section>
 <div id="v3-root"><p class="v3-status" role="status">공개 시장 자료를 불러오는 중입니다.</p></div>
-<noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요.</noscript>
+<noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요. <a href="market-briefing.html">시황 분석 보기</a></noscript>
 <aside id="v3-market-context" class="market-context" aria-labelledby="v3-market-context-title" hidden></aside>
 <section id="public-us-calendar" aria-labelledby="public-us-calendar-heading" style="max-width:1100px;margin:1rem auto;padding:1rem 1.25rem;border-top:1px solid #ccd2da;line-height:1.6">
 <h2 id="public-us-calendar-heading">미국 경제 발표 일정</h2>
@@ -71,13 +46,5 @@
 </section>
 </section>
 <footer style="padding:1rem;text-align:center"><a href="source-guide.html">데이터 출처와 공개 범위</a> · <a href="etf-filings.html">ETF 편입 공시 이력</a></footer>
-<script>
-(function () {
-  const details = document.getElementById('latest-market-close-details');
-  const mobile = window.matchMedia('(max-width: 780px)');
-  function setInitialDisclosure() { details.open = !mobile.matches; }
-  setInitialDisclosure();
-}());
-</script>
 </body>
 </html>

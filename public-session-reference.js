@@ -45,4 +45,9 @@
     banner.hidden=false;
   }
   window.V3SessionReference={prior,render};
+  if (document.getElementById('public-session-reference')?.hasAttribute?.('data-standalone')) {
+    fetch(new URL('data/core.json', document.baseURI),{credentials:'omit',redirect:'error'})
+      .then(response=>{if(!response.ok)throw Error('reference unavailable');return response.json()})
+      .then(core=>render(core.meta),()=>render(null));
+  }
 })();
