@@ -30,5 +30,20 @@
   .then(o=>{if(!Array.isArray(o.search_index)||o.search_index.length>50000)throw Error();data=o.search_index.filter(x=>typeof x?.n==='string'&&x.n.length<100&&typeof x.t==='string'&&/^[\w.-]{1,22}$/.test(x.t));lookup()})
   .catch(()=>{count.textContent='공개 검색 자료를 불러오지 못했습니다.';});
  }
+ function showNext(){
+  const event=window.V3OfficialCalendar;
+  const slot=document.getElementById('home-next-release');if(!slot)return;
+  const instant=event?.nextAt?new Date(event.nextAt):null;
+  if(!(instant&&Number.isFinite(instant.getTime())&&instant.getTime()>=Date.now()&&event.status==='upcoming'&&['Fed','BEA','BLS'].includes(event.nextSource))){
+   slot.textContent='일정표에서 공식 발표를 확인하세요.';return;
+  }
+  const when=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(instant);
+  const name=String(event.nextTitle||'').slice(0,100);
+  const issuer={Fed:'미 연준',BEA:'미 경제분석국',BLS:'미 노동통계국'}[event.nextSource];
+  const details=/press conference/i.test(name)?'기자회견':/minutes/i.test(name)?'의사록':/fomc statement|interest.rate decision/i.test(name)?'금리 결정':/consumer price/i.test(name)?'소비자물가':name;
+  slot.textContent=when+' KST · '+issuer+(details?' '+details:'');
+ }
+ document.addEventListener('v3:context',showNext);
+ window.setTimeout(()=>{if(!window.V3OfficialCalendar)showNext();},4500);
  window.addEventListener('hashchange',screen);q.addEventListener('input',()=>{lookup();load()});screen();
 })();
