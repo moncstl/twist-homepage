@@ -2,23 +2,24 @@
 <div data-theme="{{theme}}" data-density="{{density}}" style="min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo',system-ui,sans-serif;font-size:14px;line-height:1.45;letter-spacing:-0.005em;transition:background .3s ease,color .3s ease">
 
 <div style="position:relative;border-bottom:1px solid var(--ln);background:var(--pn);transition:background .3s ease">
-  <header style="max-width:1440px;margin:0 auto;padding:10px 20px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <header class="radar-header" style="max-width:1440px;margin:0 auto;padding:10px 20px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <a href="#top" aria-label="세상을비틀다 홈" style="display:flex;align-items:center;gap:9px">
       <span style="width:30px;height:30px;border-radius:9px;background:var(--sel);color:var(--onsel);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M4.5 14.5c4-.5 5.5-5 7.5-5s3.5 4.5 7.5 4"></path></svg></span>
       <span style="display:flex;flex-direction:column;line-height:1.1"><span style="font-size:15px;font-weight:800;letter-spacing:-.03em">세상을비틀다</span><span class="m" style="font-size:9.5px;letter-spacing:.18em;color:var(--i3)">MARKET RADAR</span></span>
     </a>
-    <nav aria-label="주요 메뉴" style="display:flex;gap:2px;margin-left:8px">
+    <nav class="radar-primary" aria-label="주요 메뉴" style="display:flex;gap:2px;margin-left:8px">
       <sc-for list="{{navTabs}}" as="t">
         <button onClick="{{t.pick}}" aria-current="{{t.cur}}" class="hv" style="position:relative;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:{{t.fw}};color:{{t.col}}">{{t.label}}<sc-if value="{{t.badge}}"><span class="m" style="margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--sel);color:var(--onsel);font-size:10.5px">{{t.badgeN}}</span></sc-if><span style="position:absolute;left:10px;right:10px;bottom:-11px;height:2px;border-radius:1px;background:{{t.bar}}"></span></button>
       </sc-for>
       <a class="v3-market-briefing-link hv" href="market-briefing.html" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:36px;white-space:nowrap;font-weight:700;border-radius:8px">시황 분석</a>
       <a class="v3-our-reports-link hv" href="reports/index.html" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:36px;white-space:nowrap;font-weight:700;border-radius:8px">우리 리포트</a>
     </nav>
-    <div style="flex:1 1 8px"></div>
-    <button class="hv" onClick="{{openPalette}}" aria-label="검색 열기" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;border-radius:9px;border:1px solid var(--ln);min-width:220px;color:var(--i3);font-size:13px">
+    <a class="radar-tree-jump hv" href="#home-tree">전체 메뉴</a>
+    <div class="radar-spacer" style="flex:1 1 8px"></div>
+    <button class="hv radar-search" onClick="{{openPalette}}" aria-label="검색 열기" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;border-radius:9px;border:1px solid var(--ln);min-width:220px;color:var(--i3);font-size:13px">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex:1;text-align:left">종목·업종·일정 검색</span>
     </button>
-    <button class="hv" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" aria-label="데이터 기준 시점과 점검 항목" style="display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:var(--wnf)"></span><span class="m v3-snapshot" title="{{ui.snapshot}}">{{ui.shortSnapshot}}</span><span style="color:var(--i3)">· 점검 {{checkN}}</span></button>
+    <button class="hv" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" aria-label="데이터 기준 시점과 점검 항목" style="display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:var(--wnf)"></span><span class="m v3-snapshot" title="{{ui.snapshot}}">분석 {{ui.shortSnapshot}}</span><span style="color:var(--i3)">· 점검 {{checkN}}</span></button>
     <div role="group" aria-label="행 간격" style="display:flex;padding:2px;border-radius:9px;border:1px solid var(--ln)">
       <sc-for list="{{densBtns}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{t.bg}};color:{{t.col}};transition:background .2s,color .2s">{{t.label}}</button></sc-for>
     </div>
@@ -38,7 +39,13 @@
 </div>
 
 <section id="top" aria-label="주요 시세" style="max-width:1440px;margin:0 auto;padding:12px 20px 0;box-sizing:border-box">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px">
+<nav id="home-tree" class="radar-tree" aria-label="전체 메뉴">
+  <div><strong>시장</strong><a href="market-briefing.html">시황 분석</a><a href="#idx">지수 흐름</a><a href="#sector">섹터 흐름</a><a href="#flow">투자자 수급</a></div>
+  <div><strong>종목·ETF</strong><button onClick="{{openPalette}}">종목·ETF 검색</button><a href="#top5">관찰 종목</a><a href="etf-filings.html">ETF 편입 공시</a><a href="market-detail.html#view/market/sources">기업 공시·뉴스</a></div>
+  <div><strong>경제 일정</strong><a href="#public-us-calendar">발표 달력</a><a href="reports/market-qa.html">경제지표 가이드</a></div>
+  <div><strong>리포트·영상</strong><a href="reports/index.html">우리 리포트</a><a href="glossary/index.html">그림 용어집</a><a href="market-detail.html#view/verify/content">영상 허브</a><a href="source-guide.html">데이터 출처</a></div>
+</nav>
+  <div class="radar-quotes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px">
     <sc-for list="{{quotes}}" as="q">
       <button onClick="{{q.pick}}" class="pn hv" aria-pressed="{{q.on}}" style="text-align:left;padding:10px 12px;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:3px 8px;align-items:baseline;border-color:{{q.bd}}">
         <span style="grid-column:1 / 3;display:flex;justify-content:space-between;gap:6px"><span class="lb" style="min-width:0;white-space:nowrap">{{q.k}}</span><span class="m v3-quote-time" title="{{q.fullAt}}" style="font-size:10.5px;color:var(--i3)">{{q.at}}</span></span>
@@ -267,8 +274,8 @@
       </div>
     </div>
     <div style="overflow-x:auto">
-      <div style="min-width:1080px">
-        <div class="lb" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;padding-right:var(--hp)">
+      <div class="radar-ranking" style="min-width:1080px">
+        <div class="lb radar-ranking-head" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;padding-right:var(--hp)">
           <div style="display:grid;grid-template-columns:24px minmax(0,1.05fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 96px 86px 136px;column-gap:14px;align-items:end;padding:8px 0 8px var(--hp)">
             <span>#</span><span>종목</span><span style="text-align:right">현재가 · 등락</span><span>가격 위치 · 손절 ─ 진입대 ─ 목표</span><span style="text-align:center">현재가 → 손절 ↔ 현재가 → 목표</span><span style="text-align:right">손익비 · 현재가</span><span style="text-align:right">1차 진입가까지</span><span>액션</span>
           </div>
@@ -277,7 +284,7 @@
         <sc-for list="{{rows}}" as="r">
           <div style="border-top:1px solid var(--ln);background:{{r.rowBg}}">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;padding-right:var(--hp)">
-              <button class="hv" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="display:grid;grid-template-columns:24px minmax(0,1.05fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 96px 86px 136px;column-gap:14px;align-items:center;padding:var(--rp) 0 var(--rp) var(--hp);text-align:left;width:100%">
+              <button class="hv radar-ranking-row" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="display:grid;grid-template-columns:24px minmax(0,1.05fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 96px 86px 136px;column-gap:14px;align-items:center;padding:var(--rp) 0 var(--rp) var(--hp);text-align:left;width:100%">
                 <span class="n" style="font-size:12px;color:var(--i3)">{{r.rank}}</span>
                 <span style="min-width:0"><span style="display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:750"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex:none;color:var(--i3);transform:{{r.chev}};transition:transform .25s"><path d="m6 9 6 6 6-6"></path></svg></span><span class="m" style="font-size:10.5px;color:var(--i3)">{{r.sec}} · {{r.code}} · 점수 {{r.score}}</span></span>
                 <span class="n" style="text-align:right"><span style="display:block;font-size:14.5px;font-weight:650">{{r.pxT}}</span><span style="font-size:12px;font-weight:700;color:{{r.chgCol}}">{{r.chgT}}</span></span>
@@ -423,7 +430,7 @@
   <div style="position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 0">
     <button aria-label="검색 닫기" onClick="{{closePalette}}" style="position:absolute;inset:0;background:var(--scrim);cursor:default;animation:fade .2s ease both"></button>
     <div role="dialog" aria-label="검색" style="position:relative;width:min(600px,100%);border-radius:14px;background:var(--pn);border:1px solid var(--ln2);box-shadow:0 30px 70px -20px rgba(0,0,0,.45);overflow:hidden;animation:in .2s ease both">
-      <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색어</span><input ref="{{setInput}}" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onKey}}" placeholder="종목 · 업종 · 테마 · 일정 — 예: 반도체, HD현대, ISM" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--ink)"><span class="m" style="font-size:10.5px;padding:2px 6px;border-radius:5px;border:1px solid var(--ln2);color:var(--i3)">ESC</span></label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색어</span><input ref="{{setInput}}" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onKey}}" placeholder="종목 · 업종 · 테마 · 일정 — 예: 반도체, HD현대, ISM" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--ink)"></label><button class="radar-close-search hv" onClick="{{closePalette}}" aria-label="검색 창 닫기">닫기</button>
       <div style="max-height:min(420px,60vh);overflow:auto;padding:6px">
         <sc-for list="{{results}}" as="x">
           <sc-if value="{{x.head}}"><p class="lb" style="margin:8px 10px 3px">{{x.g}}</p></sc-if>

@@ -2,7 +2,7 @@ window.V3Desk = class extends window.V3Logic {
   constructor(...a) {
     super(...a);
     this.state = { theme: 'light', density: 'comfy', idx: 'KOSPI', hi: -1, rail: true, sortKey: 'score', open: '', stars: {}, scoreTab: 'picks', secTab: 'inflow', flowMk: 'KOSPI',
-      story: '0', vote: '', palette: false, q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: location.hash==='#verify'?3:0, board: false, dataOpen: false };
+      story: '0', vote: '', palette: location.hash==='#search', q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: location.hash==='#verify'?3:0, board: false, dataOpen: false };
   }
   componentDidMount() { this.applyPreferences(); this.shortcut = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openPal(); } }; window.addEventListener('keydown', this.shortcut); this.tick = setInterval(() => this.setState(s => ({ now: Math.floor(Date.now() / 1000) })), 1000); }
   componentWillUnmount() { window.removeEventListener('keydown', this.shortcut); clearInterval(this.tick); clearTimeout(this.tt); }

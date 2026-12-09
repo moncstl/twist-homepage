@@ -29,15 +29,14 @@
     };
   };
   window.V3IndexLink=k=>k==='KOSDAQ'?'https://www.tradingview.com/symbols/KRX-KOSDAQ/':'https://www.tradingview.com/symbols/KRX-KOSPI/';
-  const mq=matchMedia('(max-width: 780px)');
-  const request=async (path,type='json')=>{const r=await fetch(path);if(!r.ok)throw Error('공개 자료 '+r.status);return r[type]();};
+  const request=async (path,type='json',options)=>{const r=await fetch(path,options);if(!r.ok)throw Error('공개 자료 '+r.status);return r[type]();};
   const optional=p=>request(p).catch(()=>undefined);
   const legacy=()=>{if(/^#(?:view|story|stock|search|detail)\//.test(location.hash))location.replace('market-detail.html'+location.hash);};
   legacy();addEventListener('hashchange',legacy);
   async function run(){
-    const [core, board, search, desk,mobile]=await Promise.all([
+    const [core, board, search, desk]=await Promise.all([
       request('data/core.json'),optional('data/board.json'),optional('data/search.json'),
-      request('v3-desk.template.html','text'),request('v3-mobile.template.html','text')
+      request('v3-desk.template.html','text',{cache:'no-cache'})
     ]);
     const story=/^stories\/\d{4}-\d{2}-\d{2}$/.test(core.story_ref||'')?await optional('data/'+core.story_ref+'.json'):undefined;
     window.V3SessionReference?.render(core.meta);
@@ -70,14 +69,22 @@
     const withPublicChart = render => scope => render({
       ...adaptChart(scope), phones:scope.phones?.map(adaptChart),mountMarketChart:window.V3MountPublicMarketChart,mountIndexDirection:window.V3MountIndexDirection
     });
-    const ds=withPublicChart(V3Template(desk)), ms=withPublicChart(V3Template(mobile));
-    const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;
-    const draw=()=>{
-      const mobile=mq.matches&&!location.pathname.endsWith('/desktop-dashboard.html');
-      const page=h(mobile?V3Mobile:V3Desk,{data,template:mobile?ms:ds});
-      if(root) root.render(page);else ReactDOM.render(page,el);
+    const anchorAliases={today:'top',market:'idx',calendar:'public-us-calendar',more:'home-tree'};
+    const locate=()=>{
+      const key=location.hash.slice(1);
+      if(key==='search'){const trigger=el.querySelector('.radar-search');if(!el.querySelector('[role=dialog][aria-label=검색]'))trigger?.click();return;}
+      const target=document.getElementById(anchorAliases[key]||key);
+      if(target)target.scrollIntoView({block:'start'});
     };
-    mq.addEventListener('change',draw);draw();
+    const template=withPublicChart(V3Template(desk));
+    const page=h(V3Desk,{data,template});
+    const ready=new MutationObserver(()=>{
+      if(!el.querySelector('#top'))return;
+      ready.disconnect();requestAnimationFrame(locate);
+    });
+    ready.observe(el,{childList:true,subtree:true});
+    if(ReactDOM.createRoot) ReactDOM.createRoot(el).render(page);else ReactDOM.render(page,el);
+    addEventListener('hashchange',locate);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   }
   run().catch(err=>{console.error(err); const p=document.createElement('p');p.className='v3-status';p.setAttribute('role','alert');p.textContent='공개 시장 자료를 읽지 못했습니다. 잠시 후 새로고침해 주세요.';el.replaceChildren(p);});

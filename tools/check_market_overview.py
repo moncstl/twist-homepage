@@ -9,3 +9,6 @@ for name in ('index.html','desktop-dashboard.html'):
  inner,right=start.split('<!-- market-overview:end -->',1)
  if '--sync' in sys.argv:p.write_text(left+'<!-- market-overview:start -->\n'+fragment+'<!-- market-overview:end -->'+right)
  elif inner!=fragment:raise SystemExit(f'Shared overview differs: {name}')
+
+if (root/'index.html').read_bytes()!=(root/'desktop-dashboard.html').read_bytes():
+ raise SystemExit('Home entry points must use the same dashboard')
