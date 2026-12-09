@@ -30,6 +30,7 @@
   }
   function safeLink(url) {
     if(typeof url !== 'string' || !url) return undefined;
+    if(url === 'reports/index.html') return url;
     if(/^#[\w/-]+$/.test(url) || /^market-detail\.html#[\w/%?=.&-]+$/.test(url)) return url;
     try {const u=new URL(url); return u.protocol === 'https:' && !u.username && !u.password ? u.href : undefined;} catch {return undefined;}
   }
