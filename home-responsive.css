@@ -39,3 +39,6 @@
 .radar-close-search{position:absolute;right:7px;top:4px;min-height:40px;min-width:44px;border-radius:7px;color:var(--i2);background:var(--pn)}
 [role=dialog][aria-label="검색"] label{padding-right:57px!important}
 @media(max-width:780px){.radar-tree-jump{min-height:44px}}
+.chart-destinations{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.chart-destinations a{display:inline-flex;align-items:center;min-height:36px}
+@media(max-width:780px){.chart-heading:has(.chart-destinations){flex-wrap:wrap;gap:0}.chart-destinations a{min-height:44px}}
