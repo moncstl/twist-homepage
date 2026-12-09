@@ -102,6 +102,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var showMA = true, DPR = Math.min(window.devicePixelRatio || 1, 2);
   var data = null, macro = [], news = [], videos = [], reports = [], sector = [], theme = [], indices = [];
   var markerHits = [];
+  var view = { lo: 0, hi: 0 };
 
   /* ---------- 칩 ---------- */
   LAYERS.forEach(function (l) {
@@ -146,10 +147,15 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 
     var rows = data.rows, padL = 8, padR = 58, padT = 26, padB = 30;
     var iw = w - padL - padR, ih = h - padT - padB;
+    var nAll = rows.length;
+    if (!view.hi || view.hi > nAll - 1) { view.lo = 0; view.hi = nAll - 1; }
+    var i0 = Math.max(0, Math.floor(view.lo)), i1 = Math.min(nAll - 1, Math.ceil(view.hi));
+    if (i1 - i0 < 5) { i0 = Math.max(0, Math.min(i0, nAll - 6)); i1 = Math.min(nAll - 1, i0 + 5); }
+    view.lo = i0; view.hi = i1;
     var hi = -Infinity, lo = Infinity;
-    rows.forEach(function (r) { hi = Math.max(hi, r[2]); lo = Math.min(lo, r[3]); });
+    for (var q = i0; q <= i1; q++) { hi = Math.max(hi, rows[q][2]); lo = Math.min(lo, rows[q][3]); }
     var span = (hi - lo) || 1; hi += span * 0.06; lo -= span * 0.06;
-    var x = function (i) { return padL + (rows.length <= 1 ? 0 : (iw * i) / (rows.length - 1)); };
+    var x = function (i) { return padL + (i1 <= i0 ? 0 : (iw * (i - i0)) / (i1 - i0)); };
     var y = function (v) { return padT + ih * (1 - (v - lo) / (hi - lo)); };
     var idx = dateIdx(rows);
 
@@ -164,7 +170,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     // 지수 오버레이(정규화)
     [['kospi', 'KOSPI'], ['kosdaq', 'KOSDAQ']].forEach(function (p) {
       if (!show[p[0]]) return;
-      var series = indices.filter(function (r) { return String(r.m).toUpperCase().indexOf(p[1]) >= 0 && idx[r.d] != null; });
+      var series = indices.filter(function (r) { return String(r.m).toUpperCase().indexOf(p[1]) >= 0 && idx[r.d] != null && idx[r.d] >= i0 && idx[r.d] <= i1; });
       if (series.length < 2) return;
       var vals = series.map(function (r) { return Number(r.c); });
       var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
@@ -180,25 +186,26 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     });
 
     // 캔들
-    var bw = Math.max(1.5, Math.min(7, iw / rows.length * 0.62));
-    rows.forEach(function (r, i) {
-      var up = r[4] >= r[1];
+    var bw = Math.max(1.2, Math.min(9, iw / Math.max(1, i1 - i0) * 0.62));
+    for (var i = i0; i <= i1; i++) {
+      var r = rows[i], up = r[4] >= r[1];
       ctx.strokeStyle = ctx.fillStyle = up ? '#ff928e' : '#8fb8ff';
       var xi = x(i);
       ctx.beginPath(); ctx.moveTo(xi, y(r[2])); ctx.lineTo(xi, y(r[3])); ctx.stroke();
       var y1 = y(r[1]), y2 = y(r[4]);
       ctx.fillRect(xi - bw / 2, Math.min(y1, y2), bw, Math.max(1, Math.abs(y2 - y1)));
-    });
+    }
 
     // 이동평균
     if (showMA) {
       [[20, '#ffd479'], [60, '#b58cff']].forEach(function (p) {
         var arr = sma(rows, p[0]); ctx.strokeStyle = p[1]; ctx.lineWidth = 1.4; ctx.beginPath();
         var started = false;
-        arr.forEach(function (v, i) {
-          if (v == null) return;
-          if (!started) { ctx.moveTo(x(i), y(v)); started = true; } else ctx.lineTo(x(i), y(v));
-        });
+        for (var mi = i0; mi <= i1; mi++) {
+          var v = arr[mi];
+          if (v == null) continue;
+          if (!started) { ctx.moveTo(x(mi), y(v)); started = true; } else ctx.lineTo(x(mi), y(v));
+        }
         ctx.stroke(); ctx.lineWidth = 1;
       });
     }
@@ -207,7 +214,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     if (show.firm && data.events) {
       var seen = {};
       data.events.forEach(function (e) {
-        var i = idx[e.d]; if (i == null) { return; }
+        var i = idx[e.d]; if (i == null || i < i0 || i > i1) { return; }
         var key = e.d + '|' + klabel(e.k); if (seen[key]) return; seen[key] = 1;
         var xi = x(i);
         ctx.strokeStyle = kcolor(e.k); ctx.setLineDash([3, 3]);
@@ -223,7 +230,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       if (!show[layer] || !items || !items.length) return;
       var seen2 = {};
       items.forEach(function (it) {
-        var i = idx[it.d]; if (i == null) return;
+        var i = idx[it.d]; if (i == null || i < i0 || i > i1) return;
         if (seen2[it.d]) return; seen2[it.d] = 1;
         var xi = x(i);
         ctx.fillStyle = color;
@@ -240,7 +247,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     // 아래쪽: 경제지표(삼각형) · 섹터(막대) · 테마(점선)
     if (show.macro && macro.length) {
       macro.forEach(function (m) {
-        var i = idx[m.d]; if (i == null) return;
+        var i = idx[m.d]; if (i == null || i < i0 || i > i1) return;
         var xi = x(i), imp = Number(m.i) || 1;
         var hgt = imp >= 3 ? 10 : imp === 2 ? 7 : 5;
         ctx.fillStyle = '#f0a35e';
@@ -250,7 +257,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     }
     if (show.sector && sector.length) {
       sector.forEach(function (s) {
-        var i = idx[s.d]; if (i == null) return;
+        var i = idx[s.d]; if (i == null || i < i0 || i > i1) return;
         var xi = x(i);
         ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(xi, padT + ih - 2); ctx.lineTo(xi, padT + ih - 10); ctx.stroke(); ctx.lineWidth = 1;
@@ -269,10 +276,19 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       });
     }
 
+    ctx.fillStyle = '#9aa5b1'; ctx.font = '10px system-ui';
+    for (var t = 0; t <= 4; t++) {
+      var ii = Math.round(i0 + (i1 - i0) * t / 4);
+      ctx.textAlign = t === 0 ? 'left' : (t === 4 ? 'right' : 'center');
+      ctx.fillText(rows[ii][0].slice(5), x(ii), h - 10);
+    }
+    ctx.textAlign = 'left';
+
     var last = rows[rows.length - 1];
-    legend.innerHTML = '<span>기준 <b>' + last[0] + '</b></span>'
+    legend.innerHTML = '<span>보는 구간 <b>' + rows[i0][0] + ' ~ ' + rows[i1][0] + '</b></span>'
+      + '<span>기준 <b>' + last[0] + '</b></span>'
       + '<span>종가 <b>' + Number(last[4]).toLocaleString() + '</b></span>'
-      + '<span>거래일 <b>' + rows.length + '</b></span>';
+      + '<span>보이는 봉 <b>' + (i1 - i0 + 1) + ' / ' + rows.length + '</b></span>';
   }
 
   /* ---------- 타임라인 ---------- */
@@ -313,6 +329,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     getJSON('data/daily/' + code + '.json').then(function (j) {
       if (!j || !j.rows) { note.textContent = '이 종목의 일봉 파일이 아직 없습니다(코드 ' + code + ').'; data = null; draw(); return; }
       data = j;
+      view.lo = 0; view.hi = j.rows.length - 1;
       return Promise.all([
         getJSON('data/daily/macro.json'), getJSON('data/daily/news/' + code + '.json'),
         getJSON('data/daily/videos.json'), getJSON('data/daily/reports.json'),
@@ -355,6 +372,70 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     tip.hidden = false;
   });
   canvas.addEventListener('mouseleave', function () { tip.hidden = true; });
+
+  /* ---------- 확대·이동 ---------- */
+  function setView(a, b) {
+    if (!data) return;
+    var n = data.rows.length, minSpan = Math.min(20, Math.max(5, n - 1));
+    var lo2 = Math.round(a), hi2 = Math.round(b);
+    if (hi2 - lo2 < minSpan) hi2 = lo2 + minSpan;
+    if (lo2 < 0) { hi2 -= lo2; lo2 = 0; }
+    if (hi2 > n - 1) { lo2 -= (hi2 - (n - 1)); hi2 = n - 1; }
+    view.lo = Math.max(0, lo2); view.hi = Math.min(n - 1, hi2);
+    draw();
+  }
+  canvas.addEventListener('wheel', function (e) {
+    if (!data) return;
+    e.preventDefault();
+    var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left;
+    var iw2 = canvas.clientWidth - 8 - 58;
+    var frac = Math.min(1, Math.max(0, (mx - 8) / (iw2 || 1)));
+    var span2 = view.hi - view.lo, at = view.lo + span2 * frac;
+    var factor = e.deltaY > 0 ? 1.22 : 0.82;
+    var ns = Math.max(20, Math.min(data.rows.length - 1, Math.round(span2 * factor)));
+    setView(at - ns * frac, at - ns * frac + ns);
+  }, { passive: false });
+
+  var ptrs = {}, lastMid = null, lastDist = 0;
+  function ptrList() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!data) return;
+    canvas.setPointerCapture(e.pointerId);
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    canvas.style.cursor = 'grabbing';
+    lastMid = null; lastDist = 0;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId] || !data) return;
+    var prev = ptrs[e.pointerId];
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var list = ptrList();
+    var iw3 = canvas.clientWidth - 8 - 58;
+    if (list.length === 1) {
+      var span3 = view.hi - view.lo;
+      var shift = Math.round(-(e.clientX - prev.x) / (iw3 || 1) * span3);
+      if (shift) setView(view.lo + shift, view.hi + shift);
+    } else if (list.length >= 2) {
+      var a = list[0], b = list[1];
+      var mid = (a.x + b.x) / 2, dist = Math.abs(a.x - b.x) || 1;
+      if (lastMid != null && lastDist) {
+        var span4 = view.hi - view.lo;
+        var ns4 = Math.max(20, Math.min(data.rows.length - 1, Math.round(span4 * (lastDist / dist))));
+        var iw4 = canvas.clientWidth - 8 - 58;
+        var frac4 = Math.min(1, Math.max(0, (mid - 8) / (iw4 || 1)));
+        var at4 = view.lo + span4 * frac4;
+        setView(at4 - ns4 * frac4, at4 - ns4 * frac4 + ns4);
+      }
+      lastMid = mid; lastDist = dist;
+    }
+  });
+  function ptrEnd(e) {
+    if (ptrs[e.pointerId]) delete ptrs[e.pointerId];
+    if (!ptrList().length) canvas.style.cursor = 'grab';
+    lastMid = null; lastDist = 0;
+  }
+  canvas.addEventListener('pointerup', ptrEnd);
+  canvas.addEventListener('pointercancel', ptrEnd);
 
   window.addEventListener('resize', fit);
   fit();
