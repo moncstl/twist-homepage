@@ -20,18 +20,24 @@
 <script defer src="v3-tones.js"></script>
 <script defer src="locale.js?v=3"></script>
 <script defer src="v3-runtime.js"></script>
-<script defer src="v3-desk-view.js?v=20261207-analysis"></script>
-<script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
+<script defer src="v3-desk-view.js?v=shared-layout-1"></script>
 <script defer src="market-context.js?v=20261207-fed-calendar"></script>
 <script defer src="v3-public-chart.js?v=20261209-opt-in"></script>
-<script defer src="v3-home.js?v=20261209-db-index"></script>
-<script defer src="public-calendar.js?v=6"></script>
-<script defer src="public-collection-status.js?v=2"></script><script defer src="home-market-snapshot.js?v=2"></script><script defer src="desktop-market-place.js?v=1"></script><link rel="stylesheet" href="db-index-direction.css?v=1"><script defer src="db-index-direction.js?v=1"></script><link rel="stylesheet" href="market-overview.css?v=1"></head>
-<body>
-<section class="desktop-latest" id="desktop-latest" aria-label="최신 시장 자료" hidden><header class="desktop-switch"><strong>최신 시장 자료</strong> · <a href="./?view=mobile">모바일 화면으로 보기</a></header><!-- market-overview:start -->
+<script defer src="v3-home.js?v=shared-layout-1"></script>
+<link rel="stylesheet" href="public-calendar-grid.css?v=1"><script defer src="public-calendar-grid.js?v=1"></script><script defer src="public-calendar.js?v=7"></script>
+<script defer src="public-collection-status.js?v=2"></script><script defer src="home-market-snapshot.js?v=2"></script><script defer src="desktop-market-place.js?v=1"></script><link rel="stylesheet" href="db-index-direction.css?v=1"><script defer src="db-index-direction.js?v=1"></script><link rel="stylesheet" href="market-overview.css?v=1"><link rel="stylesheet" href="home-responsive.css?v=1"></head>
+<body class="shared-market-home">
+<section class="desktop-latest" id="desktop-latest" aria-label="최신 시장 자료" hidden><header class="desktop-switch"><strong>최신 시장 자료</strong></header><!-- market-overview:start -->
 <p class="home-ref" id="public-collection-status" role="status"><span>DB 수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small><small>아래 한국장 수급 기준일은 별도로 표시합니다.</small></p>
+<div class="market-overview-scan">
+<div class="glance desktop-market-close" aria-label="마감 요약">
+  <article><h2>마감 한 줄 <time id="home-kr-close-date"></time></h2><p id="home-kr-close-note">한국장 마감 수급 확인 중</p><small id="home-us-close">미국 거래일 확인 중</small><a href="market-briefing.html">마감 분석 보기</a></article>
+</div>
+<aside class="desktop-next-release" aria-labelledby="desktop-next-release-title"><h2 id="desktop-next-release-title">다음 공식 발표</h2><p id="home-next-release">공식 일정 확인 중</p><a href="#public-us-calendar">경제 일정 보기</a></aside>
+</div>
+<section class="db-index-direction home-index-overview" data-public-db-index aria-label="국내 지수 흐름"><p>확정 지수 자료 확인 중</p></section>
 <section class="home-market-charts" aria-labelledby="home-charts-title">
-  <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><a href="market-detail.html">시장 상세</a></div>
+  <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><nav class="chart-destinations" aria-label="시장 자료 더 보기"><a href="#idx">지수 흐름</a><a href="#flow">투자자 수급</a><a href="#sector">섹터 자금이동</a></nav></div>
   <p class="chart-meta">적재 데이터로 직접 그린 차트 · 지표별 마지막 관측일 표시</p>
   <div class="chart-grid">
     <figure><figcaption>원·달러 환율 <time data-db-date="won-usd" datetime="2026-12-08">2026-12-08 기준</time></figcaption><img class="db-plot" data-db-chart="won-usd" src="charts/home-2026-12-09/won-usd.svg" alt="유럽중앙은행 기준환율로 환산한 원·달러 추이" width="320" height="102"><p class="plot-source">ECB 기준환율로 환산</p></figure>
@@ -51,10 +57,6 @@
   <div class="flow-chart"></div>
   <p class="flow-notes"><span class="flow-source-time"></span> · <a href="https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT022">KRX</a> 시장 집계. 막대는 순매수·순매도 강도 구간이며 원본 금액은 아닙니다. 기타법인은 제외했습니다.</p>
 </section>
-<div class="glance desktop-market-close" aria-label="마감 요약">
-  <article><h2>마감 한 줄 <time id="home-kr-close-date"></time></h2><p id="home-kr-close-note">한국장 마감 수급 확인 중</p><small id="home-us-close">미국 거래일 확인 중</small><a href="market-briefing.html">마감 분석 보기</a></article>
-</div>
-<aside class="desktop-next-release" aria-labelledby="desktop-next-release-title"><h2 id="desktop-next-release-title">다음 공식 발표</h2><p id="home-next-release">공식 일정 확인 중</p><a href="#public-us-calendar">경제 일정 보기</a></aside>
 <!-- market-overview:end -->
 </section>
 <aside class="archive-caution" id="archive-caution" hidden>아래의 기존 분석은 각 카드에 표시된 기준일의 자료입니다.</aside>

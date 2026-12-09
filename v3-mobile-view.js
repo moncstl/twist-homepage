@@ -107,7 +107,7 @@ window.V3Mobile = class extends window.V3Logic {
 
     const inflow = st.secTab === 'inflow', XM = 3.6;
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
-      return { name: r.name, sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt + ' · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—' : '거래대금 동반 약함 · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
+      return { name: r.name, noSectorHref: !/^\d{1,6}$/.test(r.id), sectorHref: /^\d{1,6}$/.test(r.id) ? 'market-detail.html#detail/sector/'+encodeURIComponent(r.id) : '', sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt + ' · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—' : '거래대금 동반 약함 · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), st: r.st,
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
 

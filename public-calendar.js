@@ -61,6 +61,7 @@
     const summary=document.querySelector('#home-next-release');
     if(!Number.isFinite(latest)){if(summary)summary.textContent='검증된 발표 일정을 가져오지 못했습니다. 공식 일정표를 확인하세요.';return;}
     upcoming.sort((a,b)=>a.timestamp-b.timestamp);
+    window.RadarPublicCalendarGrid?.(panel,upcoming,now);
     for(const {item,timestamp} of upcoming){
       const row=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
       time.dateTime=item.scheduled_at_utc;time.textContent=format.format(timestamp);

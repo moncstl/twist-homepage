@@ -19,3 +19,10 @@
 body.mv #today-title{font-size:var(--market-text-page)}
 body.mv #site-map-title{font-size:var(--market-text-section)}
 .desktop-switch>a{border-radius:var(--market-chip-radius);padding:4px 8px;background:var(--pn2,#e9eff3)}
+
+/* Give current market, event and comparison distinct reading rows. */
+.market-overview-scan{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:8px 0}
+#v3-root .market-overview-scan .desktop-market-close,.market-overview-scan .desktop-market-close{padding:8px 12px;margin:0;border:1px solid var(--ln,#d9e4eb);border-radius:12px}
+#v3-root .market-overview-scan .desktop-next-release,.market-overview-scan .desktop-next-release{margin:0}
+.home-index-overview{margin:8px 0}
+@media(max-width:780px){.market-overview-scan{grid-template-columns:minmax(0,1fr)}}

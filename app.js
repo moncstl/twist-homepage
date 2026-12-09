@@ -1078,40 +1078,23 @@
   var _savedScrollY = 0;
 
   function renderSector(sectorKey) {
-    var sectorName = sectorKey;
-    try { sectorName = decodeURIComponent(sectorKey); } catch (e) {}
-    var matchedStocks = [];
-    Object.keys(DET.stocks || {}).forEach(function (c) {
-      var st = DET.stocks[c];
-      if (st && st.sec === sectorName) matchedStocks.push(st);
-    });
-    var matchedEtfs = [];
-    Object.keys(DET.etfs || {}).forEach(function (ec) {
-      var et = DET.etfs[ec];
-      if (et && Array.isArray(et.sectors) && et.sectors.some(function (x) { return x.n === sectorName; })) {
-        matchedEtfs.push(et);
-      }
-    });
-    var baseDate = (matchedStocks[0] && matchedStocks[0].d) || (matchedEtfs[0] && matchedEtfs[0].d) || '';
-    var h = '<div class="wrap d-wrap"><div class="d-top">'
-      + '<button class="d-back" type="button" data-dback="1">← 돌아가기</button>'
-      + '<div class="d-title"><h2>' + esc(sectorName) + '<span class="code">업종 상세</span></h2>'
-      + '<div class="d-sub">같은 업종 소속 (객체 기준)' + (baseDate ? ' · ' + esc(baseDate) + ' 기준' : '') + '</div></div>'
-      + '</div><div class="d-grid">';
-    h += '<section class="card d-card wide"><h3>소속 종목 <em>' + matchedStocks.length + '종목 · 클릭 시 종목 상세</em></h3><div class="d-chips">';
-    h += matchedStocks.length ? matchedStocks.map(function (st) {
-      return '<a class="d-chip" href="#detail/stock/' + esc(st.c) + '"><b>' + esc(st.n) + '</b>'
-        + '<span>' + (st.px != null ? won(st.px) + '원' : '') + '</span>'
-        + '<em class="' + cls(st.chg) + '">' + pct2(st.chg) + '</em></a>';
-    }).join('') : '<p class="d-hint">해당 업종 소속 종목 데이터가 없습니다.</p>';
-    h += '</div></section>';
-    h += '<section class="card d-card wide"><h3>관련 ETF <em>' + matchedEtfs.length + '개 · 왕복 연결</em></h3><div class="d-chips">';
-    h += matchedEtfs.length ? matchedEtfs.map(function (et) {
-      return '<a class="d-chip" href="#detail/etf/' + esc(et.c) + '"><b>' + esc(et.n) + '</b>'
-        + '<em class="' + cls(et.chg) + '">' + pct2(et.chg) + '</em></a>';
-    }).join('') : '<p class="d-hint">관련 ETF 데이터가 없습니다.</p>';
-    h += '</div></section></div></div>';
-    return h;
+    var master=DATA.master||{}, sectors=master.sectors||{}, instruments=master.instruments||{};
+    var id=Object.hasOwn(sectors,sectorKey) ? sectorKey : Object.keys(sectors).find(function(key){return sectors[key].n===sectorKey;});
+    var sectorName=id ? sectors[id].n : sectorKey;
+    var members=id ? Object.entries(instruments).filter(function(pair){
+      return /^[0-9A-Z]{6}$/.test(pair[0])&&Array.isArray(pair[1])&&String(pair[1][2])===id;
+    }).sort(function(a,b){return String(a[1][0]).localeCompare(String(b[1][0]),'ko')}) : [];
+    var etfs=(id&&window.RadarRelations) ? RadarRelations.groupDetail('sector',id,DATA).get('관련 ETF') : null;
+    var date=id&&(sectors[id].as_of||master.as_of);
+    var h='<div class="wrap d-wrap"><div class="d-top"><button class="d-back" type="button" data-dback>← 돌아가기</button>'
+      +'<div class="d-title"><h2>'+esc(sectorName)+'</h2><p class="d-sub">공개 종목 마스터의 업종 분류'+(date?' · '+esc(date)+' 기준':' · 기준일 미확인')+'</p></div></div>'
+      +'<div class="d-grid"><section class="card d-card wide" data-sector-members><h3>소속 종목 <em>'+members.length+'종목</em></h3><div class="d-chips">';
+    h+=members.length ? members.map(function(row){
+      return '<a class="d-chip" href="#detail/stock/'+encodeURIComponent(row[0])+'"><b>'+esc(row[1][0])+'</b><span>'+esc(row[1][1]||'')+' · '+esc(row[0])+'</span></a>';
+    }).join('') : '<p class="d-hint">공개 종목 마스터에서 이 업종에 해당하는 종목을 확인하지 못했습니다.</p>';
+    h+='</div></section><section class="card d-card wide"><h3>관련 ETF</h3><div class="d-chips">';
+    h+=etfs?.size ? Array.from(etfs.values()).map(function(e){return '<a class="d-chip" href="'+esc(e.href)+'"><b>'+esc(e.name)+'</b></a>';}).join('') : '<p class="d-hint">확인된 ETF 연결이 없습니다.</p>';
+    return h+'</div></section></div></div>';
   }
 
   function focusDetailSection(sec) {
@@ -1160,7 +1143,7 @@
   }
 
   function addRelations(root, kind, code, requested) {
-    if (!window.RadarRelations) return;
+    if (!window.RadarRelations || kind==='sector') return;
     var wrap = root.querySelector('.d-wrap'), head = wrap?.querySelector('.d-top');
     if (!head) return;
     var mount = document.createElement('div');
@@ -1258,7 +1241,7 @@
       var label = kind === 'sector' ? '업종' : '테마';
       html = '<div class="wrap d-wrap"><div class="d-top"><button class="d-back" type="button" data-dback>← 돌아가기</button>'
         + '<div class="d-title"><h2>'+esc(box.n)+'</h2><p class="d-sub">'+label+' · 연결된 종목과 ETF</p></div></div></div>';
-      if (!named && kind === 'sector') html = renderSector(code);
+      if (kind === 'sector') html = renderSector(named?.id || code);
     }
     else { box = (DET.indices || {})[code]; html = box ? renderIndex(box) : detailNotFound(kind, code); }
     if (window.RadarChart) RadarChart.unmount(dRoot);

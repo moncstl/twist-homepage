@@ -30,7 +30,7 @@
     const sectorId = kind==='sector' && Object.hasOwn(m.sectors||{},id) ? id :
       kind==='sector' ? Object.keys(m.sectors||{}).find(k=>m.sectors[k].n===id) : null;
     const name = ({
-      stock:()=>d.stocks?.[id]?.n || m.instruments?.[id]?.[0],
+      stock:()=>m.instruments?.[id]?.[0] || d.stocks?.[id]?.n,
       etf:()=>d.etfs?.[id]?.n,
       sector:()=>m.sectors?.[sectorId]?.n,
       theme:()=>m.themes?.find(x=>String(x.id)===id)?.n,
