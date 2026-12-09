@@ -336,13 +336,12 @@
   }
   const eventKey='radar-event-view-v1';
   function eventControls(key) {
-    const items=window.RadarStockEventTimeline?.list(key)||[];
-    if(!items.length)return '';
-    return '<details class="candle-stock-events" open><summary>'+word('공식 뉴스와 기관 보유','Official news and institutional holdings')+'</summary><div>'+
-      [['news',word('공식 뉴스 마커','Official news markers')],['holdings',word('기관 보유 마커','Institutional holdings markers')]].map(([kind,name])=>
-        '<label><input type="checkbox" data-stock-event-filter="'+kind+'" checked> '+name+'</label>').join(' · ')+
+    if(!window.RadarStockEventTimeline||!(/^(stock|etf|index)-/.test(key)))return '';
+    return '<details class="candle-stock-events" open><summary>'+word('일봉 라벨 · 공시와 매매기법 관찰','Daily labels · Official events and strategy observations')+'</summary><div>'+
+      [['news',word('공식 뉴스 마커','Official news markers')],['holdings',word('기관 보유 마커','Institutional holdings markers')],['dividends',word('배당락','Ex-dividend')],['strategy',word('직전 20거래일 고가 돌파 관찰','Prior 20-session high breakout observation')]].map(([kind,name])=>
+        '<label><input type="checkbox" data-stock-event-filter="'+kind+'"'+(kind==='strategy'?'':' checked')+'> '+name+'</label>').join(' · ')+
       '</div><p>'+word('번호는 해당 날짜 일봉이 확인된 경우에만 표시합니다. 기관 자료의 보유 기준일과 보고서 공개일은 다르며, 거래일이 아닙니다.',
-      'Markers require an exact daily candle. The holdings date and report date are distinct; neither is a transaction date.')+'</p><ol class="candle-stock-event-items"></ol><p class="candle-stock-event-status" role="status"></p></details>';
+      'Markers require an exact daily candle. The holdings date and report date are distinct; neither is a transaction date.')+'</p><ol class="candle-stock-event-items"></ol><p class="candle-strategy-status"></p><p class="candle-stock-event-status" role="status"></p></details>';
   }
   function html(kind, code, market) {
     const key = kind + '-' + String(code);
@@ -448,13 +447,13 @@
       providerView.append(frame);providerButton.textContent=word('외부 차트 닫기','Close external chart');
     });
     const verifiedEvents=window.RadarStockEventTimeline?.list(key)||[];
-    const eventPanel=verifiedEvents.length?find('.candle-stock-events'):null;
+    const eventPanel=window.RadarStockEventTimeline?find('.candle-stock-events'):null;
     const eventFilters=eventPanel?[...eventPanel.querySelectorAll('[data-stock-event-filter]')]:[];
     let eventPrefs={};
     try{eventPrefs=JSON.parse(localStorage.getItem(eventKey)||'{}')||{};}catch{}
     for(const control of eventFilters){
       const category=control.dataset.stockEventFilter;
-      control.checked=eventPrefs[category]!==false;
+      control.checked=category==="strategy"?eventPrefs.strategy===true:eventPrefs[category]!==false;
       control.addEventListener('change',()=>{
         eventPrefs[category]=control.checked;
         try{localStorage.setItem(eventKey,JSON.stringify(eventPrefs));}catch{}
@@ -497,9 +496,26 @@
           .filter(event=>event.index!==null&&eventPrefs[event.category]!==false);
         for(const event of hits){
           const t=document.createElementNS(ns,'text');
-          t.setAttribute('x',String(left+(event.index+.5)*step));t.setAttribute('y',event.category==='holdings'?'29':'15');
+          t.setAttribute('x',String(left+(event.index+.5)*step));t.setAttribute('y',event.category==='holdings'?'29':event.category==='dividends'?'43':'15');
           t.setAttribute('text-anchor','middle');t.setAttribute('class','chart-verified-event chart-verified-'+event.category);
           t.textContent=String(event.number);svg?.append(t);
+        }
+      }
+      const observation=eventPanel?.querySelector('.candle-strategy-status');
+      if(observation){
+        observation.textContent='';
+        if(eventPrefs.strategy===true){
+          const observations=window.RadarStockEventTimeline.observations(series,period);
+          observation.textContent=period!=='daily'?'일봉에서만 표시합니다.':series.length<22?'완전한 일봉 최소 22개가 필요합니다.':
+            '종가가 직전 20거래일 고가를 새로 넘어선 관찰 '+observations.length+'건 · 매수·매도 추천 아님';
+          if(clickGeom&&observations.length){
+            const [left,step]=clickGeom, svg=graph.querySelector('svg');
+            for(const item of observations.slice(-12)){
+              const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent='▲';
+              t.setAttribute('x',String(left+(item.index+.5)*step));t.setAttribute('y','57');
+              t.setAttribute('text-anchor','middle');t.setAttribute('class','chart-verified-event chart-verified-strategy');svg?.append(t);
+            }
+          }
         }
       }
       if (period==='daily' && window.RadarVideoRefs) RadarVideoRefs.stamp(graph,series,clickGeom,fallback?.videoRefs);

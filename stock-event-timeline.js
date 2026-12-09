@@ -9,7 +9,13 @@ const institution=(pct)=>({
   title:'노르웨이 국부펀드 · 공시상 보유 '+pct+'%',period:'2026-06-30',
   source:holdings, dateSource:report, sourceLabel:'보유 원문', relation:'회사 단위 보유 · 거래일과 보통주 종류별 수량 미확인'
 });
+const ivvDividend=Object.freeze({id:'ivv-2026-q3-ex',category:'dividends',kind:'배당락',date:'2026-09-15',
+  dateLabel:'배당락일',title:'IVV 분기 분배금 배당락',source:'https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf',
+  sourceLabel:'iShares 분배금 공식 내역',relation:'운용사가 Ex-Date로 직접 공시한 날짜'});
 const examples=Object.freeze({
+  'etf-IVV':[ivvDividend],
+  'stock-IVV':[ivvDividend],
+
   'stock-005930':[
     {id:'samsung-q3-26',category:'news',kind:'공식 뉴스',date:'2026-10-29',dateLabel:'발표일',
       title:'삼성전자 3분기 실적 발표',source:'https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results',
@@ -32,5 +38,21 @@ function matches(items,bars,period){
   const days=new Map(period==='daily'?bars.map((r,i)=>[r[0],i]):[]);
   return items.map(row=>({...row,index:days.get(row.date)??null}));
 }
-window.RadarStockEventTimeline={list,matches};
+// Observations only: a cross above the prior twenty daily highs, using no future price.
+function observations(bars, period){
+  if(period!=='daily'||!Array.isArray(bars))return [];
+  const out=[];
+  const valid=(row)=>row&&/^\d{4}-\d{2}-\d{2}$/.test(row[0])&&
+    [row[1],row[2],row[3],row[4]].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>0)&&
+    row[2]>=Math.max(row[1],row[4])&&row[3]<=Math.min(row[1],row[4]);
+  for(let i=21;i<bars.length;i++){
+    const run=bars.slice(i-21,i+1);
+    if(run.length!==22||!run.every(valid)||run.some((x,j)=>j&&x[0]<=run[j-1][0]))continue;
+    const priorHigh=Math.max(...run.slice(1,21).map(row=>row[2]));
+    const olderHigh=Math.max(...run.slice(0,20).map(row=>row[2]));
+    if(run[21][4]>priorHigh&&run[20][4]<=olderHigh)out.push({date:run[21][0],index:i,category:'strategy'});
+  }
+  return out;
+}
+window.RadarStockEventTimeline={list,matches,observations};
 })();

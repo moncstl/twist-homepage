@@ -19,3 +19,16 @@ assert.equal(timeline.matches(sam,[['2026-08-13']],'daily')[1].index,null);
 assert.equal(timeline.matches(sam,[['2026-10-29T09:00']],'5')[0].index,null);
 assert.ok(sam.every(e=>e.source.startsWith('https://')));
 console.log('stock-event evidence: entity, period vs disclosure, exact daily anchor, no nearest/intraday substitution');
+assert.equal(timeline.list('etf-IVV')[0].date,'2026-09-15');
+assert.equal(timeline.list('etf-IVV')[0].category,'dividends');
+assert.equal(timeline.matches(timeline.list('etf-IVV'),[['2026-09-16']],'daily')[0].index,null);
+const sample=Array.from({length:23},(_,i)=>[
+  '2026-09-'+String(i+1).padStart(2,'0'),10,i<21?11:i===21?14:15,8,i<21?10:i===21?13:14.5,100
+]);
+assert.equal(timeline.observations(sample,'daily').length,1);
+assert.equal(timeline.observations(sample,'daily')[0].index,21);
+assert.equal(timeline.observations(sample.slice(0,21),'daily').length,0);
+assert.equal(timeline.observations(sample,'5').length,0);
+const missing=sample.map(r=>r.slice());missing[7][2]=null;
+assert.equal(timeline.observations(missing,'daily').length,0);
+console.log('Verified ex-date and daily breakout tests passed.');
