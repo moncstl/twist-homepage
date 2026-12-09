@@ -73,7 +73,8 @@
     const ds=withPublicChart(V3Template(desk)), ms=withPublicChart(V3Template(mobile));
     const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;
     const draw=()=>{
-      const page=h(mq.matches?V3Mobile:V3Desk,{data,template:mq.matches?ms:ds});
+      const mobile=mq.matches&&!location.pathname.endsWith('/desktop-dashboard.html');
+      const page=h(mobile?V3Mobile:V3Desk,{data,template:mobile?ms:ds});
       if(root) root.render(page);else ReactDOM.render(page,el);
     };
     mq.addEventListener('change',draw);draw();
