@@ -199,6 +199,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
               var sd = c.item.d;
               var se = document.createElement('div');
               se.className = 'tile stock';
+              se.addEventListener('click', function (e) { e.stopPropagation(); openDetail(d); });
               se.style.cssText = 'left:' + (t.x + c.x) + 'px;top:' + (t.y + c.y) + 'px;width:' +
                 Math.max(0, c.w - 1) + 'px;height:' + Math.max(0, c.h - 1) + 'px;background:' + color(sd.c);
               if (c.w > 30 && c.h > 11) {
