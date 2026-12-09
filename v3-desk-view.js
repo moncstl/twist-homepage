@@ -2,7 +2,7 @@ window.V3Desk = class extends window.V3Logic {
   constructor(...a) {
     super(...a);
     this.state = { theme: 'light', density: 'comfy', idx: 'KOSPI', hi: -1, rail: true, sortKey: 'score', open: '', stars: {}, scoreTab: 'picks', secTab: 'inflow', flowMk: 'KOSPI',
-      story: '0', vote: '', palette: false, q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: 0, board: false, dataOpen: false };
+      story: '0', vote: '', palette: false, q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: location.hash==='#verify'?3:0, board: false, dataOpen: false };
   }
   componentDidMount() { this.applyPreferences(); this.shortcut = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openPal(); } }; window.addEventListener('keydown', this.shortcut); this.tick = setInterval(() => this.setState(s => ({ now: Math.floor(Date.now() / 1000) })), 1000); }
   componentWillUnmount() { window.removeEventListener('keydown', this.shortcut); clearInterval(this.tick); clearTimeout(this.tt); }
@@ -139,7 +139,7 @@ window.V3Desk = class extends window.V3Logic {
     const secTabs = [['inflow', '유입 TOP 5'], ['intraday', '장중 급등']].map(d => Object.assign({ label: d[1], on: s.secTab === d[0], pick: () => this.setState({ secTab: d[0] }) }, seg(s.secTab === d[0])));
     const inflow = s.secTab === 'inflow', XM = 3.6;
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
-      return { name: r.name, sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
+      return { name: r.name, noSectorHref: !/^\d{1,6}$/.test(r.id), sectorHref: /^\d{1,6}$/.test(r.id) ? 'market-detail.html#detail/sector/'+encodeURIComponent(r.id) : '', sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), brT: Number.isFinite(r.br) ? r.br + '%' : '—', st: r.st,
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
 
@@ -187,7 +187,7 @@ window.V3Desk = class extends window.V3Logic {
       tipOn: tip.on, tipL: tip.l, tipT: tip.t, tipPos: tip.pos, tipD: tip.d, tipClose: tip.close, tipChg: tip.chg, tipCol: tip.col, tipVsLow: tip.vsLow, tipHasV: tip.hasV, tipV: tip.v, tipMk: tip.mk, tipS: tip.s,
       railMarks, gauge, drivers, risk, flowTabs, flowRows, flowSum: F.sum,
       brV: fixed(br[0], 1) + '%', brW: fixed(br[0], 1), brN: fmt(br[1]) + ' 상승 / ' + fmt(br[2]) + ' 하락', brD: pp(Number.isFinite(br[0]) ? br[0] - 50 : null, 1),
-      evs, sortTabs, rows, secTabs, secRows, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
+      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav===3, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
       secNote: inflow ? '시장 대비 = 업종 등락 − 같은 날 코스피 등락 · 세로선 = 평소 거래대금(×1.00) · 증권·핸드셋은 유입에도 시장보다 덜 올랐습니다' : '장중 급등 업종은 거래대금 배수가 평소 수준이라 ‘가격만 상승’으로 분류됩니다',
       scoreTabs, isPicks: s.scoreTab === 'picks', isMacro: s.scoreTab === 'macro', isCalls: s.scoreTab === 'calls', days, macroRows, callRows,
       stories, relay,
