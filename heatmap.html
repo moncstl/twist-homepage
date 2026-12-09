@@ -190,7 +190,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     // 뒤에 깔린 섹터 타일이 위로 오지 않게: 종목 타일이 나중에 붙으므로 순서 유지
     var ups = items.filter(function (i) { return i.d.c > 0; }).length;
     note.textContent = '기준 ' + cur.d + ' · 업종 ' + items.length + '개 · 상승 ' + ups + ' / 하락 ' + (items.length - ups) +
-      ' · 시가총액 2026-12-08 KRX 기준 · 개발 중입니다.';
+      ' · 시총·등락 KRX · 업종 분류는 현재 기준(네이버 79업종, 민간)을 적용한 화면입니다.';
   }
 
   function load(m) {
