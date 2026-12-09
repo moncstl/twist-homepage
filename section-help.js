@@ -6,27 +6,20 @@
     ['성적표', '08'], ['검증', '08'], ['스토리', '09'], ['글로벌', '10'],
     ['영상', '11'], ['데이터 기준', '12'], ['출처', '12']
   ];
-
   function pick(text) {
-    for (var i = 0; i < MAP.length; i++) {
-      if (text.indexOf(MAP[i][0]) !== -1) return MAP[i][1];
-    }
+    for (var i = 0; i < MAP.length; i++) if (text.indexOf(MAP[i][0]) !== -1) return MAP[i][1];
     return null;
   }
-
   function run() {
     var heads = document.querySelectorAll('h2, h3, .l2-h');
     for (var i = 0; i < heads.length; i++) {
       var h = heads[i];
       if (h.querySelector('.sec-help')) continue;
-      if (h.querySelector('button.gl-q')) continue; // 이미 용어 도움말이 있는 곳은 건너뜀
-
+      if (h.querySelector('button.gl-q')) continue;
       var txt = (h.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt) continue;
-
       var no = pick(txt);
       if (!no) continue;
-
       var a = document.createElement('a');
       a.className = 'sec-help';
       a.href = 'guide.html#s' + no;
@@ -37,15 +30,11 @@
       h.appendChild(a);
     }
   }
-
   function a11y() {
-    // CSS가 만드는 '펼치기 ▾' 글자가 화면 읽기 도구에 반복 노출되지 않게 숨김
     var m = document.querySelectorAll('.l2-more');
     for (var i = 0; i < m.length; i++) m[i].setAttribute('aria-hidden', 'true');
   }
-
   function boot() { run(); a11y(); }
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(boot, 1200);
