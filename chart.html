@@ -12,18 +12,15 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
 h1{font-size:1.15rem;margin:0}
 select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-<<<<<<< HEAD
 .topnav{display:flex;gap:12px;font-size:.88rem}
 .topnav a{color:var(--accent);text-decoration:none}
-=======
->>>>>>> origin/main
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;font-size:.82rem;cursor:pointer}
 .chip[aria-pressed="false"]{opacity:.42}
 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .chip[disabled]{opacity:.3;cursor:not-allowed}
-canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:8px 2px 0}
 .legend b{color:var(--text)}
 .events{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -37,19 +34,21 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.75rem;color:var(--muted)}
 .tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.45;box-shadow:0 8px 24px #0008}
 .tip b{color:var(--accent)}
+.ranges{display:inline-flex;gap:4px;margin-left:6px}
+.ranges button{padding:5px 9px;font-size:.8rem}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>우리 차트 · 1년 일봉</h1>
-<<<<<<< HEAD
   <div class="topnav"><a href="heatmap.html">히트맵</a><a href="guide.html">보는 법</a><a href="market-detail.html#view/home">오늘 상황판</a></div>
-=======
->>>>>>> origin/main
   <div class="controls">
     <select id="sym" aria-label="종목 선택"></select>
     <button id="toggleMA" type="button" aria-pressed="true">이동평균</button>
+    <span class="ranges" role="group" aria-label="보는 구간">
+      <button type="button" data-r="22">1개월</button><button type="button" data-r="66">3개월</button><button type="button" data-r="126">6개월</button><button type="button" data-r="0">1년</button>
+    </span>
   </div>
 </header>
 
@@ -358,6 +357,14 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   sel.addEventListener('change', function () { load(sel.value); });
   document.getElementById('toggleMA').addEventListener('click', function () {
     showMA = !showMA; this.setAttribute('aria-pressed', String(showMA)); draw();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.ranges button'), function (b) {
+    b.addEventListener('click', function () {
+      if (!data) return;
+      var n = data.rows.length, want = Number(b.dataset.r);
+      if (!want || want >= n) setView(0, n - 1);
+      else setView(n - 1 - want, n - 1);
+    });
   });
 
   canvas.addEventListener('mousemove', function (e) {
