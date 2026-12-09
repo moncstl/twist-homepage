@@ -26,6 +26,15 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:8px;flex-wrap:wrap}
 .bar{height:10px;width:200px;border-radius:999px;background:linear-gradient(90deg,#3f78d8,#2e3540,#e8544e)}
 .tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.8rem;box-shadow:0 8px 24px #0008}
+.rank{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px}
+.rank-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.86rem}
+.rank-btns button{padding:4px 8px;font-size:.78rem;border-radius:999px;margin-left:4px}
+.rank-btns button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#rankTable{width:100%;border-collapse:collapse;font-size:.8rem}
+#rankTable th{color:var(--muted);font-weight:500;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+#rankTable th:first-child{text-align:left}
+#rankTable td{padding:4px 6px;text-align:right;border-bottom:1px dashed #232a33;font-variant-numeric:tabular-nums}
+#rankTable td:first-child{text-align:left}
 .extra{color:var(--text);font-size:.82rem;margin-top:10px;line-height:1.7}
 .extra b{color:var(--accent);font-weight:600}
 .note{color:var(--muted);font-size:.8rem;margin-top:8px}
@@ -51,6 +60,17 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 <div class="legend">
   <span>하락</span><span class="bar"></span><span>상승</span>
   <span id="sizeNote">· 타일 크기 = 시가총액</span>
+</div>
+<div class="rank">
+  <div class="rank-h">
+    <b>업종 랭킹</b>
+    <span class="rank-btns">
+      <button type="button" data-sort="t" aria-pressed="true">회전율</button>
+      <button type="button" data-sort="b" aria-pressed="false">상승 비율</button>
+      <button type="button" data-sort="c" aria-pressed="false">등락</button>
+    </span>
+  </div>
+  <table id="rankTable"><thead><tr><th>업종</th><th>등락</th><th>상승비율</th><th>회전율</th><th>시총</th></tr></thead><tbody></tbody></table>
 </div>
 <p class="extra" id="extra"></p>
 <p class="note" id="note">불러오는 중…</p>
@@ -194,6 +214,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 
     // 뒤에 깔린 섹터 타일이 위로 오지 않게: 종목 타일이 나중에 붙으므로 순서 유지
     var ups = items.filter(function (i) { return i.d.c > 0; }).length;
+    if (mode === 'sector') { renderRank(); }
     if (mode === 'sector') {
       var byTurn = items.filter(function (i) { return i.d.t != null; })
         .slice().sort(function (a, b) { return b.d.t - a.d.t; }).slice(0, 3);
@@ -208,6 +229,25 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     note.textContent = '기준 ' + cur.d + ' · 업종 ' + items.length + '개 · 상승 ' + ups + ' / 하락 ' + (items.length - ups) +
       ' · 시총·등락 KRX · 업종 분류는 현재 기준(네이버 79업종, 민간)을 적용한 화면입니다.';
   }
+
+  function renderRank() {
+    var tb = document.querySelector('#rankTable tbody');
+    if (!tb || !cur || !cur.items) return;
+    var rows = cur.items.filter(function (d) { return d[sortKey] != null; })
+      .slice().sort(function (a, b) { return b[sortKey] - a[sortKey]; }).slice(0, 12);
+    tb.innerHTML = rows.map(function (d) {
+      return '<tr><td>' + d.n + '</td><td>' + (d.c > 0 ? '+' : '') + d.c + '%</td><td>' + d.b + '%</td><td>' + d.t + '%</td><td>' + fmt(d.v) + '</td></tr>';
+    }).join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.rank-btns button'), function (b) {
+    b.addEventListener('click', function () {
+      sortKey = b.dataset.sort;
+      Array.prototype.forEach.call(document.querySelectorAll('.rank-btns button'), function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      renderRank();
+    });
+  });
 
   function load(m) {
     mode = m;
