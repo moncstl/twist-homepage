@@ -603,7 +603,8 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     });
   }
 
-  /* ---------- 로드 ---------- */ { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  /* ---------- 로드 ---------- */
+  function getJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
 
   function load(code) {
     note.textContent = '불러오는 중…';
