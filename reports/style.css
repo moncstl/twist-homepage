@@ -43,8 +43,8 @@
 
 /* In-text glossary cards: editorial controls never replace the plain-language glossary. */
 .term-help{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none;font-size:.83rem;font-weight:780;color:var(--link);border-radius:10px}
-.term-help>span{display:grid;place-items:center;width:20px;height:20px;border:1px solid #7195af;background:#edf5fa;color:#174e72;border-radius:50%;line-height:1}
-.term-help:hover>span,.term-help:focus-visible>span{background:#d8ecf8;border-color:#174e72}
+.term-help>img{display:block;width:20px;height:20px;border-radius:50%}
+.term-help:hover>img,.term-help:focus-visible>img{outline:2px solid #174e72}
 .term-dialog{width:min(calc(100vw - 24px),626px);max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 14px 58px #1019294d;overflow:auto}
 .term-dialog::backdrop{background:#10192999}
 .term-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(12px,4vw,22px);border-bottom:1px solid var(--line)}
