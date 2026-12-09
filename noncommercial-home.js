@@ -43,6 +43,19 @@
   const details=/press conference/i.test(name)?'기자회견':/minutes/i.test(name)?'의사록':/fomc statement|interest.rate decision/i.test(name)?'금리 결정':/consumer price/i.test(name)?'소비자물가':name;
   slot.textContent=when+' KST · '+issuer+(details?' '+details:'');
  }
+ function showCharts(){
+  // Date range only; FRED serves the provider image. No prices stored on this site.
+  const start=new Date(Date.now()-31*86400000).toISOString().slice(0,10);
+  document.querySelectorAll('img[data-fred]').forEach(img=>{
+   if(!['DEXKOUS','DGS10'].includes(img.dataset.fred))return;
+   const fallback=img.nextElementSibling;
+   img.addEventListener('load',()=>{if(img.naturalWidth<100)return;img.hidden=false;fallback.hidden=true;},{once:true});
+   const url=new URL('https://fred.stlouisfed.org/graph/fredgraph.png');
+   url.search=new URLSearchParams({id:img.dataset.fred,cosd:start,width:'380',height:'165',show_legend:'no'});
+   img.src=url.href;
+  });
+ }
+ showCharts();
  document.addEventListener('v3:context',showNext);
  window.setTimeout(()=>{if(!window.V3OfficialCalendar)showNext();},4500);
  window.addEventListener('hashchange',screen);q.addEventListener('input',()=>{lookup();load()});screen();

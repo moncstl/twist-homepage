@@ -3,8 +3,8 @@
 <meta name="description" content="세상을비틀다 비상업 공개 시장 레이더. 국내·미국 시장 해설, 기업 연구, 공식 경제 일정.">
 <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101f30">
 <title>세상을비틀다 · 비상업 시장 레이더</title>
-<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=2">
-<script defer src="noncommercial-home.js?v=2"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=3">
+<script defer src="noncommercial-home.js?v=3"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
 </head>
 <body class="mv"><a class="skip" href="#screen">본문으로</a>
 <header><div class="top"><div><p class="eyebrow">세상을비틀다</p><strong>시장 레이더</strong></div><span class="top-badge">비상업 공개판</span></div></header>
@@ -14,10 +14,22 @@
 <main id="screen">
 <section id="today" aria-labelledby="today-title"><p class="eyebrow">오늘의 시장</p><h1 id="today-title">시장 한눈에</h1>
 <p class="home-ref" id="public-collection-status" role="status"><span>수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small></p>
-<div class="glance" aria-label="누르지 않고 보는 시장과 일정">
-  <article><h2>마감 한 줄 <time datetime="2026-12-08">12월 8일</time></h2><p>한·미 증시는 반등했지만, 미국 소형주는 하락했습니다.</p><a href="market-briefing.html">마감 분석 보기</a></article>
-  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
-</div>
+<section class="home-market-charts" aria-labelledby="home-charts-title">
+  <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><a href="#market">시장 상세</a></div>
+  <p class="chart-meta">최근 한 달 · 미국 연준 공식 관측치 · 지표별 발표 주기 적용</p>
+  <div class="chart-grid">
+    <figure><figcaption><a href="https://fred.stlouisfed.org/series/DEXKOUS">원·달러 환율 <small>FRED ↗</small></a></figcaption><img class="fred-plot" data-fred="DEXKOUS" alt="FRED 원·달러 환율 최근 한 달 추이" width="340" height="188" referrerpolicy="no-referrer" hidden><a class="fred-fallback" href="https://fred.stlouisfed.org/series/DEXKOUS">공식 차트 열기 ↗</a></figure>
+    <figure><figcaption><a href="https://fred.stlouisfed.org/series/DGS10">미국 10년물 금리 <small>FRED ↗</small></a></figcaption><img class="fred-plot" data-fred="DGS10" alt="FRED 미국 국채 10년물 금리 최근 한 달 추이" width="340" height="188" referrerpolicy="no-referrer" hidden><a class="fred-fallback" href="https://fred.stlouisfed.org/series/DGS10">공식 차트 열기 ↗</a></figure>
+  </div>
+  <div class="index-links" aria-label="지수 원본 차트">
+    <a href="https://www.tradingview.com/symbols/KRX-KOSPI/">코스피 차트 ↗</a>
+    <a href="https://www.tradingview.com/symbols/NASDAQ-IXIC/">나스닥 종합 차트 ↗</a>
+  </div>
+  <aside class="home-flow" aria-labelledby="home-flow-title">
+    <h3 id="home-flow-title">수급 확인</h3><p>수급 요약은 검증 전입니다. 아래에서 공식 자료를 확인하세요.</p>
+    <div class="flow-links"><a href="https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023">한국 · KRX 순매수</a><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm">미국 · CFTC 주간 포지션</a></div>
+  </aside>
+</section>
 <section class="site-map" aria-labelledby="site-map-title">
   <h2 id="site-map-title">한눈에 보는 메뉴</h2>
   <div class="tree-grid" id="home-tree">
@@ -27,6 +39,10 @@
     <section aria-labelledby="tree-reports"><h3 id="tree-reports">리포트·영상</h3><ul><li><a href="reports/index.html">우리 리포트</a></li><li><a href="glossary/index.html">그림 용어집</a></li><li><a href="market-detail.html#view/verify/content">영상 허브</a></li></ul></section>
   </div>
 </section>
+<div class="glance" aria-label="누르지 않고 보는 시장과 일정">
+  <article><h2>마감 한 줄 <time datetime="2026-12-08">12월 8일</time></h2><p>한·미 증시는 반등했지만, 미국 소형주는 하락했습니다.</p><a href="market-briefing.html">마감 분석 보기</a></article>
+  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
+</div>
 </section>
 <section id="market" aria-labelledby="market-title"><p class="eyebrow">02 / 시장</p><h1 id="market-title">시세와 시장 흐름</h1><p class="lead">외부 차트와 해설을 구분해서 확인합니다.</p>
 <div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
