@@ -20,7 +20,7 @@
  }
  function flow(x){
   const root=document.querySelector(".kr-flow"), d=root.querySelector("time");
-  d.dateTime=x.kr_session;d.textContent=short(x.kr_session);
+  d.dateTime=x.kr_session;d.textContent=x.kr_observed_at.slice(0,16).replace("T"," ")+" KST 기준";
   const cards=Object.entries(markets).map(([m,label])=>{
    const card=node("section","kr-flow-card");card.append(node("h3","",label));
    for(const [k,name] of Object.entries(roles)){
@@ -32,11 +32,11 @@
   root.querySelector(".flow-chart").replaceChildren(...cards);
   root.querySelector(".flow-source-time").textContent=x.kr_observed_at.slice(11,16)+" KST 조회";
   root.hidden=false;
-  const kd=document.querySelector("#home-kr-close-date");kd.dateTime=x.kr_session;kd.textContent=short(x.kr_session);
+  const kd=document.querySelector("#home-kr-close-date");kd.dateTime=x.kr_session;kd.textContent=x.kr_observed_at.slice(0,16).replace("T"," ")+" KST 기준";
   const a=x.flow_bands.KOSPI,b=x.flow_bands.KOSDAQ;
   const f=a.foreign&&Math.sign(a.foreign)===Math.sign(b.foreign)?"외국인은 두 시장에서 "+word(a.foreign)+"했습니다.":"외국인은 코스피 "+word(a.foreign)+"·코스닥 "+word(b.foreign)+"였습니다.";
   document.querySelector("#home-kr-close-note").textContent=f+" 기관은 코스피 "+word(a.institution)+"·코스닥 "+word(b.institution)+"였습니다.";
-  document.querySelector("#home-us-close").textContent=x.us_reference_session?"미국 최근 적재 · 현지 "+short(x.us_reference_session):"미국 거래일 확인 중";
+  document.querySelector("#home-us-close").textContent=x.us_reference_session?"미국 최근 적재 · 현지 "+x.us_reference_session+" 기준":"미국 거래일 확인 중";
  }
  function macro(x){
   const ns="http://www.w3.org/2000/svg";
@@ -53,7 +53,7 @@
    make("circle",{cx:307,cy:y(d.points.at(-1)),r:3.5,fill:"#006459"});
    for(const [when,px,anchor] of [[d.from,13,"start"],[d.as_of,307,"end"]])
     make("text",{x:px,y:96,"text-anchor":anchor,"font-family":"system-ui","font-size":"13",fill:"#4a6074"}).textContent=short(when);
-   old.replaceWith(svg);t.dateTime=d.as_of;t.textContent=short(d.as_of);
+   old.replaceWith(svg);t.dateTime=d.as_of;t.textContent=d.as_of+" 기준";
   }
  }
  fetch("data/home-market-snapshot.json",{cache:"no-cache",credentials:"omit"})

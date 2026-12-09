@@ -32,7 +32,7 @@
  }
  function showNext(){
   const event=window.V3OfficialCalendar;
-  const slot=document.getElementById('home-next-release');if(!slot)return;
+  const slot=document.getElementById('mobile-legacy-next-release');if(!slot)return;
   const instant=event?.nextAt?new Date(event.nextAt):null;
   if(!(instant&&Number.isFinite(instant.getTime())&&instant.getTime()>=Date.now()&&event.status==='upcoming'&&['Fed','BEA','BLS'].includes(event.nextSource))){
    slot.textContent='일정표에서 공식 발표를 확인하세요.';return;

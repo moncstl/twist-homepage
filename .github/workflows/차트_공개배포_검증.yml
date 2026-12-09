@@ -38,6 +38,7 @@ jobs:
         run: |
           node tools/test_chart_history.cjs
           node tests/top5-public-links.cjs
+          python3 tools/check_market_overview.py
           python3 -m unittest discover -s tools -p test_strip_public_market_prices.py
           python3 tools/strip_public_market_prices.py --root . --check
       - name: 실제 공개본과 파일 해시 대조
