@@ -13,7 +13,7 @@
 <title>세상을비틀다 | MARKET RADAR</title>
 <link rel="stylesheet" href="v3-original.css">
 <link rel="stylesheet" href="market-context.css?v=20261207-home-context">
-<link rel="stylesheet" href="desktop-latest.css?v=1">
+<link rel="stylesheet" href="desktop-latest.css?v=2">
 <script defer src="vendor/react.js"></script>
 <script defer src="vendor/react-dom.js"></script>
 <script defer src="v3-public-data.js"></script>
@@ -23,21 +23,21 @@
 <script defer src="v3-desk-view.js?v=20261207-analysis"></script>
 <script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
 <script defer src="market-context.js?v=20261207-fed-calendar"></script>
-<script defer src="v3-public-chart.js?v=20261207-inline-chart"></script>
+<script defer src="v3-public-chart.js?v=20261209-opt-in"></script>
 <script defer src="v3-home.js?v=20261209-restore-desktop"></script>
 <script defer src="public-calendar.js?v=5"></script>
-<script defer src="public-collection-status.js?v=1"></script><script defer src="home-market-snapshot.js?v=1"></script></head>
+<script defer src="public-collection-status.js?v=1"></script><script defer src="home-market-snapshot.js?v=1"></script><script defer src="desktop-market-place.js?v=1"></script></head>
 <body>
-<section class="desktop-latest" aria-label="최신 시장 자료"><header class="desktop-switch"><strong>최신 시장 자료</strong> · <a href="./?view=mobile">모바일 화면으로 보기</a></header><p class="home-ref" id="public-collection-status" role="status"><span>DB 수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small><small>아래 한국장 수급 기준일은 별도로 표시합니다.</small></p>
+<section class="desktop-latest" id="desktop-latest" aria-label="최신 시장 자료" hidden><header class="desktop-switch"><strong>최신 시장 자료</strong> · <a href="./?view=mobile">모바일 화면으로 보기</a></header><p class="home-ref" id="public-collection-status" role="status"><span>DB 수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small><small>아래 한국장 수급 기준일은 별도로 표시합니다.</small></p>
 <section class="home-market-charts" aria-labelledby="home-charts-title">
-  <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><a href="#market">시장 상세</a></div>
+  <div class="chart-heading"><h2 id="home-charts-title">주요 시장 차트</h2><a href="market-detail.html">시장 상세</a></div>
   <p class="chart-meta">적재 데이터로 직접 그린 차트 · 지표별 마지막 관측일 표시</p>
   <div class="chart-grid">
     <figure><figcaption>원·달러 환율 <time data-db-date="won-usd" datetime="2026-12-08">12/08</time></figcaption><img class="db-plot" data-db-chart="won-usd" src="charts/home-2026-12-09/won-usd.svg" alt="유럽중앙은행 기준환율로 환산한 원·달러 추이" width="320" height="102"><p class="plot-source">ECB 기준환율로 환산</p></figure>
     <figure><figcaption>미국 10년물 금리 <time data-db-date="us-ten-year" datetime="2026-12-08">12/08</time></figcaption><img class="db-plot" data-db-chart="us-ten-year" src="charts/home-2026-12-09/us-ten-year.svg" alt="미 재무부 일별 미국 국채 10년물 금리 추이" width="320" height="102"><p class="plot-source">미국 재무부 일별 금리</p></figure>
   </div>
   <details class="home-flow">
-    <summary>미국 선물 포지션 <span><time data-db-date="nasdaq-mini-position" datetime="2026-12-01">12/01</time> 기준 · 펼쳐 보기</span></summary>
+    <summary>미국 선물 포지션 <span><time data-db-date="nasdaq-mini-position" datetime="2026-12-01">12/01</time> 주간 기준 · 펼쳐 보기</span></summary>
     <figure class="position-chart">
       <img class="db-plot" data-db-chart="nasdaq-mini-position" src="charts/home-2026-12-09/nasdaq-mini-position.svg" alt="나스닥 미니 선물 레버리지 펀드 주간 매수 계약과 매도 계약 차이" width="320" height="102" loading="lazy">
       <figcaption>나스닥 미니 선물 레버리지 펀드 순포지션. <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm">CFTC 주간 보고서</a> 기준이며 미국 주식 일별 수급은 아닙니다.</figcaption>
@@ -52,10 +52,10 @@
 </section>
 <div class="glance" aria-label="누르지 않고 보는 시장과 일정">
   <article><h2>마감 한 줄 <time id="home-kr-close-date"></time></h2><p id="home-kr-close-note">한국장 마감 수급 확인 중</p><small id="home-us-close">미국 거래일 확인 중</small><a href="market-briefing.html">마감 분석 보기</a></article>
-  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
+  <article><h2>다음 공식 발표</h2><p id="home-next-release">미국 공식 발표의 시간과 출처는 일정표에서 확인할 수 있습니다</p><a href="#public-us-calendar">경제 일정 보기</a></article>
 </div>
 </section>
-<aside class="archive-caution">아래 MARKET RADAR 기존 분석은 화면의 기준일을 확인해 주세요. 오늘 관측한 자료는 위에 별도로 표시합니다.</aside>
+<aside class="archive-caution" id="archive-caution" hidden>아래의 기존 분석은 각 카드에 표시된 기준일의 자료입니다.</aside>
 <div id="v3-root"><p class="v3-status" role="status">공개 시장 자료를 불러오는 중입니다.</p></div>
 <noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요. <a href="market-briefing.html">시황 분석 보기</a></noscript>
 <aside id="v3-market-context" class="market-context" aria-labelledby="v3-market-context-title" hidden></aside>

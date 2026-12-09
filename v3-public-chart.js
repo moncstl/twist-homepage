@@ -22,10 +22,18 @@
   };
   window.V3MountPublicMarketChart = node => {
     if (!node || node.childElementCount) return;
-    node.append(
-      frame(encodedProviders[0], 'TradingView 시세 티커', 58),
-      frame(encodedProviders[1], title, 310)
-    );
+    const disclosure=document.createElement('details');
+    const titleBar=document.createElement('summary');
+    titleBar.textContent='외부 위젯 열기 · TradingView';
+    disclosure.append(titleBar);
+    disclosure.addEventListener('toggle',()=>{
+      if(disclosure.open && disclosure.childElementCount===1){
+        disclosure.append(frame(encodedProviders[0], 'TradingView 시세 티커', 58),frame(encodedProviders[1], title, 310));
+      }else if(!disclosure.open){
+        for(const child of [...disclosure.children].slice(1))child.remove();
+      }
+    });
+    node.append(disclosure);
   };
   window.V3PublicStockLinks = (code, market) => {
     if (typeof code !== 'string' || !/^[0-9]{6}$/.test(code)) return [];
