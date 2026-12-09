@@ -145,24 +145,26 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       if (t.w > 54 && t.h > 30) {
         el.innerHTML = '<b>' + d.n + '</b><span>' + (d.c > 0 ? '+' : '') + d.c + '%</span>';
       }
-      // 섹터 안 종목 타일
+      // 섹터 안 종목 타일 — 칸 수를 계산해 넘치는 항목은 자른다
       if (mode === 'sector') {
         var hitSec = null;
         Object.keys(sectorMap).forEach(function (k) { if (sectorMap[k].name === d.n) hitSec = sectorMap[k]; });
-        if (hitSec && hitSec.stocks && hitSec.stocks.length && t.w > 90 && t.h > 70) {
-          var innerPad = 6, headH = (t.w > 54 && t.h > 30) ? 30 : 0;
-          var iw = t.w - innerPad * 2, ihh = t.h - headH - innerPad;
-          if (iw > 40 && ihh > 30) {
+        if (hitSec && hitSec.stocks && hitSec.stocks.length && t.w > 110 && t.h > 80) {
+          var headH = 34, pad = 5;
+          var iw = t.w - pad * 2, ihh = t.h - headH - pad;
+          var cw = 52, chh = 17, gap = 2;
+          var cols = Math.max(1, Math.floor((iw + gap) / (cw + gap)));
+          var rows = Math.max(1, Math.floor((ihh + gap) / (chh + gap)));
+          var maxN = cols * rows;
+          if (maxN > 0 && iw > 40 && ihh > 20) {
             var box = document.createElement('div');
-            box.className = 'inner';
-            box.style.cssText = 'position:absolute;left:' + innerPad + 'px;top:' + (headH + innerPad / 2) + 'px;width:' + (iw - 2) + 'px;height:' + (ihh - 2) + 'px;display:flex;flex-wrap:wrap;gap:2px;overflow:hidden';
-            var n = hitSec.stocks.length;
-            var cols = Math.max(1, Math.min(6, Math.floor(iw / 46)));
-            var cw = (iw - (cols - 1) * 2) / cols;
-            hitSec.stocks.slice(0, 40).forEach(function (st) {
+            box.style.cssText = 'position:absolute;left:' + pad + 'px;top:' + headH + 'px;width:' + iw + 'px;height:' + ihh +
+              'px;display:grid;grid-template-columns:repeat(' + cols + ',' + cw + 'px);grid-auto-rows:' + chh +
+              'px;gap:' + gap + 'px;overflow:hidden';
+            hitSec.stocks.slice(0, maxN).forEach(function (st) {
               var chip = document.createElement('span');
-              chip.className = 'ichip';
-              chip.style.cssText = 'width:' + cw + 'px;height:18px;line-height:18px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:3px;background:#00000038;color:inherit;padding:0 3px';
+              chip.style.cssText = 'height:' + chh + 'px;line-height:' + chh + 'px;font-size:10px;overflow:hidden;' +
+                'white-space:nowrap;text-overflow:ellipsis;border-radius:2px;background:rgba(0,0,0,.28);padding:0 3px';
               chip.textContent = st.n;
               chip.title = st.n;
               box.appendChild(chip);
