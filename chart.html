@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 차트 — 1년 일봉과 이벤트</title>
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--up:#ff928e;--down:#8fb8ff;--accent:#7fb2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:1.15rem;margin:0}
+select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:8px 2px 0}
+.legend b{color:var(--text)}
+.events{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.events h2{font-size:.95rem;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+.events ul{list-style:none;margin:0;padding:6px 14px 12px;max-height:280px;overflow:auto}
+.events li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #232a33;font-size:.9rem}
+.events li:last-child{border:0}
+.events time{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{margin-top:14px;color:var(--muted);font-size:.82rem}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.75rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>우리 차트 · 1년 일봉</h1>
+  <div>
+    <select id="sym" aria-label="종목 선택"></select>
+    <button id="toggleMA" type="button" aria-pressed="true">이동평균</button>
+    <button id="toggleEv" type="button" aria-pressed="true">이벤트</button>
+  </div>
+</header>
+<canvas id="c" width="1100" height="520" role="img" aria-label="1년 일봉 차트"></canvas>
+<div class="legend" id="legend"></div>
+
+<section class="events">
+  <h2>이벤트 타임라인 <span class="badge" id="evCount">0</span></h2>
+  <ul id="evList"></ul>
+</section>
+
+<p class="note" id="note">불러오는 중…</p>
+</div>
+<script>
+(function () {
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var sel = document.getElementById('sym');
+  var evList = document.getElementById('evList');
+  var evCount = document.getElementById('evCount');
+  var legend = document.getElementById('legend');
+  var note = document.getElementById('note');
+  var showMA = true, showEv = true;
+  var data = null, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function fit() {
+    var w = canvas.clientWidth || 1100;
+    var h = Math.max(320, Math.min(560, Math.round(w * 0.48)));
+    canvas.width = Math.round(w * DPR);
+    canvas.height = Math.round(h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function sma(rows, n) {
+    var out = [], sum = 0;
+    for (var i = 0; i < rows.length; i++) {
+      sum += rows[i][4];
+      if (i >= n) sum -= rows[i - n][4];
+      out.push(i >= n - 1 ? sum / n : null);
+    }
+    return out;
+  }
+
+  function draw() {
+    var w = canvas.clientWidth, h = canvas.clientHeight || 480;
+    ctx.clearRect(0, 0, w, h);
+    if (!data || !data.rows.length) return;
+
+    var rows = data.rows;
+    var padL = 8, padR = 58, padT = 16, padB = 26;
+    var iw = w - padL - padR, ih = h - padT - padB;
+
+    var hi = -Infinity, lo = Infinity;
+    rows.forEach(function (r) { hi = Math.max(hi, r[2]); lo = Math.min(lo, r[3]); });
+    var span = (hi - lo) || 1;
+    hi += span * 0.06; lo -= span * 0.06;
+
+    var x = function (i) { return padL + (rows.length <= 1 ? 0 : (iw * i) / (rows.length - 1)); };
+    var y = function (v) { return padT + ih * (1 - (v - lo) / (hi - lo)); };
+
+    // 가로 격자
+    ctx.strokeStyle = '#232a33'; ctx.fillStyle = '#9aa5b1'; ctx.font = '11px system-ui';
+    for (var g = 0; g <= 4; g++) {
+      var yy = padT + (ih * g) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + iw, yy); ctx.stroke();
+      var val = hi - ((hi - lo) * g) / 4;
+      ctx.fillText(val.toFixed(0), padL + iw + 6, yy + 4);
+    }
+
+    // 캔들
+    var bw = Math.max(1.5, Math.min(7, iw / rows.length * 0.62));
+    rows.forEach(function (r, i) {
+      var o = r[1], c = r[4], up = c >= o;
+      ctx.strokeStyle = ctx.fillStyle = up ? '#ff928e' : '#8fb8ff';
+      var xi = x(i);
+      ctx.beginPath();
+      ctx.moveTo(xi, y(r[2])); ctx.lineTo(xi, y(r[3])); ctx.stroke();
+      var y1 = y(o), y2 = y(c);
+      var top = Math.min(y1, y2), hh = Math.max(1, Math.abs(y2 - y1));
+      ctx.fillRect(xi - bw / 2, top, bw, hh);
+    });
+
+    // 이동평균
+    if (showMA) {
+      [[20, '#ffd479'], [60, '#b58cff']].forEach(function (p) {
+        var arr = sma(rows, p[0]);
+        ctx.strokeStyle = p[1]; ctx.lineWidth = 1.4; ctx.beginPath();
+        var started = false;
+        arr.forEach(function (v, i) {
+          if (v == null) return;
+          if (!started) { ctx.moveTo(x(i), y(v)); started = true; } else ctx.lineTo(x(i), y(v));
+        });
+        ctx.stroke(); ctx.lineWidth = 1;
+      });
+    }
+
+    // 이벤트 마커
+    if (showEv && data.events && data.events.length) {
+      var idx = {};
+      rows.forEach(function (r, i) { idx[r[0]] = i; });
+      data.events.forEach(function (e) {
+        var i = idx[e.d];
+        if (i == null) return;
+        var xi = x(i);
+        ctx.strokeStyle = '#7fb2ff'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xi, padT); ctx.lineTo(xi, padT + ih); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#7fb2ff';
+        ctx.beginPath(); ctx.arc(xi, padT + 4, 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // 마지막 값
+    var last = rows[rows.length - 1];
+    legend.innerHTML =
+      '<span>기준 <b>' + last[0] + '</b></span>' +
+      '<span>종가 <b>' + Number(last[4]).toLocaleString() + '</b></span>' +
+      '<span>고가 <b>' + Number(Math.max.apply(null, rows.map(function (r) { return r[2]; }))).toLocaleString() + '</b></span>' +
+      '<span>저가 <b>' + Number(Math.min.apply(null, rows.map(function (r) { return r[3]; }))).toLocaleString() + '</b></span>' +
+      '<span>거래일 <b>' + rows.length + '</b></span>';
+  }
+
+  function renderEvents() {
+    var evs = (data && data.events) || [];
+    evCount.textContent = String(evs.length);
+    if (!evs.length) {
+      evList.innerHTML = '<li><time>—</time><span>확인된 이벤트가 아직 없습니다. 공시 원천 연결 후 채워집니다.</span></li>';
+      return;
+    }
+    evList.innerHTML = evs.slice().reverse().map(function (e) {
+      return '<li><time>' + e.d + '</time><span>' + (e.k ? '<b>' + e.k + '</b> · ' : '') + e.t + '</span></li>';
+    }).join('');
+  }
+
+  function load(code, cb) {
+    note.textContent = '불러오는 중…';
+    fetch('data/daily/' + code + '.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        data = j; renderEvents(); fit();
+        note.textContent = '출처: 우리 DB · 기준 ' + j.rows[j.rows.length - 1][0] +
+          ' · 개발 중 화면입니다. 가격은 확정 종가이며 지연·정정될 수 있습니다.';
+        if (cb) cb();
+      })
+      .catch(function (e) {
+        note.textContent = '이 종목의 일봉 파일이 아직 없습니다(코드 ' + code + '). 전체 수집이 끝나면 채워집니다.';
+        data = null; evList.innerHTML = ''; evCount.textContent = '0'; draw();
+      });
+  }
+
+  fetch('data/daily/index.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (meta) {
+      var codes = Object.keys(meta);
+      sel.innerHTML = codes.map(function (c) {
+        return '<option value="' + c + '">' + c + ' · ' + meta[c].n + '일 (' + meta[c].from + '~' + meta[c].to + ')</option>';
+      }).join('');
+      var def = codes.indexOf('005930') >= 0 ? '005930' : codes[0];
+      sel.value = def; load(def);
+    })
+    .catch(function () { note.textContent = 'index.json을 찾지 못했습니다.'; });
+
+  sel.addEventListener('change', function () { load(sel.value); });
+  document.getElementById('toggleMA').addEventListener('click', function () {
+    showMA = !showMA; this.setAttribute('aria-pressed', String(showMA)); draw();
+  });
+  document.getElementById('toggleEv').addEventListener('click', function () {
+    showEv = !showEv; this.setAttribute('aria-pressed', String(showEv)); draw();
+  });
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>
