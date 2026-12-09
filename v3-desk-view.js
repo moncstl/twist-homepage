@@ -10,7 +10,8 @@ window.V3Desk = class extends window.V3Logic {
   say(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
   go(id) { setTimeout(() => { try { const el = document.getElementById(id); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 40); }
   pick(x) {
-    if (x.route && x.act === 'stock' && !this.data().picks.some(p=>p.code===x.key)) { location.href='market-detail.html'+x.route; return; }
+    const item=this.entity(x.act,x.key,x.label);
+    if (item) { location.href=item.href; return; }
     const st = { palette: false, q: '' };
     if (x.act === 'stock') { st.open = x.key; this.setState(st); this.go('top5'); }
     else if (x.act === 'sector' || x.act === 'theme') { st.secTab = 'inflow'; this.setState(st); this.go('sector'); }
@@ -42,6 +43,11 @@ window.V3Desk = class extends window.V3Logic {
     return (this.H = { pc, pp, fmt, eok, col, rel, hms, seg, IC });
   }
   data() { return this.props.data; }
+  entity(kind,code,fallback) {
+    const m=this.data().entityMaster;
+    const name=kind==='stock'?m?.instruments?.[code]?.[0]:kind==='sector'?m?.sectors?.[code]?.n:null;
+    return window.RadarEntityAction?.action(kind,code,name||fallback);
+  }
   renderVals() {
     const s = this.state, D = this.data(), H = this.helpers();
     const pc = H.pc, pp = H.pp, fmt = H.fmt, col = H.col, seg = H.seg, IC = H.IC;
@@ -59,7 +65,7 @@ window.V3Desk = class extends window.V3Logic {
     const th = k => Object.assign({ on: theme === k, pick: () => this.setState({ theme: k }) }, seg(theme === k));
     const densBtns = [['comfy', '기본'], ['compact', '촘촘']].map(d => Object.assign({ label: d[1], on: s.density === d[0], pick: () => this.setState({ density: d[0] }) }, seg(s.density === d[0])));
 
-    const quotes = D.quotes.slice(0, 6).map(q => ({ ...q, fullAt: q.at, at: V3CompactDate(q.at), d: (q.rawPct>0 ? '▲ ' : q.rawPct<0 ? '▼ ' : '')+q.d, key: q.key || '', to: q.to || 'idx' })).map(q => ({ ...q, on: !!q.key && q.key === s.idx, bd: q.key === s.idx ? 'var(--ink)' : 'var(--ln)', pick: () => { if (q.key) this.setState({ idx: q.key, hi: -1 }); this.go(q.to); } }));
+    const quotes = D.quotes.slice(0, 6).map(q => ({ ...q, fullAt: q.at, at: V3CompactDate(q.at), d: (q.rawPct>0 ? '▲ ' : q.rawPct<0 ? '▼ ' : '')+q.d, key: q.key || '', to: q.to || 'idx' })).map(q => ({ ...q, entity: this.entity('index',q.key,q.k), on: !!q.key && q.key === s.idx, bd: q.key === s.idx ? 'var(--ink)' : 'var(--ln)', pick: () => { if (q.key) this.setState({ idx: q.key, hi: -1 }); this.go(q.to); } }));
 
     const concl = D.conclusions.map((x, i) => ({ ...x, icon: [IC.up, IC.shield, IC.stairs, IC.glass][i], bg: ['var(--upb)','var(--nb)','var(--upb)','var(--wnb)'][i], fg: ['var(--up)','var(--ink)','var(--up)','var(--wn)'][i], go: () => this.go(['dir','risk','top5','events'][i]) }));
 
@@ -124,7 +130,8 @@ window.V3Desk = class extends window.V3Logic {
     const sortTabs = [['score', '점수'], ['now', '손익비'], ['up', '상승여력'], ['chg', '등락']].map(d => Object.assign({ label: d[1], on: s.sortKey === d[0], pick: () => this.setState({ sortKey: d[0] }) }, seg(s.sortKey === d[0])));
     const rows = D.picks.slice().sort(sorters[s.sortKey]).map(p => {
       const w = (Number.isFinite(p.tg) && Number.isFinite(p.st)) ? p.tg - p.st : 0, pos = v => Number.isFinite(v) && w > 0 ? Math.max(0, Math.min(100,(v - p.st) / w * 100)) : 0, open = s.open === p.code, starred = !!s.stars[p.code], buy = p.grade === '분할 매수';
-      return { rank: p.rank, code: p.code, name: p.name, detailHref: 'market-detail.html#detail/stock/' + encodeURIComponent(p.code), sec: p.sec, score: fixed(p.score, 1), grade: p.grade, pxT: fmt(p.px), chgT: pc(p.chg), chgCol: col(p.chg),
+      const entity=this.entity('stock',p.code,p.name);
+      return { rank: p.rank, code: p.code, name: entity?.label||p.name, entity, detailHref:entity?.href, sec: p.sec, score: fixed(p.score, 1), grade: p.grade, pxT: fmt(p.px), chgT: pc(p.chg), chgCol: col(p.chg),
         e2p: pos(p.e2).toFixed(1), ezw: (pos(p.e1) - pos(p.e2)).toFixed(1), pxp: pos(p.px).toFixed(1), stT: fmt(p.st), tgT: fmt(p.tg), eT: fmt(p.e2) + ' – ' + fmt(p.e1),
         upT: pc(p.up, 1), dnT: pc(p.dn, 1), upW: Math.min(100, p.up / 10 * 100).toFixed(1), dnW: Math.min(100, Math.abs(p.dn) / 10 * 100).toFixed(1),
         nowT: fixed(p.now, 2), nowCol: p.now < 1 ? 'var(--wn)' : 'var(--ink)', rrT: fixed(p.rr, 2), rrCol: p.rr < 1 ? 'var(--wn)' : 'var(--i2)', toE: pc(p.toE, 1),
@@ -139,7 +146,8 @@ window.V3Desk = class extends window.V3Logic {
     const secTabs = [['inflow', '유입 TOP 5'], ['intraday', '장중 급등']].map(d => Object.assign({ label: d[1], on: s.secTab === d[0], pick: () => this.setState({ secTab: d[0] }) }, seg(s.secTab === d[0])));
     const inflow = s.secTab === 'inflow', XM = 3.6;
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
-      return { name: r.name, noSectorHref: !/^\d{1,6}$/.test(r.id), sectorHref: /^\d{1,6}$/.test(r.id) ? 'market-detail.html#detail/sector/'+encodeURIComponent(r.id) : '', sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
+      const entity=this.entity('sector',r.id,r.name);
+      return { name: entity?.label||r.name, entity, noSectorHref: !entity, sectorHref: entity?.href, sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), brT: Number.isFinite(r.br) ? r.br + '%' : '—', st: r.st,
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
 
@@ -163,7 +171,7 @@ window.V3Desk = class extends window.V3Logic {
     const lOn = s.vote === 'long', sOn = s.vote === 'short';
     const q = s.q.trim().toLowerCase();
     const found = q ? D.index.filter(x => (x.label + ' ' + x.sub + ' ' + x.g).toLowerCase().indexOf(q) >= 0) : D.index.filter(x => x.top);
-    const results = found.slice(0, 9).map((x, i, a) => ({ g: x.g, label: x.label, sub: x.sub, head: i === 0 || a[i - 1].g !== x.g, subCol: x.sub.charAt(0) === '−' ? 'var(--dn)' : x.sub.charAt(0) === '+' ? 'var(--up)' : 'var(--i3)', pick: () => this.pick(x) }));
+    const results = found.slice(0, 9).map((x, i, a) => ({ g: x.g, label: this.entity(x.act,x.key,x.label)?.label||x.label, entity:this.entity(x.act,x.key,x.label),local:!this.entity(x.act,x.key,x.label), sub: x.sub, head: i === 0 || a[i - 1].g !== x.g, subCol: x.sub.charAt(0) === '−' ? 'var(--dn)' : x.sub.charAt(0) === '+' ? 'var(--up)' : 'var(--i3)', pick: () => this.pick(x) }));
     const chkTone = { '누락': ['var(--wn)', 'var(--wnb)'], '오류': ['var(--up)', 'var(--upb)'], '불일치': ['var(--up)', 'var(--upb)'], '시차': ['var(--wn)', 'var(--wnb)'], '지연': ['var(--wn)', 'var(--wnb)'] };
     const dataItems = D.checks.map(x => ({ st: x[0], k: x[1], v: x[2], c: chkTone[x[0]][0], bg: chkTone[x[0]][1] })).concat(D.okItems.map(x => ({ st: '정상', k: x[0], v: x[1], c: 'var(--i2)', bg: 'var(--wl)' })));
     const br = F.br;

@@ -39,6 +39,7 @@ jobs:
           node tools/test_chart_history.cjs
           node tests/top5-public-links.cjs
           node tests/home-routing.cjs
+          node tests/entity-action.cjs
           python3 tools/check_market_overview.py
           python3 -m unittest discover -s tools -p test_strip_public_market_prices.py
           python3 tools/strip_public_market_prices.py --root . --check

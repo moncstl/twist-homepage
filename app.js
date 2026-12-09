@@ -1077,6 +1077,11 @@
 
   var _savedScrollY = 0;
 
+  function entityActionHTML(kind,code,label) {
+    var t=window.RadarEntityAction?.action(kind,String(code),label,'');
+    return t ? '<a class="entity-action" href="'+esc(t.href)+'" aria-label="'+esc(t.aria)+'">'+esc(t.text)+'</a>' : '';
+  }
+
   function renderSector(sectorKey) {
     var master=DATA.master||{}, sectors=master.sectors||{}, instruments=master.instruments||{};
     var id=Object.hasOwn(sectors,sectorKey) ? sectorKey : Object.keys(sectors).find(function(key){return sectors[key].n===sectorKey;});
@@ -1090,7 +1095,7 @@
       +'<div class="d-title"><h2>'+esc(sectorName)+'</h2><p class="d-sub">공개 종목 마스터의 업종 분류'+(date?' · '+esc(date)+' 기준':' · 기준일 미확인')+'</p></div></div>'
       +'<div class="d-grid"><section class="card d-card wide" data-sector-members><h3>소속 종목 <em>'+members.length+'종목</em></h3><div class="d-chips">';
     h+=members.length ? members.map(function(row){
-      return '<a class="d-chip" href="#detail/stock/'+encodeURIComponent(row[0])+'"><b>'+esc(row[1][0])+'</b><span>'+esc(row[1][1]||'')+' · '+esc(row[0])+'</span></a>';
+      return '<a class="d-chip" href="#detail/stock/'+encodeURIComponent(row[0])+'"><b>'+esc(row[1][0])+'</b><span>'+esc(row[1][1]||'')+' · '+esc(row[0])+'</span></a>'+entityActionHTML('stock',row[0],row[1][0]);
     }).join('') : '<p class="d-hint">공개 종목 마스터에서 이 업종에 해당하는 종목을 확인하지 못했습니다.</p>';
     h+='</div></section><section class="card d-card wide"><h3>관련 ETF</h3><div class="d-chips">';
     h+=etfs?.size ? Array.from(etfs.values()).map(function(e){return '<a class="d-chip" href="'+esc(e.href)+'"><b>'+esc(e.name)+'</b></a>';}).join('') : '<p class="d-hint">확인된 ETF 연결이 없습니다.</p>';
@@ -3123,8 +3128,9 @@
       var a=document.createElement('a'); a.className='obj-action context-action'; a.href=href; a.textContent=text; parent.append(a);
     }
     $$('#sectors [data-sector]').forEach(function(card){
-      if(card.querySelector('a[href^="#detail/sector/"]'))return;
-      action(card,'#detail/sector/'+encodeURIComponent(card.dataset.sector),'업종 · 소속 종목과 ETF');
+      var t=window.RadarEntityAction?.action('sector',card.dataset.sector,card.querySelector('h2,h3,h4')?.textContent,'');
+      if(!t || card.querySelector('.entity-action'))return;
+      var a=document.createElement('a'); a.className='entity-action'; a.href=t.href; a.textContent=t.text; a.setAttribute('aria-label',t.aria); card.append(a);
     });
     $$('#main a[href^="#sec-"]').forEach(function(a){
       var id=a.getAttribute('href').slice(1),sector=document.getElementById(id)?.dataset.sector;

@@ -34,14 +34,15 @@
   const legacy=()=>{if(location.hash==='#view/home')return;if(/^#(?:view|story|stock|search|detail)\//.test(location.hash))location.replace('market-detail.html'+location.hash);};
   legacy();addEventListener('hashchange',legacy);
   async function run(){
-    const [core, board, search, desk]=await Promise.all([
-      request('data/core.json'),optional('data/board.json'),optional('data/search.json'),
+    const [core, board, search, names, desk]=await Promise.all([
+      request('data/core.json'),optional('data/board.json'),optional('data/search.json'),optional('data/master.json'),
       request('v3-desk.template.html','text',{cache:'no-cache'})
     ]);
     const story=/^stories\/\d{4}-\d{2}-\d{2}$/.test(core.story_ref||'')?await optional('data/'+core.story_ref+'.json'):undefined;
     window.V3SessionReference?.render(core.meta);
     const data=V3PublicData(core,{board,search,story});
     data.tones=window.V3Tones;
+    data.entityMaster=names?.master;
     const targets=(core.calendar?.future||[]).filter(x=>x.iso?.slice(0,7)===data.marketDate?.slice(0,7)).map(x=>x.call?.target).filter(Number.isFinite);
     if(targets.length && Math.max(...targets)>Math.min(...targets)) data.band={low:Math.min(...targets),high:Math.max(...targets)};
     const baseline=core.calendar?.history?.find(x=>x.iso===core.sectors?.as_of)?.chg;
