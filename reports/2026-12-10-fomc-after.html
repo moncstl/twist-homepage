@@ -224,12 +224,12 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:14px;color:v
 <b>정치를 예측하지 않는 이유.</b> 정치 이벤트는 방향보다 타이밍이 어긋나기 쉽습니다. 우리는 결과를 맞히는 대신, 정책이 나온 뒤 <b>어느 섹터의 이익 추정이 실제로 바뀌는지</b>를 확인하고 움직입니다.
 </div>
 
-<h2>5. 섹터 돈 흐름 — 가격보다 거래대금</h2>
-<p>같은 상승이라도 돈이 실린 상승과 아닌 상승은 다릅니다. 12월 8일 기준 79개 업종을 거래대금 배수(x축)와 등락률(y축)로 찍었습니다. 오른쪽 위가 돈과 가격이 함께 온 곳, 왼쪽 위가 돈 없이 가격만 오른 곳입니다.</p>
+<h2>5. 섹터 돈 흐름 — 가격보다 회전율</h2>
+<p>같은 상승이라도 돈이 실린 상승과 아닌 상승은 다릅니다. 12월 8일 기준 79개 업종을 회전율(거래대금÷시가총액, x축)과 등락률(y축)로 찍었습니다. 오른쪽 위가 돈과 가격이 함께 온 곳, 왼쪽 위가 돈 없이 가격만 오른 곳입니다.</p>
 
 <figure class="figure">
-  <img src="../assets/reports/sector-flow.svg?v=8" alt="섹터 거래대금 배수와 등락률 산점도">
-  <figcaption>12-08 기준. 거래대금 배수 1x = 최근 평균 수준. 소프트웨어는 11.79x로 돈이 가장 많이 붙었지만 등락은 +2.4%에 그쳤고, 전기제품·철강·화학은 +7%대지만 거래대금이 0.45~0.68x로 평균 이하입니다.</figcaption>
+  <img src="../assets/reports/sector-flow.svg?v=8" alt="섹터 회전율과 등락률 산점도">
+  <figcaption>12-08 기준. 회전율 = 거래대금÷시가총액, 1%는 시가총액의 1%가 거래됐다는 뜻입니다. 소프트웨어는 회전율 11.79%로 가장 활발했지만 등락은 +2.4%에 그쳤고, 전기제품·철강·화학은 +7%대지만 회전율이 0.45~0.68%로 낮습니다.</figcaption>
 </figure>
 
 <figure class="figure">
@@ -238,22 +238,22 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding-top:14px;color:v
 </figure>
 
 <div class="quad-grid">
-  <div class="quad q1"><b>돈 O · 가격 O — 신뢰도 높음</b>IT서비스 2.79x·+5.23%, 통신장비 2.67x·+3.78%, 기계 1.06x·+1.95%</div>
-  <div class="quad q2"><b>돈 O · 가격 X — 매집 또는 분산</b>소프트웨어 11.79x·+2.4%, 인터넷소매 1.07x·-2.26%. 거래대금이 큰데 가격 반응이 약하면 다음 날 방향을 확인합니다.</div>
-  <div class="quad q3"><b>돈 X · 가격 O — 추격 금지</b>전기제품 0.45x·+7.89%, 철강 0.68x·+7.8%, 화학 0.54x·+7.56%, 건축자재 0.62x·+6.11%. 가격만 오른 상승입니다.</div>
-  <div class="quad q4"><b>돈 X · 가격 X — 조용한 관찰</b>반도체 0.35x·+1.69%, 생명보험 0.1x·+2.08%, 증권 0.23x·+2.14%. 수급이 붙기 전입니다.</div>
+  <div class="quad q1"><b>돈 O · 가격 O — 신뢰도 높음</b>IT서비스 2.79%·+5.23%, 통신장비 2.67%·+3.78%, 기계 1.06%·+1.95%</div>
+  <div class="quad q2"><b>돈 O · 가격 X — 매집 또는 분산</b>소프트웨어 11.79%·+2.4%, 인터넷소매 1.07%·-2.26%. 회전율이 높은데 가격 반응이 약하면 다음 날 방향을 확인합니다.</div>
+  <div class="quad q3"><b>돈 X · 가격 O — 추격 금지</b>전기제품 0.45%·+7.89%, 철강 0.68%·+7.8%, 화학 0.54%·+7.56%, 건축자재 0.62%·+6.11%. 가격만 오른 상승입니다.</div>
+  <div class="quad q4"><b>돈 X · 가격 X — 조용한 관찰</b>반도체 0.35%·+1.69%, 생명보험 0.10%·+2.08%, 증권 0.23%·+2.14%. 수급이 붙기 전입니다.</div>
 </div>
 
 <table>
-<thead><tr><th>업종</th><th class="num">거래대금 배수</th><th class="num">등락률</th><th class="num">상승 비율</th><th>읽는 법</th></tr></thead>
+<thead><tr><th>업종</th><th class="num">회전율</th><th class="num">등락률</th><th class="num">상승 비율</th><th>읽는 법</th></tr></thead>
 <tbody>
-<tr><td>소프트웨어</td><td class="num">11.79x</td><td class="num up">+2.4%</td><td class="num">66.2%</td><td>돈은 가장 많이 붙었지만 가격 반응은 약함. 매집인지 분산인지 다음 날 확인</td></tr>
-<tr><td>IT서비스</td><td class="num">2.79x</td><td class="num up">+5.23%</td><td class="num">73.2%</td><td>돈과 가격이 함께. 이번 주 가장 신뢰도 높은 상승</td></tr>
-<tr><td>통신장비</td><td class="num">2.67x</td><td class="num up">+3.78%</td><td class="num">73.1%</td><td>AI 네트워크 수요와 연결. 거래대금 동반</td></tr>
-<tr><td>전기제품</td><td class="num">0.45x</td><td class="num up">+7.89%</td><td class="num">87.9%</td><td>가격만 급등. 거래대금이 평균 이하라 추격 금지</td></tr>
-<tr><td>철강</td><td class="num">0.68x</td><td class="num up">+7.8%</td><td class="num">75.9%</td><td>가격만 급등. 원자재·정책 재료 확인 전 추격 금지</td></tr>
-<tr><td>반도체</td><td class="num">0.35x</td><td class="num up">+1.69%</td><td class="num">88.3%</td><td>조용한 눌림. 수급이 붙는지가 다음 방향의 열쇠</td></tr>
-<tr><td>항공사</td><td class="num">0.62x</td><td class="num down">-5.11%</td><td class="num">11.1%</td><td>거래대금도 적고 가격도 약함. 반등 확인 전 관찰</td></tr>
+<tr><td>소프트웨어</td><td class="num">11.79%</td><td class="num up">+2.4%</td><td class="num">66.2%</td><td>돈은 가장 많이 붙었지만 가격 반응은 약함. 매집인지 분산인지 다음 날 확인</td></tr>
+<tr><td>IT서비스</td><td class="num">2.79%</td><td class="num up">+5.23%</td><td class="num">73.2%</td><td>돈과 가격이 함께. 이번 주 가장 신뢰도 높은 상승</td></tr>
+<tr><td>통신장비</td><td class="num">2.67%</td><td class="num up">+3.78%</td><td class="num">73.1%</td><td>AI 네트워크 수요와 연결. 회전율 동반</td></tr>
+<tr><td>전기제품</td><td class="num">0.45%</td><td class="num up">+7.89%</td><td class="num">87.9%</td><td>가격만 급등. 회전율이 낮아 추격 금지</td></tr>
+<tr><td>철강</td><td class="num">0.68%</td><td class="num up">+7.8%</td><td class="num">75.9%</td><td>가격만 급등. 원자재·정책 재료 확인 전 추격 금지</td></tr>
+<tr><td>반도체</td><td class="num">0.35%</td><td class="num up">+1.69%</td><td class="num">88.3%</td><td>조용한 눌림. 수급이 붙는지가 다음 방향의 열쇠</td></tr>
+<tr><td>항공사</td><td class="num">0.62%</td><td class="num down">-5.11%</td><td class="num">11.1%</td><td>회전율도 낮고 가격도 약함. 반등 확인 전 관찰</td></tr>
 </tbody>
 </table>
 
