@@ -5,11 +5,11 @@
    v6 W2(2026-11-30): 실패 시 index.html 폴백은 **문서 이동(navigate)에만** 쓴다.
    예전에는 모든 GET 에 HTML 을 돌려줘 지연 로드 JSON(data/*.json)이 HTML 로 바뀌어 파싱 오류가 났다.
    data/*.json 은 network-first + 캐시, 둘 다 없으면 503 JSON 으로 끝낸다(HTML 금지). */
-const CACHE = 'market-radar-canonical-action-1';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
+const CACHE = 'market-radar-detail-home-1';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
 const ASSETS = ['./', './index.html', './desktop-dashboard.html', './home-responsive.css?v=1', './entity-action.css?v=1','./market-entity.js?v=1', './desktop-latest.css?v=3', './desktop-market-place.js?v=1', './noncommercial-home.css?v=2', './noncommercial-home.js?v=2', './styles.css', './app.js', './manifest.webmanifest',
                 './data/core.json', './data/search.json', './data/board.json',
                 './v3-original.css', './v3-desk.template.html', './v3-desk-view.js', './v3-desk-view.js?v=canonical-action-1',
-                './market-briefing.html', './legacy-market-entry.js?v=1', './public-session-reference.js?v=20261209-briefing', './public-collection-status.js?v=1',
+                './market-briefing.html', './market-entry.js?v=1', './market-summary.html', './market-detail.html', './public-session-reference.js?v=20261209-briefing', './public-collection-status.js?v=1',
                 './v3-home.js?v=canonical-action-1', './v3-public-chart.js', './v3-runtime.js', './v3-public-data.js?v=canonical-action-1', './v3-tones.js', './vendor/react.js', './vendor/react-dom.js', './assets/v3-pretendard.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
