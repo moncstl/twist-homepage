@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="지수 흐름 보는 법">
+  <rect width="1200" height="760" fill="#0f1216"/>
+  <rect x="24" y="24" width="1152" height="712" rx="18" fill="#171b21" stroke="#2b323c"/>
+  <text x="64" y="96" font-size="20" fill="#9aa5b1" letter-spacing="2">SECTION 01</text>
+  <text x="64" y="146" font-size="42" font-weight="800" fill="#e9edf2">지수 흐름</text>
+  <text x="64" y="190" font-size="21" fill="#9aa5b1">시장이 오늘 어느 방향으로 움직였는지 보는 칸입니다.</text>
+  <line x1="64" y1="222" x2="1136" y2="222" stroke="#2b323c"/>
+  <text x="64" y="262" font-size="19" font-weight="700" fill="#7fb2ff">이렇게 읽습니다</text>
+  
+  <g>
+    <circle cx="92" cy="300" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="306" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">1</text>
+    <text x="126" y="307" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">카드의 숫자는 지수 값, 그 아래 작은 글씨가 등락률입니다.</tspan></text>
+  </g>
+  <g>
+    <circle cx="92" cy="364" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="370" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">2</text>
+    <text x="126" y="371" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">오른쪽 위 배지가 &#x27;장중 / 확정 / 지연&#x27;을 알려줍니다.</tspan></text>
+  </g>
+  <g>
+    <circle cx="92" cy="428" r="17" fill="#7fb2ff" opacity="0.18"/>
+    <text x="92" y="434" text-anchor="middle" font-size="18" font-weight="700" fill="#7fb2ff">3</text>
+    <text x="126" y="435" font-size="21" fill="#e9edf2"><tspan x="126" dy="0">숫자 아래 기준 시각을 먼저 확인하세요. 같은 화면에 다른 시각이 섞일 수</tspan><tspan x="126" dy="30">있습니다.</tspan></text>
+  </g>
+  <rect x="64" y="592" width="1072" height="112" rx="12" fill="#0f1216" stroke="#2b323c"/>
+  <text x="88" y="630" font-size="17" font-weight="700" fill="#ff928e">주의</text>
+  <text x="88" y="660" font-size="20" fill="#e9edf2"><tspan x="88" dy="0">등락률만 보고 판단하지 마세요. 기준 시각이 다르면 비교가 아닙니다.</tspan></text>
+</svg>
