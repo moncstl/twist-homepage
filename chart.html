@@ -17,6 +17,9 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 .legend b{color:var(--text)}
 .events{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .events h2{font-size:.95rem;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:10px 14px 0}
+.tabs button{padding:6px 10px;font-size:.82rem;border-radius:999px}
+.tabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
 .events ul{list-style:none;margin:0;padding:6px 14px 12px;max-height:280px;overflow:auto}
 .events li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #232a33;font-size:.9rem}
 .events li:last-child{border:0}
@@ -36,14 +39,23 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     <select id="sym" aria-label="종목 선택"></select>
     <button id="toggleMA" type="button" aria-pressed="true">이동평균</button>
     <button id="toggleEv" type="button" aria-pressed="true">이벤트</button>
+    <button id="toggleMacro" type="button" aria-pressed="true">경제지표</button>
+    <button id="toggleNews" type="button" aria-pressed="true">뉴스</button>
   </div>
 </header>
 <div id="tip" class="tip" hidden></div>
 <canvas id="c" width="1100" height="520" role="img" aria-label="1년 일봉 차트"></canvas>
 <div class="legend" id="legend"></div>
+<div class="legend"><span>🔵 회사 이벤트</span><span>🔺 경제지표(아래)</span><span>🟢 뉴스</span></div>
 
 <section class="events">
-  <h2>이벤트 타임라인 <span class="badge" id="evCount">0</span></h2>
+  <h2>타임라인 <span class="badge" id="evCount">0</span></h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="all" aria-selected="true">전체</button>
+    <button role="tab" data-tab="firm" aria-selected="false">회사</button>
+    <button role="tab" data-tab="macro" aria-selected="false">경제</button>
+    <button role="tab" data-tab="news" aria-selected="false">뉴스</button>
+  </div>
   <ul id="evList"></ul>
 </section>
 
@@ -70,8 +82,8 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var evCount = document.getElementById('evCount');
   var legend = document.getElementById('legend');
   var note = document.getElementById('note');
-  var showMA = true, showEv = true;
-  var data = null, markerHits = [], DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var showMA = true, showEv = true, showMacro = true, showNews = true, tab = 'all';
+  var data = null, macro = [], news = [], markerHits = [], DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   function fit() {
     var w = canvas.clientWidth || 1100;
@@ -167,6 +179,35 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       });
     }
 
+    // 경제지표 (아래쪽 삼각형)
+    if (showMacro && macro.length) {
+      var mIdx = {}; rows.forEach(function (r, i) { mIdx[r[0]] = i; });
+      macro.forEach(function (m) {
+        var i = mIdx[m.d]; if (i == null) return;
+        var xi = x(i), imp = Number(m.i) || 1;
+        var hgt = imp >= 3 ? 9 : imp === 2 ? 6 : 4;
+        ctx.fillStyle = '#f0a35e';
+        ctx.beginPath();
+        ctx.moveTo(xi, padT + ih);
+        ctx.lineTo(xi - 4, padT + ih - hgt);
+        ctx.lineTo(xi + 4, padT + ih - hgt);
+        ctx.closePath(); ctx.fill();
+        markerHits.push({ x: xi, y: padT + ih - hgt, ev: { d: m.d, k: '경제지표', t: (m.c ? m.c + ' · ' : '') + m.n + (m.t ? ' ' + m.t : ''), layer: 'macro' } });
+      });
+    }
+
+    // 뉴스 (작은 점, 캔들 위쪽 띠)
+    if (showNews && news.length) {
+      var nIdx = {}; rows.forEach(function (r, i) { nIdx[r[0]] = i; });
+      news.forEach(function (nw) {
+        var i = nIdx[nw.d]; if (i == null) return;
+        var xi = x(i);
+        ctx.fillStyle = '#78dcb2';
+        ctx.beginPath(); ctx.arc(xi, padT + 16, 2.2, 0, Math.PI * 2); ctx.fill();
+        markerHits.push({ x: xi, y: padT + 16, ev: { d: nw.d, k: '뉴스', t: nw.t, u: nw.u, layer: 'news' } });
+      });
+    }
+
     // 마지막 값
     var last = rows[rows.length - 1];
     legend.innerHTML =
@@ -178,28 +219,43 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   }
 
   function renderEvents() {
-    var evs = (data && data.events) || [];
-    evCount.textContent = String(evs.length);
-    if (!evs.length) {
-      evList.innerHTML = '<li><time>—</time><span>확인된 이벤트가 아직 없습니다. 공시 원천 연결 후 채워집니다.</span></li>';
-      return;
-    }
-    var rows2 = [];
-    var seen2 = {};
-    evs.slice().reverse().forEach(function (e) {
+    var items = [];
+    var firm = (data && data.events) || [];
+    var seen = {};
+    firm.forEach(function (e) {
       var lab = klabel(e.k);
-      var key = e.d + '|' + lab;
-      if (seen2[key]) return;
-      seen2[key] = 1;
+      var key = 'f|' + e.d + '|' + lab;
+      if (seen[key]) return; seen[key] = 1;
       var tt = String(e.t || '').replace(/^FORM\s+/i, '');
       var code = String(e.k || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       if (code) tt = tt.replace(new RegExp(code, 'gi'), '');
-      tt = tt.replace(/[—\-–·:|()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-      var bare = tt.length < 2;
-      rows2.push('<li><time>' + e.d + '</time><span><b style="color:' + kcolor(e.k) + '">' + lab + '</b>'
-        + (bare ? '' : ' · ' + tt) + '</span></li>');
+      tt = tt.replace(/[\u2014\-\u2013\u00b7:|()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+      items.push({ d: e.d, lab: lab, color: kcolor(e.k), body: tt.length < 2 ? '' : tt, layer: 'firm' });
     });
-    evList.innerHTML = rows2.join('');
+    (macro || []).forEach(function (m) {
+      var imp = Number(m.i) || 1;
+      items.push({ d: m.d, lab: '\uacbd\uc81c\uc9c0\ud45c', color: '#f0a35e', body: (m.c ? m.c + ' \u00b7 ' : '') + m.n + (m.t ? ' (' + m.t + ')' : '') + (imp >= 3 ? ' \u00b7 \uc911\uc694' : ''), layer: 'macro' });
+    });
+    (news || []).forEach(function (nw) {
+      items.push({ d: nw.d, lab: '\ub274\uc2a4', color: '#78dcb2', body: nw.o + ' \u00b7 ' + nw.t, url: nw.u, layer: 'news' });
+    });
+
+    items = items.filter(function (it) {
+      if (tab === 'all') return true;
+      return it.layer === tab;
+    }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+
+    evCount.textContent = String(items.length);
+    if (!items.length) {
+      evList.innerHTML = '<li><time>\u2014</time><span>\uc774 \uc885\ubaa9\uc5d0 \ubd99\uc740 \uae30\ub85d\uc774 \uc544\uc9c1 \uc5c6\uc2b5\ub2c8\ub2e4.</span></li>';
+      return;
+    }
+    evList.innerHTML = items.slice(0, 300).map(function (it) {
+      var body = it.url
+        ? '<a href="' + it.url + '" target="_blank" rel="noopener">' + it.body + '</a>'
+        : it.body;
+      return '<li><time>' + it.d + '</time><span><b style="color:' + it.color + '">' + it.lab + '</b>' + (body ? ' \u00b7 ' + body : '') + '</span></li>';
+    }).join('');
   }
 
   function load(code, cb) {
@@ -207,7 +263,11 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     fetch('data/daily/' + code + '.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
-        data = j; renderEvents(); fit();
+        data = j;
+        return Promise.all([
+          fetch('data/daily/macro.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+          fetch('data/daily/news/' + code + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        ]).then(function (res) { macro = res[0]; news = res[1]; renderEvents(); fit(); });
         note.textContent = '출처: 우리 DB · 기준 ' + j.rows[j.rows.length - 1][0] +
           ' · 개발 중 화면입니다. 가격은 확정 종가이며 지연·정정될 수 있습니다.';
         if (cb) cb();
@@ -236,6 +296,12 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   });
   document.getElementById('toggleEv').addEventListener('click', function () {
     showEv = !showEv; this.setAttribute('aria-pressed', String(showEv)); draw();
+  });
+  document.getElementById('toggleMacro').addEventListener('click', function () {
+    showMacro = !showMacro; this.setAttribute('aria-pressed', String(showMacro)); draw();
+  });
+  document.getElementById('toggleNews').addEventListener('click', function () {
+    showNews = !showNews; this.setAttribute('aria-pressed', String(showNews)); draw();
   });
   var tip = document.getElementById('tip');
   function hit(x, y) {
@@ -269,6 +335,15 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
         break;
       }
     }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () {
+      tab = b.dataset.tab;
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+        x.setAttribute('aria-selected', String(x === b));
+      });
+      renderEvents();
+    });
   });
   window.addEventListener('resize', fit);
   fit();
