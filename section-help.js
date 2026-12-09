@@ -214,6 +214,7 @@
       var h = heads[i];
       if (h.querySelector('.sec-help')) continue;
       if (h.querySelector('button.gl-q')) continue;
+      if (h.closest('.help-modal')) continue;
       var txt = (h.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt) continue;
       var no = pick(txt);
@@ -230,7 +231,7 @@
       b.setAttribute('aria-label', txt.slice(0, 24) + ' 그림으로 보기');
       b.setAttribute('aria-haspopup', 'dialog');
       b.textContent = '?';
-      b.addEventListener('click', function (e) { e.preventDefault(); open(no, txt); });
+      b.addEventListener('click', (function (n, l) { return function (e) { e.preventDefault(); open(n, l); }; })(no, txt));
       h.appendChild(document.createTextNode(' '));
       h.appendChild(b);
     }
