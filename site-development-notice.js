@@ -1,7 +1,11 @@
 (() => {
   'use strict';
-  const key = 'twist:development-notice:v1';
-  try { if (sessionStorage.getItem(key) === 'dismissed') return; } catch {}
+  const key = 'twist:development-notice:seen-kst:v2';
+  const day = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul', dateStyle: 'short'
+  }).format(new Date());
+  try { if (localStorage.getItem(key) === day) return; } catch {}
+  try { if (sessionStorage.getItem(key) === day) return; } catch {}
   const dialog = document.createElement('dialog');
   if (typeof dialog.showModal !== 'function') return;
   const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -14,20 +18,21 @@
   description.id = 'site-development-notice-description';
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.setAttribute('aria-describedby', description.id);
-  title.textContent = english ? 'Site under development' : '시스템 개발 중';
+  title.textContent = english ? 'We’re improving this site' : '지금 더 나은 판을 만들고 있습니다';
   description.textContent = english
-    ? 'We’re still building the site. Some data and features may be incomplete.'
-    : '일부 데이터와 기능은 아직 준비 중입니다.';
+    ? 'We’re checking the site’s screens and data. When a reference date is shown, use it to tell when the data applies.'
+    : '화면과 데이터를 점검하고 있습니다. 자료를 보실 때 화면에 표시된 기준일을 함께 확인해 주세요.';
   form.method = 'dialog';
   button.type = 'submit';
   button.autofocus = true;
-  button.textContent = english ? 'Continue to the site' : '홈페이지 보기';
+  button.textContent = english ? 'Explore the site' : '둘러보기';
   form.append(button);
   dialog.append(title, description, form);
   dialog.addEventListener('close', () => {
-    try { sessionStorage.setItem(key, 'dismissed'); } catch {}
     dialog.remove();
   }, {once: true});
   document.body.append(dialog);
   dialog.showModal();
+  try { localStorage.setItem(key, day); } catch {}
+  try { sessionStorage.setItem(key, day); } catch {}
 })();
