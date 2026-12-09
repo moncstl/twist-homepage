@@ -4,7 +4,7 @@
   "description": "코스피 롱·숏 2주 시나리오, 관찰 구간 TOP 5, 섹터 자금이동을 매일 갱신하는 공개 투자 터미널",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./market-detail.html#view/home",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

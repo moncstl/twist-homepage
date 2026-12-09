@@ -27,6 +27,8 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <link rel="stylesheet" href="reading-path.css?v=1"><link rel="stylesheet" href="entity-action.css?v=1">
 <link rel="stylesheet" href="site-development-notice.css?v=1">
 <script src="site-development-notice.js?v=2" defer></script>
+<style>.install-btn{white-space:nowrap}.install-sheet{max-width:32rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);padding:20px}.install-sheet h2{font-size:1.05rem;margin:0 0 8px}.install-sheet p{margin:0 0 14px;line-height:1.6;font-size:.92rem}</style>
+<script src="install-prompt.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -46,7 +48,7 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       <div class="sres" id="sres" role="listbox" aria-label="검색 결과" hidden></div>
     </form>
     <div class="top-actions">
-      <a class="btn" href="#portfolio">내 보유</a>
+      <a class="btn" href="#portfolio">내 보유</a><button class="btn install-btn" type="button" data-install data-install-slot aria-label="홈 화면에 추가"><span aria-hidden="true">⬇</span> <span data-install-label>앱으로 설치</span></button><template id="install-sheet"><dialog class="install-sheet" aria-labelledby="install-title"><h2 id="install-title">홈 화면에 추가</h2><div data-ios hidden><p>Safari 하단의 <b>공유</b> 버튼을 누른 뒤 <b>홈 화면에 추가</b>를 고르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.</p></div><div data-generic hidden><p>브라우저 메뉴에서 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 선택해 주세요.</p></div><form method="dialog"><button class="btn" type="submit">닫기</button></form></dialog></template>
       <button class="iconbtn helpbtn" id="helpBtn" type="button" aria-label="도움말 센터" title="도움말 센터">?</button>
       <button class="iconbtn searchbtn" id="searchBtn" type="button" aria-label="통합 검색">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
