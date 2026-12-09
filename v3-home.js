@@ -68,7 +68,7 @@
       return {...vals,rows,idxProviders,externalIndex:true,hasIndexSeries:false};
     };
     const withPublicChart = render => scope => render({
-      ...adaptChart(scope), phones:scope.phones?.map(adaptChart),mountMarketChart:window.V3MountPublicMarketChart
+      ...adaptChart(scope), phones:scope.phones?.map(adaptChart),mountMarketChart:window.V3MountPublicMarketChart,mountIndexDirection:window.V3MountIndexDirection
     });
     const ds=withPublicChart(V3Template(desk)), ms=withPublicChart(V3Template(mobile));
     const root=ReactDOM.createRoot?ReactDOM.createRoot(el):null;

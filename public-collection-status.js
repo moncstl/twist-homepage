@@ -18,7 +18,7 @@
       if (data?.version!==1 || !Number.isFinite(when) || when>Date.now()+60000) throw Error('status invalid');
       el('[data-krx]').textContent=day(data.krx_latest_complete_category_date)??'미확인';
       el('[data-us]').textContent=day(data.us_latest_observed_reference_date)??'미확인';
-      const formatted=new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(when);
+      const formatted=stamp.slice(0,16).replace('T',' ');
       el('[data-sync]').textContent=' · '+formatted+' KST 확인 · 분석 기준일과 별도';
     } catch {
       el('[data-krx]').textContent='미확인';

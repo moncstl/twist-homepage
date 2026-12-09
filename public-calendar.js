@@ -58,7 +58,8 @@
         +(now-retrieved>48*3600000?' · 갱신 지연':'')
         +(remaining.length?'':' · 이 파일에 남은 예정 항목이 없습니다. 공식 일정을 확인하세요.');
     }).join(' / ');
-    if(!Number.isFinite(latest))return;
+    const summary=document.querySelector('#home-next-release');
+    if(!Number.isFinite(latest)){if(summary)summary.textContent='검증된 발표 일정을 가져오지 못했습니다. 공식 일정표를 확인하세요.';return;}
     upcoming.sort((a,b)=>a.timestamp-b.timestamp);
     for(const {item,timestamp} of upcoming){
       const row=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
@@ -68,6 +69,11 @@
     }
     const seconds=ms=>new Date(ms).toISOString().replace(/\.\d{3}Z$/,'Z');
     const next=upcoming[0];
+    const kst=ms=>new Date(ms+9*3600000).toISOString().slice(0,16).replace('T',' ');
+    if(summary){
+      const verified=next?.retrieved??latest;
+      summary.textContent=next?next.item.title+' · '+kst(next.timestamp)+' KST 예정 · '+kst(verified)+' KST 확인':'확인된 예정 발표 없음 · '+kst(verified)+' KST 확인';
+    }
     window.V3OfficialCalendar={status:next?'upcoming':'no_upcoming',
       retrieved:seconds(next?next.retrieved:latest),nextAt:next?seconds(next.timestamp):null,nextTitle:next?.item.title||'',nextSource:next?.item.source||''};
     document.dispatchEvent(new Event('v3:context'));
