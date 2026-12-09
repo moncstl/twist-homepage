@@ -55,7 +55,10 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var KIND = {
     '8-K': ['수시공시', '#7fb2ff'], '10-Q': ['분기실적', '#ffd479'], '10-K': ['연간실적', '#ffb066'],
     'DEF 14A': ['주총', '#b58cff'], '10-K/A': ['연간실적', '#ffb066'], '10-Q/A': ['분기실적', '#ffd479'],
-    '4': ['내부자', '#8fb8ff'], 'SC 13D': ['지분공시', '#78dcb2'], 'SC 13G': ['지분공시', '#78dcb2'],
+    '4': ['내부자', '#8fb8ff'], '3': ['내부자', '#8fb8ff'], '5': ['내부자', '#8fb8ff'],
+    'SC 13D': ['지분공시', '#78dcb2'], 'SC 13G': ['지분공시', '#78dcb2'], '13F-HR': ['기관보유', '#78dcb2'],
+    '25-NSE': ['상장폐지', '#ff928e'], 'S-1': ['증권신고', '#ffb066'], 'S-3': ['증권신고', '#ffb066'],
+    '424B': ['증권신고', '#ffb066'], 'ARS': ['주총', '#b58cff'], 'DEFA14A': ['주총', '#b58cff'],
     'DIVIDEND': ['배당락', '#78dcb2'], 'DART': ['공시', '#7fb2ff']
   };
   function klabel(k) { var v = KIND[(k || '').toUpperCase()] || KIND[k] || null; return v ? v[0] : (k || '이벤트'); }
@@ -188,7 +191,10 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       var key = e.d + '|' + lab;
       if (seen2[key]) return;
       seen2[key] = 1;
-      rows2.push('<li><time>' + e.d + '</time><span><b style="color:' + kcolor(e.k) + '">' + lab + '</b> · ' + e.t + '</span></li>');
+      var tt = String(e.t || '').replace(/^FORM\s+/i, '').trim();
+      var bare = tt.replace(/[—\-–\s]/g, '').toUpperCase() === String(e.k || '').replace(/[—\-–\s]/g, '').toUpperCase();
+      rows2.push('<li><time>' + e.d + '</time><span><b style="color:' + kcolor(e.k) + '">' + lab + '</b>'
+        + (bare ? '' : ' · ' + tt) + '</span></li>');
     });
     evList.innerHTML = rows2.join('');
   }
