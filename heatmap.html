@@ -317,6 +317,11 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       cache[m] = list;
       dateSel.innerHTML = list.map(function (x) { return '<option value="' + x.d + '">' + x.d + '</option>'; }).join('');
       cur = list[0]; dateSel.value = cur.d; render();
+      var want = new URLSearchParams(location.search).get('sector');
+      if (m === 'sector' && want && cur.items) {
+        var hit = cur.items.filter(function (d) { return d.n === want || String(d.id) === want; })[0];
+        if (hit) openDetail(hit);
+      }
     }
     if (cache[m]) { apply(cache[m]); return; }
     note.textContent = '불러오는 중…';
