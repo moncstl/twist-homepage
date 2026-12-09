@@ -25,6 +25,7 @@
 html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 </style>
 <link rel="stylesheet" href="reading-path.css?v=1"><link rel="stylesheet" href="entity-action.css?v=1">
+<script src="public-collection-status.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -90,11 +91,11 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
   <div class="hero-bg" aria-hidden="true"></div>
   <nav class="market-landing-nav" aria-label="시장 화면 전환"><strong aria-current="page">시장 홈</strong><a href="market-summary.html">시장 요약</a></nav>
   <div class="wrap">
-    <aside id="domestic-data-notice" aria-label="데이터 업데이트 안내 / Data update">
-      <strong lang="ko">국내 일봉 업데이트 지연</strong>
-      <span lang="ko">12월 5일 확인 · 12월 4일 국내 정규장 일봉은 검증 중입니다. 화면은 12월 2일 공개본이며, 시간외 시세는 정규장 종가로 표시하지 않습니다.</span>
-      <strong lang="en">Domestic daily prices delayed</strong>
-      <span lang="en">Checked December 5: December 4 regular-session daily prices are still under review. The December 2 release remains in view. After-hours prices are not shown as regular-session closes.</span>
+    <aside id="domestic-data-notice" aria-label="시장 데이터 기준일">
+      <div id="public-collection-status" role="status"><strong>최근 확인한 시장 DB</strong>
+      <span>국내 정규장(코스피·코스닥·ETF) <strong data-krx>확인 중</strong> · 미국 선정 종목 <strong data-us>확인 중</strong></span><small data-sync></small></div>
+      <p>아래의 과거 분석은 각 카드의 날짜 기준입니다. 수급은 정규장 일봉과 별도로 갱신됩니다.</p>
+      <a href="market-summary.html#kr-flow-title">최신 공개 수급</a> · <a href="source-guide.html#market-data-inventory">적재 자료 목록과 공개 범위</a>
     </aside>
     <div class="v3-desk-controls"><span class="v3-desk-label">TRADING DESK</span>
       <div class="v3-theme-switch" role="group" aria-label="테마 / Appearance">
