@@ -51,6 +51,15 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 </div>
 <script>
 (function () {
+  // 이벤트 이름을 짧게 — '8-K' 대신 '수시공시', '배당락'처럼 한눈에
+  var KIND = {
+    '8-K': ['수시공시', '#7fb2ff'], '10-Q': ['분기실적', '#ffd479'], '10-K': ['연간실적', '#ffb066'],
+    'DEF 14A': ['주총', '#b58cff'], '10-K/A': ['연간실적', '#ffb066'], '10-Q/A': ['분기실적', '#ffd479'],
+    '4': ['내부자', '#8fb8ff'], 'SC 13D': ['지분공시', '#78dcb2'], 'SC 13G': ['지분공시', '#78dcb2'],
+    'DIVIDEND': ['배당락', '#78dcb2'], 'DART': ['공시', '#7fb2ff']
+  };
+  function klabel(k) { var v = KIND[(k || '').toUpperCase()] || KIND[k] || null; return v ? v[0] : (k || '이벤트'); }
+  function kcolor(k) { var v = KIND[(k || '').toUpperCase()] || KIND[k] || null; return v ? v[1] : '#7fb2ff'; }
   var canvas = document.getElementById('c');
   var ctx = canvas.getContext('2d');
   var sel = document.getElementById('sym');
@@ -138,14 +147,18 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     if (showEv && data.events && data.events.length) {
       var idx = {};
       rows.forEach(function (r, i) { idx[r[0]] = i; });
+      var seen = {};
       data.events.forEach(function (e) {
         var i = idx[e.d];
         if (i == null) return;
+        var key = e.d + '|' + klabel(e.k);
+        if (seen[key]) return;
+        seen[key] = 1;
         var xi = x(i);
-        ctx.strokeStyle = '#7fb2ff'; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = kcolor(e.k); ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(xi, padT); ctx.lineTo(xi, padT + ih); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#7fb2ff';
+        ctx.fillStyle = kcolor(e.k);
         ctx.beginPath(); ctx.arc(xi, padT + 4, 3.2, 0, Math.PI * 2); ctx.fill();
         markerHits.push({ x: xi, y: padT + 4, ev: e });
       });
@@ -168,9 +181,16 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       evList.innerHTML = '<li><time>—</time><span>확인된 이벤트가 아직 없습니다. 공시 원천 연결 후 채워집니다.</span></li>';
       return;
     }
-    evList.innerHTML = evs.slice().reverse().map(function (e) {
-      return '<li><time>' + e.d + '</time><span>' + (e.k ? '<b>' + e.k + '</b> · ' : '') + e.t + '</span></li>';
-    }).join('');
+    var rows2 = [];
+    var seen2 = {};
+    evs.slice().reverse().forEach(function (e) {
+      var lab = klabel(e.k);
+      var key = e.d + '|' + lab;
+      if (seen2[key]) return;
+      seen2[key] = 1;
+      rows2.push('<li><time>' + e.d + '</time><span><b style="color:' + kcolor(e.k) + '">' + lab + '</b> · ' + e.t + '</span></li>');
+    });
+    evList.innerHTML = rows2.join('');
   }
 
   function load(code, cb) {
@@ -221,7 +241,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     var m = hit(e.clientX - r.left, e.clientY - r.top);
     if (!m) { tip.hidden = true; canvas.style.cursor = 'default'; return; }
     canvas.style.cursor = 'pointer';
-    tip.innerHTML = '<b>' + m.ev.d + '</b><br>' + (m.ev.k ? m.ev.k + ' · ' : '') + m.ev.t;
+    tip.innerHTML = '<b>' + m.ev.d + '</b> · ' + klabel(m.ev.k) + '<br>' + m.ev.t;
     tip.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + 'px';
     tip.style.top = (e.clientY + 14) + 'px';
     tip.hidden = false;
