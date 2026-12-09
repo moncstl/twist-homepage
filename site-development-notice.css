@@ -1,0 +1,28 @@
+#site-development-notice {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 26rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 1rem;
+  background: #fff;
+  color: #162033;
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 16px 48px rgb(15 23 42 / .28);
+}
+#site-development-notice::backdrop { background: rgb(15 23 42 / .56); }
+#site-development-notice h2 { margin: 0 0 .65rem; font-size: 1.3rem; }
+#site-development-notice p { margin: 0 0 1.15rem; color: #344054; line-height: 1.55; }
+#site-development-notice form { display: flex; justify-content: flex-end; margin: 0; }
+#site-development-notice button {
+  min-height: 44px;
+  padding: .6rem .95rem;
+  border: 0;
+  border-radius: .6rem;
+  background: #173a70;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#site-development-notice button:focus-visible { outline: 2px solid #173a70; outline-offset: 3px; }
