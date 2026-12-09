@@ -191,8 +191,11 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       var key = e.d + '|' + lab;
       if (seen2[key]) return;
       seen2[key] = 1;
-      var tt = String(e.t || '').replace(/^FORM\s+/i, '').trim();
-      var bare = tt.replace(/[—\-–\s]/g, '').toUpperCase() === String(e.k || '').replace(/[—\-–\s]/g, '').toUpperCase();
+      var tt = String(e.t || '').replace(/^FORM\s+/i, '');
+      var code = String(e.k || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (code) tt = tt.replace(new RegExp(code, 'gi'), '');
+      tt = tt.replace(/[—\-–·:|()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+      var bare = tt.length < 2;
       rows2.push('<li><time>' + e.d + '</time><span><b style="color:' + kcolor(e.k) + '">' + lab + '</b>'
         + (bare ? '' : ' · ' + tt) + '</span></li>');
     });
