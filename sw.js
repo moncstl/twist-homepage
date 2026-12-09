@@ -5,8 +5,8 @@
    v6 W2(2026-11-30): 실패 시 index.html 폴백은 **문서 이동(navigate)에만** 쓴다.
    예전에는 모든 GET 에 HTML 을 돌려줘 지연 로드 JSON(data/*.json)이 HTML 로 바뀌어 파싱 오류가 났다.
    data/*.json 은 network-first + 캐시, 둘 다 없으면 503 JSON 으로 끝낸다(HTML 금지). */
-const CACHE = 'market-radar-v3-analysis-only-4';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+const CACHE = 'market-radar-noncommercial-1';  // 트리 셸과 이전 브라우저 캐시가 섞이지 않게 갱신한다.
+const ASSETS = ['./', './index.html', './noncommercial-home.css?v=1', './noncommercial-home.js?v=1', './styles.css', './app.js', './manifest.webmanifest',
                 './data/core.json', './data/search.json', './data/board.json',
                 './v3-original.css', './v3-desk.template.html', './v3-mobile.template.html', './v3-desk-view.js', './v3-mobile-view.js',
                 './market-briefing.html', './public-session-reference.js?v=20261209-briefing', './public-collection-status.js?v=1',

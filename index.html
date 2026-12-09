@@ -1,50 +1,33 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="세상을비틀다 시장 레이더. 공개 시장 데이터 기반 트레이딩 데스크.">
-<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
-<meta property="og:title" content="세상을비틀다 | MARKET RADAR">
-<meta property="og:description" content="공개 데이터 기반 시장 상황판">
-<meta name="theme-color" content="#F3F4F6">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-32.png">
-<title>세상을비틀다 | MARKET RADAR</title>
-<link rel="stylesheet" href="v3-original.css">
-<link rel="stylesheet" href="market-context.css?v=20261207-home-context">
-<script defer src="vendor/react.js"></script>
-<script defer src="vendor/react-dom.js"></script>
-<script defer src="v3-public-data.js"></script>
-<script defer src="v3-tones.js"></script>
-<script defer src="locale.js?v=3"></script>
-<script defer src="v3-runtime.js"></script>
-<script defer src="v3-desk-view.js?v=20261207-analysis"></script>
-<script defer src="v3-mobile-view.js?v=20261207-analysis"></script>
-<script defer src="market-context.js?v=20261207-fed-calendar"></script>
-<script defer src="v3-public-chart.js?v=20261207-inline-chart"></script>
-<script defer src="v3-home.js?v=20261207-inline-chart"></script>
-<script defer src="public-calendar.js?v=5"></script>
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="세상을비틀다 비상업 공개 시장 레이더. 국내·미국 시장 해설, 기업 연구, 공식 경제 일정.">
+<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101f30">
+<title>세상을비틀다 · 비상업 시장 레이더</title>
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=1">
+<script defer src="noncommercial-home.js?v=1"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
 </head>
-<body>
-<div id="v3-root"><p class="v3-status" role="status">공개 시장 자료를 불러오는 중입니다.</p></div>
-<noscript>이 시장 대시보드를 보려면 JavaScript를 켜 주세요. <a href="market-briefing.html">시황 분석 보기</a></noscript>
-<aside id="v3-market-context" class="market-context" aria-labelledby="v3-market-context-title" hidden></aside>
-<section id="public-us-calendar" aria-labelledby="public-us-calendar-heading" style="max-width:1100px;margin:1rem auto;padding:1rem 1.25rem;border-top:1px solid #ccd2da;line-height:1.6">
-<h2 id="public-us-calendar-heading">미국 경제 발표 일정</h2>
-<p role="status">BEA·BLS·미 연준 일정을 확인 중입니다.</p>
-<ul></ul>
-<a href="https://www.bea.gov/news/schedule">BEA 공식 일정 보기</a> · <a href="https://www.bls.gov/schedule/">BLS 공식 일정 보기</a> · <a href="https://www.federalreserve.gov/newsevents/2026-december.htm">미 연준 공식 일정 보기</a>
-<section id="public-us-releases" aria-labelledby="public-us-releases-heading" style="margin-top:1rem;padding-top:.6rem;border-top:1px solid #ccd2da">
-<h3 id="public-us-releases-heading">미국 경제지표 공식 발표</h3>
-<p>미국 현지 발표일과 통계 대상 기간을 구분해 표시합니다. 시장 시세와는 별개입니다.</p>
-<p id="public-us-employment-review" hidden></p>
-<ul>
-<li><a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm">BLS · 2026년 11월 고용동향</a> (<time datetime="2026-12-04T13:30:00Z">12월 4일 발표</time>): 비농업 취업자 전월 대비 6,000명 감소, 실업률 4.0%, 경제활동참가율 61.8%.</li>
-<li><a href="https://www.bea.gov/news/2026/gdp-county-and-personal-income-county-2025">BEA · 2025년 카운티별 실질 GDP</a> (<time datetime="2026-12-02T13:30:00Z">12월 2일 발표</time>): 증가 2,131곳, 감소 947곳, 변동 없음 37곳.</li>
-</ul>
+<body class="mv"><a class="skip" href="#screen">본문으로</a>
+<header><div class="top"><div><p class="eyebrow">세상을비틀다</p><strong>시장 레이더</strong></div><span class="top-badge">비상업 공개판</span></div></header>
+<nav aria-label="주 메뉴">
+<a href="#today"><span aria-hidden="true">⌂</span>오늘</a><a href="#market"><span aria-hidden="true">▥</span>시장</a><a href="#search"><span aria-hidden="true">⌕</span>종목·ETF</a><a href="#calendar"><span aria-hidden="true">□</span>경제 일정</a><a href="#more"><span aria-hidden="true">≡</span>전체 메뉴</a>
+</nav>
+<main id="screen">
+<section id="today" aria-labelledby="today-title"><p class="eyebrow">01 / 오늘의 시장</p><h1 id="today-title">먼저, 오늘의 시장부터.</h1><p class="lead">시장 흐름과 공식 발표를 한곳에서 봅니다.</p>
+<div class="links" aria-label="오늘의 바로가기"><a href="market-briefing.html"><strong>시황 분석</strong><small>한국·미국 정규장 마감과 경제지표</small></a><a href="reports/index.html"><strong>우리 리포트</strong><small>기업·산업 분석과 용어 풀이</small></a></div>
+<div class="box status"><h2>자료 기준일</h2><p id="public-collection-status" role="status"><span>수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><br><small data-sync></small></p><p><small>수집 확인일은 공개 분석의 기준일과 다릅니다. 분석 날짜는 시황 분석에서 확인하세요.</small></p></div>
 </section>
+<section id="market" aria-labelledby="market-title"><p class="eyebrow">02 / 시장</p><h1 id="market-title">시세와 시장 흐름</h1><p class="lead">외부 차트와 해설을 구분해서 확인합니다.</p>
+<div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
 </section>
-<footer style="padding:1rem;text-align:center"><a href="source-guide.html">데이터 출처와 공개 범위</a> · <a href="etf-filings.html">ETF 편입 공시 이력</a></footer>
-</body>
-</html>
+<section id="search" aria-labelledby="search-title"><p class="eyebrow">03 / 종목·ETF</p><h1 id="search-title">보고 싶은 종목 찾기</h1><p class="lead">공개 검색 자료에서 이름이나 코드를 찾습니다.</p>
+<label for="query">종목명 또는 코드</label><input id="query" type="search" maxlength="70" placeholder="예: 삼성전자, 005930" autocomplete="off" aria-controls="search-results"><output id="search-count" role="status" for="query">검색할 이름이나 코드를 입력하세요.</output><div class="links" id="search-results"></div>
+<div class="links"><a href="market-detail.html#detail/stock/005930">삼성전자 상세 보기</a><a href="etf-filings.html">ETF 편입 공시 이력</a></div>
+</section>
+<section id="calendar" aria-labelledby="calendar-title"><p class="eyebrow">04 / 일정</p><h1 id="calendar-title">다음 발표는 언제?</h1><p class="lead">시간이 확인된 미국 공식 발표를 한국시간으로 표시합니다.</p>
+<div id="public-us-calendar" class="box"><h2>미국 경제 발표 일정</h2><p role="status">공식 발표를 불러오는 중입니다.</p><ul class="events"></ul><div class="links"><a href="https://www.federalreserve.gov/newsevents/2026-december.htm">미 연준 공식 일정</a><a href="https://www.bls.gov/schedule/">미 노동통계국 공식 일정</a><a href="https://www.bea.gov/news/schedule">미 경제분석국 공식 일정</a></div></div>
+</section>
+<section id="more" aria-labelledby="more-title"><p class="eyebrow">05 / 전체 메뉴</p><h1 id="more-title">모든 정보 찾아보기</h1><p class="lead">리서치와 출처를 목적별로 찾습니다.</p>
+<div class="links"><a href="reports/index.html">우리 리포트</a><a href="glossary/index.html">그림 용어집</a><a href="reports/market-qa.html">시황 Q&amp;A · 경제지표 가이드</a><a href="market-detail.html#view/verify/content">영상 허브</a><a href="market-detail.html#view/market/sources">공시·공식 뉴스</a><a href="source-guide.html">데이터 출처와 공개 범위</a></div>
+</section>
+<footer class="page-notice">비상업 시장 정보입니다. 로그인이나 결제 없이 읽을 수 있으며 매매를 실행하지 않습니다.</footer>
+</main></body></html>
