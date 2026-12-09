@@ -26,6 +26,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:8px;flex-wrap:wrap}
 .bar{height:10px;width:200px;border-radius:999px;background:linear-gradient(90deg,#3f78d8,#2e3540,#e8544e)}
 .tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.8rem;box-shadow:0 8px 24px #0008}
+.extra{color:var(--text);font-size:.82rem;margin-top:10px;line-height:1.7}
+.extra b{color:var(--accent);font-weight:600}
 .note{color:var(--muted);font-size:.8rem;margin-top:8px}
 </style>
 </head>
@@ -50,6 +52,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   <span>하락</span><span class="bar"></span><span>상승</span>
   <span id="sizeNote">· 타일 크기 = 시가총액</span>
 </div>
+<p class="extra" id="extra"></p>
 <p class="note" id="note">불러오는 중…</p>
 </div>
 
@@ -179,7 +182,9 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 
       el.addEventListener('mouseenter', function (e) {
         tip.innerHTML = '<b>' + d.n + '</b> · ' + (d.c > 0 ? '+' : '') + d.c + '%<br>시총 ' + fmt(d.v) +
-          (stocks.length ? '<br>종목 ' + stocks.length + '개' : '');
+          (stocks.length ? '<br>종목 ' + stocks.length + '개' : '') +
+          (d.b != null ? '<br>상승 비율 ' + d.b + '% (시총가중 ' + (d.c > 0 ? '+' : '') + d.c + '% / 단순평균 ' + (d.m > 0 ? '+' : '') + d.m + '%)' : '') +
+          (d.t != null ? '<br>회전율 ' + d.t + '%' : '');
         tip.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + 'px';
         tip.style.top = (e.clientY + 14) + 'px';
         tip.hidden = false;
@@ -189,6 +194,17 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 
     // 뒤에 깔린 섹터 타일이 위로 오지 않게: 종목 타일이 나중에 붙으므로 순서 유지
     var ups = items.filter(function (i) { return i.d.c > 0; }).length;
+    if (mode === 'sector') {
+      var byTurn = items.filter(function (i) { return i.d.t != null; })
+        .slice().sort(function (a, b) { return b.d.t - a.d.t; }).slice(0, 3);
+      var byBreadth = items.filter(function (i) { return i.d.b != null; })
+        .slice().sort(function (a, b) { return b.d.b - a.d.b; }).slice(0, 3);
+      var extra = document.getElementById('extra');
+      if (extra) {
+        extra.innerHTML = '<b>회전율 상위</b> ' + byTurn.map(function (x) { return x.d.n + ' ' + x.d.t + '%'; }).join(' · ') +
+          '<br><b>상승 비율 상위</b> ' + byBreadth.map(function (x) { return x.d.n + ' ' + x.d.b + '%'; }).join(' · ');
+      }
+    }
     note.textContent = '기준 ' + cur.d + ' · 업종 ' + items.length + '개 · 상승 ' + ups + ' / 하락 ' + (items.length - ups) +
       ' · 시총·등락 KRX · 업종 분류는 현재 기준(네이버 79업종, 민간)을 적용한 화면입니다.';
   }
