@@ -5,7 +5,7 @@
 <title>세상을비틀다 · 비상업 시장 레이더</title>
 <link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=5">
 <script defer src="noncommercial-home.js?v=2"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script><script defer src="home-market-snapshot.js?v=1"></script>
-<script src="desktop-entry.js?v=1"></script></head>
+<script src="desktop-entry.js?v=1"></script><link rel="stylesheet" href="db-index-direction.css?v=1"><script defer src="db-index-direction.js?v=1"></script></head>
 <body class="mv"><a class="skip" href="#screen">본문으로</a>
 <header><div class="top"><div><p class="eyebrow">세상을비틀다</p><strong>시장 레이더</strong></div><span class="top-badge">비상업 공개판</span><a class="desktop-toggle" href="desktop-dashboard.html">PC 화면</a></div></header>
 <nav aria-label="주 메뉴">
@@ -50,7 +50,7 @@
 </section>
 </section>
 <section id="market" aria-labelledby="market-title"><p class="eyebrow">02 / 시장</p><h1 id="market-title">시세와 시장 흐름</h1><p class="lead">외부 차트와 해설을 구분해서 확인합니다.</p>
-<div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
+<div class="db-index-direction" data-public-db-index><p>확정 지수 자료 확인 중</p></div><div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
 </section>
 <section id="search" aria-labelledby="search-title"><p class="eyebrow">03 / 종목·ETF</p><h1 id="search-title">보고 싶은 종목 찾기</h1><p class="lead">공개 검색 자료에서 이름이나 코드를 찾습니다.</p>
 <label for="query">종목명 또는 코드</label><input id="query" type="search" maxlength="70" placeholder="예: 삼성전자, 005930" autocomplete="off" aria-controls="search-results"><output id="search-count" role="status" for="query">검색할 이름이나 코드를 입력하세요.</output><div class="links" id="search-results"></div>
