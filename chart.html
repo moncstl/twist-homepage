@@ -279,11 +279,22 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
           var mm = (n * sxy - sx * sy) / den, cc = (sy - mm * sx) / n, dev = 0;
           for (k = i0; k <= i1; k++) { var fit = mm * (k - i0) + cc; dev = Math.max(dev, Math.abs(rows[k][2] - fit), Math.abs(rows[k][3] - fit)); }
           var b0 = function (ii) { return mm * (ii - i0) + cc; };
-          ctx.fillStyle = 'rgba(240,163,94,.06)';
-          ctx.fillRect(x(i0), y(b0(i0) + dev), x(i1) - x(i0), y(b0(i0) - dev) - y(b0(i0) + dev));
-          ctx.strokeStyle = '#f0a35e'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(x(i0), y(b0(i0))); ctx.lineTo(x(i1), y(b0(i1))); ctx.stroke(); ctx.setLineDash([]);
-          tag('회귀 채널', x(i1), y(b0(i1)), '#f0a35e');
+          var top0 = b0(i0) + dev, top1 = b0(i1) + dev;
+          var bot0 = b0(i0) - dev, bot1 = b0(i1) - dev;
+          ctx.fillStyle = 'rgba(240,163,94,.07)';
+          ctx.beginPath();
+          ctx.moveTo(x(i0), y(top0)); ctx.lineTo(x(i1), y(top1));
+          ctx.lineTo(x(i1), y(bot1)); ctx.lineTo(x(i0), y(bot0));
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#f0a35e'; ctx.lineWidth = 1;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(x(i0), y(top0)); ctx.lineTo(x(i1), y(top1)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x(i0), y(bot0)); ctx.lineTo(x(i1), y(bot1)); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = .7;
+          ctx.beginPath(); ctx.moveTo(x(i0), y(b0(i0))); ctx.lineTo(x(i1), y(b0(i1))); ctx.stroke();
+          ctx.globalAlpha = 1;
+          var labY = Math.max(padT + 12, Math.min(padT + ih - 4, y(top1)));
+          tag(mm >= 0 ? '빗각 상승 채널' : '빗각 하락 채널', x(i1), labY, '#f0a35e');
         }
       }
     }
@@ -571,7 +582,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       links = ev.items.map(function (r, i) { return r.u ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.k) + ' 원문</a>' : ''; }).join('');
     } else if (ev.layer === 'research') {
       body = [ev.k, ev.tp ? '목표가 ' + Number(ev.tp).toLocaleString() + '원' : '', ev.op || ''].filter(Boolean).join(' · ');
-      if (ev.home) { tags += '<a class="tag broker" href="' + esc(ev.home) + '" target="_blank" rel="noopener">' + esc(ev.k) + '</a>'; links += '<a class="primary" href="' + esc(ev.home) + '" target="_blank" rel="noopener">' + esc(ev.k) + ' 홈페이지</a>'; }
+      if (ev.home) { tags += '<a class="tag broker" href="' + esc(ev.home) + '" target="_blank" rel="noopener">' + esc(ev.k) + '</a>'; links += '<a class="primary" href="' + esc(ev.home) + '" target="_blank" rel="noopener">' + esc(ev.k) + ' 홈페이지</a>'; } else if (ev.k) { tags += '<span class="tag broker">' + esc(ev.k) + '</span>'; }
       if (ev.u) links += '<a href="' + esc(ev.u) + '" target="_blank" rel="noopener">원문 열기</a>';
     } else {
       body = ev.t || '';

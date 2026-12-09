@@ -96,12 +96,12 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
 
 <script>
 (function () {
-  var all = [], shown = 0, PAGE = 40, filter = 'all', q = '';
+  var all = [], shown = 0, PAGE = 40, filter = 'all', q = '', sectorSet = {};
   var feed = document.getElementById('feed'), more = document.getElementById('more');
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function stockTag(t) { return '<a class="tag stock" href="chart.html?code=' + encodeURIComponent(t.c) + '">' + esc(t.n) + '</a>'; }
-  function sectorTag(s) { return '<a class="tag sector" href="heatmap.html?sector=' + encodeURIComponent(s) + '">' + esc(s) + '</a>'; }
+  function sectorTag(s) { var href = sectorSet[s] ? 'heatmap.html?sector=' + encodeURIComponent(s) : 'news.html?q=' + encodeURIComponent(s); return '<a class="tag sector" href="' + href + '">' + esc(s) + '</a>'; }
   function tagsOf(n) { return (n.tk || []).map(stockTag).join('') + (n.sc || []).map(sectorTag).join(''); }
   function modal(n) {
     document.getElementById('emKicker').textContent = n.d + ' · ' + (n.src || '뉴스');
@@ -143,6 +143,8 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
   }
 
   document.getElementById('q').addEventListener('input', function () { q = this.value; render(true); });
+  var initialQ = new URLSearchParams(location.search).get('q');
+  if (initialQ) { q = initialQ; document.getElementById('q').value = initialQ; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (b) {
     b.addEventListener('click', function () {
       filter = b.dataset.filter;
@@ -158,8 +160,12 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
   document.getElementById('entityModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
-  fetch('data/daily/news_feed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (rows) {
-    all = rows || [];
+  Promise.all([
+    fetch('data/daily/news_feed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+    fetch('data/daily/sector_names.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+  ]).then(function (res) {
+    all = res[0] || [];
+    (res[1] || []).forEach(function (n) { sectorSet[n] = true; });
     render(true);
   }).catch(function () {
     feed.innerHTML = '<p class="note">뉴스 데이터를 불러오지 못했습니다.</p>';
