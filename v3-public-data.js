@@ -203,10 +203,10 @@
     const hub=A(core.content?.items).filter(x=>x.status==='public' && x.linkable!==false && href(x.url))
       .map(x=>[T(x.kind),T(x.title),md(x.date),href(x.url)]);
     const search=A(extras.search?.search_index||core.search_index);
-    const index=[...picks.map(x=>({g:'종목',label:x.name,sub:x.code,act:'stock',key:x.code,top:true,route:'#detail/stock/'+encodeURIComponent(x.code)})),
+    const index=[...A(core.sectors?.inflow).filter(x=>T(x.id)&&T(x.name)).map(x=>({g:'업종',label:T(x.name),sub:T(x.id),act:'sector',key:T(x.id),top:false})), ...picks.map(x=>({g:'종목',label:x.name,sub:x.code,act:'stock',key:x.code,top:true,route:'#detail/stock/'+encodeURIComponent(x.code)})),
       ...keys.filter(k=>ser[k].val!==null).map(k=>({g:'지수',label:ser[k].name,sub:k,act:'index',key:k,top:true,route:'#detail/index/'+k})),
       ...search.filter(x=>T(x.n)&&T(x.t)&&!picks.some(a=>a.code===x.t)).map(x=>({
-        g:'검색',label:x.n,sub:x.t,act:'stock',key:x.t,top:false,
+        g:x.m==='ETF'?'ETF':'종목',label:x.n,sub:x.t,act:x.m==='ETF'?'etf':'stock',key:x.t,top:false,
         route:/^[0-9A-Z]{6}$/.test(x.t)?'#detail/'+(x.m==='ETF'?'etf':'stock')+'/'+encodeURIComponent(x.t):'#view/explore/picks'}))];
     const okItems=[['국내 지수',T(market.as_of_run)],['롱·숏 국면',T(ls.as_of)],['관찰 TOP 5',T(picks[0]?.asOf||board.as_of)],
       ['섹터 · 수급',T(f.as_of||core.sectors?.as_of)],vix&&['VIX',cardStatus(vix)]].filter(x=>x&&x[1]);
