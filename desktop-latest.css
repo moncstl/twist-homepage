@@ -9,3 +9,9 @@
 #v3-root .desktop-latest .db-plot{max-height:76px;max-width:260px}
 #v3-root .desktop-latest .glance{gap:8px}
 #v3-root .archive-caution{margin-block:4px;font-size:.78rem}
+#v3-root .desktop-latest .desktop-market-close{display:block;border-top:1px solid var(--ln);padding-top:6px}
+#v3-root .desktop-latest .desktop-market-close article{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+#v3-root .desktop-latest .desktop-market-close :is(h2,p,small){margin:0}
+#v3-root .desktop-next-release{margin:8px 0 0;padding:6px 10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);border-radius:6px}
+#v3-root .desktop-next-release :is(h2,p){margin:0 0 3px}
+@media(min-width:781px){#v3-root .desktop-latest .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
