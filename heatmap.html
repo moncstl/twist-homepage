@@ -16,8 +16,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #map{position:relative;width:100%;height:min(70vh,620px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tile{position:absolute;border-radius:6px;padding:6px 8px;overflow:hidden;cursor:pointer;border:1px solid #0002}
-.tile b{display:block;font-size:.82rem;line-height:1.25;color:#10131a;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile span{display:block;font-size:.75rem;color:#10131a;opacity:.85;font-variant-numeric:tabular-nums}
+.tile b{display:block;font-size:.82rem;line-height:1.25;color:inherit;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:.75rem;color:inherit;opacity:.9;font-variant-numeric:tabular-nums}
 .tile.big b{font-size:.95rem}
 .legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem;margin-top:10px;flex-wrap:wrap}
 .bar{height:10px;width:220px;border-radius:999px;background:linear-gradient(90deg,#8fb8ff,#2b323c,#ff928e)}
@@ -97,13 +97,14 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   }
 
   function color(ch) {
-    var t = Math.max(-4, Math.min(4, ch)) / 4; // ±4% 포화
-    var up = [255, 146, 142], down = [143, 184, 255], mid = [43, 50, 60];
+    var t = Math.max(-3, Math.min(3, ch)) / 3;
+    var up = [232, 84, 78], down = [64, 120, 216], mid = [46, 53, 64];
     var c = t >= 0
-      ? mid.map(function (v, i) { return Math.round(v + (up[i] - v) * t); })
-      : mid.map(function (v, i) { return Math.round(v + (down[i] - v) * (-t)); });
+      ? mid.map(function (v, i) { return Math.round(v + (up[i] - v) * Math.pow(t, .7)); })
+      : mid.map(function (v, i) { return Math.round(v + (down[i] - v) * Math.pow(-t, .7)); });
     return 'rgb(' + c.join(',') + ')';
   }
+  function ink(ch) { return Math.abs(ch) > 1.2 ? '#fff' : '#dfe6ee'; }
 
   function render() {
     if (!cur || !cur.items || !cur.items.length) {
@@ -112,10 +113,14 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       return;
     }
     var W = map.clientWidth, H = map.clientHeight;
-    var items = cur.items.filter(function (d) { return Math.abs(d.c) >= 0 || true; })
+    var items = cur.items.filter(function (d) { return d.n !== '기타'; })
       .map(function (d) { return { d: d, area: Math.max(0.5, Number(d.v) || 0.5) }; })
       .sort(function (a, b) { return b.area - a.area; });
     var total = items.reduce(function (a, b) { return a + b.area; }, 0) || 1;
+    // 한 타일이 화면을 독점하지 않게 상한(전체의 18%)
+    var cap = total * 0.18;
+    items.forEach(function (it) { it.area = Math.min(it.area, cap); });
+    total = items.reduce(function (a, b) { return a + b.area; }, 0) || 1;
     var norm = items.map(function (it) { return { d: it.d, area: it.area / total * W * H }; });
     var tiles = layout(norm, 0, 0, W, H, []);
     map.innerHTML = '';
@@ -126,6 +131,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       el.style.left = t.x + 'px'; el.style.top = t.y + 'px';
       el.style.width = Math.max(0, t.w - 2) + 'px'; el.style.height = Math.max(0, t.h - 2) + 'px';
       el.style.background = color(d.c);
+      el.style.color = ink(d.c);
       if (t.w > 54 && t.h > 30) {
         el.innerHTML = '<b>' + d.n + '</b><span>' + (d.c > 0 ? '+' : '') + d.c + '%</span>';
       }
