@@ -18,7 +18,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #map{position:relative;width:100%;height:min(74vh,680px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tile{position:absolute;overflow:hidden;border-radius:3px;cursor:pointer}
-.tile.sector{border-radius:6px;border:1px solid #0006}
+.tile.sector{border-radius:6px;border:1px solid #0006;z-index:1}
+.tile.stock{z-index:2}
 .tile.sector>.hd{position:absolute;left:0;top:0;right:0;height:17px;line-height:17px;padding:0 4px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}
 .tile.stock>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;padding:0 2px;pointer-events:none}
 .tile:hover{outline:2px solid #fff;outline-offset:-2px;z-index:5}
@@ -137,6 +138,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       hd.style.color = ink(d.c);
       hd.textContent = d.n + ' ' + (d.c > 0 ? '+' : '') + d.c + '%';
       el.appendChild(hd);
+      map.appendChild(el);
 
       // 섹터 안 종목 타일 (시총 비례)
       var stocks = d.stocks || [];
@@ -183,7 +185,6 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
         tip.hidden = false;
       });
       el.addEventListener('mouseleave', function () { tip.hidden = true; });
-      map.appendChild(el);
     });
 
     // 뒤에 깔린 섹터 타일이 위로 오지 않게: 종목 타일이 나중에 붙으므로 순서 유지
