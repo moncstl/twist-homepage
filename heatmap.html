@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>히트맵 — 오늘 어디로 돈이 왔나</title>
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--up:#ff928e;--down:#8fb8ff;--accent:#7fb2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:1.15rem;margin:0}
+select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#map{position:relative;width:100%;height:min(70vh,620px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tile{position:absolute;border-radius:6px;padding:6px 8px;overflow:hidden;cursor:pointer;border:1px solid #0002}
+.tile b{display:block;font-size:.82rem;line-height:1.25;color:#10131a;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:.75rem;color:#10131a;opacity:.85;font-variant-numeric:tabular-nums}
+.tile.big b{font-size:.95rem}
+.legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.82rem;margin-top:10px;flex-wrap:wrap}
+.bar{height:10px;width:220px;border-radius:999px;background:linear-gradient(90deg,#8fb8ff,#2b323c,#ff928e)}
+.tip{position:fixed;z-index:9;pointer-events:none;max-width:280px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;box-shadow:0 8px 24px #0008}
+.note{color:var(--muted);font-size:.82rem;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>히트맵 · 오늘 어디로 돈이 왔나</h1>
+  <div>
+    <select id="date" aria-label="기준일"></select>
+  </div>
+</header>
+
+<div class="tabs" role="group" aria-label="보기">
+  <button data-mode="sector" aria-pressed="true">업종</button>
+  <button data-mode="theme" aria-pressed="false">테마</button>
+  <button data-mode="stock" aria-pressed="false">관찰 종목</button>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+<div id="map" role="img" aria-label="등락률 히트맵"></div>
+
+<div class="legend">
+  <span>하락</span><span class="bar"></span><span>상승</span>
+  <span>· 타일 크기 = 거래대금</span>
+</div>
+<p class="note" id="note">불러오는 중…</p>
+</div>
+
+<script>
+(function () {
+  var map = document.getElementById('map');
+  var tip = document.getElementById('tip');
+  var dateSel = document.getElementById('date');
+  var note = document.getElementById('note');
+  var FILES = { sector: 'heatmap_sector.json', theme: 'heatmap_theme.json', stock: 'heatmap_stock.json' };
+  var cache = {}, mode = 'sector', cur = null;
+
+  /* squarified treemap */
+  function worst(row, w) {
+    var s = 0, mx = -Infinity, mn = Infinity;
+    row.forEach(function (r) { s += r.area; mx = Math.max(mx, r.area); mn = Math.min(mn, r.area); });
+    if (s === 0) return Infinity;
+    var w2 = w * w, s2 = s * s;
+    return Math.max(w2 * mx / s2, s2 / (w2 * mn));
+  }
+  function layout(items, x, y, w, h, out) {
+    if (!items.length) return out;
+    if (items.length === 1) { out.push({ item: items[0], x: x, y: y, w: w, h: h }); return out; }
+    var total = items.reduce(function (a, b) { return a + b.area; }, 0);
+    var row = [items[0]], rest = items.slice(1);
+    var w0 = Math.min(w, h);
+    while (rest.length) {
+      var a = row.concat([rest[0]]);
+      if (worst(a, w0) <= worst(row, w0)) { row = a; rest = rest.slice(1); } else break;
+    }
+    var rowSum = row.reduce(function (a, b) { return a + b.area; }, 0);
+    var frac = total ? rowSum / total : 0;
+    if (w >= h) {
+      var nw = w * frac, yy = y;
+      row.forEach(function (it) {
+        var ih = rowSum ? (it.area / rowSum) * h : 0;
+        out.push({ item: it, x: x, y: yy, w: nw, h: ih }); yy += ih;
+      });
+      return layout(rest, x + nw, y, w - nw, h, out);
+    } else {
+      var nh = h * frac, xx = x;
+      row.forEach(function (it) {
+        var iw = rowSum ? (it.area / rowSum) * w : 0;
+        out.push({ item: it, x: xx, y: y, w: iw, h: nh }); xx += iw;
+      });
+      return layout(rest, x, y + nh, w, h - nh, out);
+    }
+  }
+
+  function color(ch) {
+    var t = Math.max(-4, Math.min(4, ch)) / 4; // ±4% 포화
+    var up = [255, 146, 142], down = [143, 184, 255], mid = [43, 50, 60];
+    var c = t >= 0
+      ? mid.map(function (v, i) { return Math.round(v + (up[i] - v) * t); })
+      : mid.map(function (v, i) { return Math.round(v + (down[i] - v) * (-t)); });
+    return 'rgb(' + c.join(',') + ')';
+  }
+
+  function render() {
+    if (!cur || !cur.items || !cur.items.length) {
+      map.innerHTML = '<div style="padding:20px;color:var(--muted)">이 기준일에는 자료가 없습니다.</div>';
+      note.textContent = '자료가 없습니다.';
+      return;
+    }
+    var W = map.clientWidth, H = map.clientHeight;
+    var items = cur.items.filter(function (d) { return Math.abs(d.c) >= 0 || true; })
+      .map(function (d) { return { d: d, area: Math.max(0.5, Number(d.v) || 0.5) }; })
+      .sort(function (a, b) { return b.area - a.area; });
+    var total = items.reduce(function (a, b) { return a + b.area; }, 0) || 1;
+    var norm = items.map(function (it) { return { d: it.d, area: it.area / total * W * H }; });
+    var tiles = layout(norm, 0, 0, W, H, []);
+    map.innerHTML = '';
+    tiles.forEach(function (t) {
+      var d = t.item.d;
+      var el = document.createElement('div');
+      el.className = 'tile' + (t.w * t.h > 12000 ? ' big' : '');
+      el.style.left = t.x + 'px'; el.style.top = t.y + 'px';
+      el.style.width = Math.max(0, t.w - 2) + 'px'; el.style.height = Math.max(0, t.h - 2) + 'px';
+      el.style.background = color(d.c);
+      if (t.w > 54 && t.h > 30) {
+        el.innerHTML = '<b>' + d.n + '</b><span>' + (d.c > 0 ? '+' : '') + d.c + '%</span>';
+      }
+      el.addEventListener('mouseenter', function (e) {
+        tip.innerHTML = '<b>' + d.n + '</b> · ' + (d.c > 0 ? '+' : '') + d.c + '%<br>거래대금 ' + Number(d.v).toLocaleString() + '억';
+        tip.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + 'px';
+        tip.style.top = (e.clientY + 14) + 'px';
+        tip.hidden = false;
+      });
+      el.addEventListener('mouseleave', function () { tip.hidden = true; });
+      map.appendChild(el);
+    });
+    var ups = items.filter(function (i) { return i.d.c > 0; }).length;
+    note.textContent = '기준 ' + cur.d + ' · ' + items.length + '개 · 상승 ' + ups + ' / 하락 ' + (items.length - ups) +
+      ' · 타일 크기는 거래대금 · 개발 중 화면입니다.';
+  }
+
+  function load(mode) {
+    var f = FILES[mode];
+    function apply(list) {
+      cache[mode] = list;
+      dateSel.innerHTML = list.map(function (x) { return '<option value="' + x.d + '">' + x.d + '</option>'; }).join('');
+      cur = list[0]; dateSel.value = cur.d; render();
+    }
+    if (cache[mode]) { apply(cache[mode]); return; }
+    note.textContent = '불러오는 중…';
+    fetch('data/daily/' + f, { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(apply)
+      .catch(function () { note.textContent = '자료를 불러오지 못했습니다.'; });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      load(mode);
+    });
+  });
+  dateSel.addEventListener('change', function () {
+    var list = cache[mode] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].d === dateSel.value) { cur = list[i]; break; }
+    render();
+  });
+  window.addEventListener('resize', function () { render(); });
+  load('sector');
+})();
+</script>
+</body>
+</html>
