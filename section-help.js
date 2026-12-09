@@ -29,8 +29,19 @@
       h.appendChild(a);
     }
   }
+<<<<<<< HEAD
+  function a11y() {
+    // CSS가 만드는 '펼치기 ▾' 글자가 화면 읽기 도구에 스무 번씩 읽히지 않게 숨김
+    var m = document.querySelectorAll('.l2-more');
+    for (var i = 0; i < m.length; i++) m[i].setAttribute('aria-hidden', 'true');
+  }
+  function boot() { run(); a11y(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+=======
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
+>>>>>>> origin/main
   // 화면이 다시 그려지는 경우를 대비해 가볍게 한 번 더
   setTimeout(run, 1200);
 })();
