@@ -15,24 +15,22 @@ body.mv{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-
 @media(min-width:781px){.mv .tree-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.mv .glance article{padding:15px}.mv .glance p,.mv .tree-grid a{font-size:15px}.mv .tree-grid section{padding:11px 13px}}
 .mv .home-ref{margin:7px 0 0;color:var(--sub);font-size:12.5px;line-height:1.5}.mv .home-ref small{display:block;font-size:11.5px}.mv .glance a{min-height:44px}.mv .tree-grid a{min-height:44px}
 
-/* Charts stay above the expanded map; source links remain usable if embeds fail. */
-.mv .home-market-charts{margin:15px 0 16px}
+/* The home charts are same-origin images, independent of third-party embeds. */
+.mv .home-market-charts{margin:12px 0 15px}
 .mv .chart-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mv .chart-heading h2{margin:0;font-size:18px}
-.mv .chart-heading a,.mv .flow-links a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:720}
-.mv .chart-meta{font-size:12px;color:var(--sub);margin:-5px 0 8px}
+.mv .chart-heading a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:720}
+.mv .chart-meta{font-size:12px;color:var(--sub);margin:-5px 0 7px}
+.mv .market-scope{margin:7px 0 0}
 .mv .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mv .chart-grid figure{margin:0;min-width:0;background:#fff;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
-.mv .chart-grid figcaption{font-size:13px;font-weight:740;padding:0 8px}
-.mv .chart-grid figcaption a{display:flex;align-items:center;min-height:44px;color:var(--ink)}
-.mv .chart-grid figcaption a{justify-content:space-between;gap:4px}
+.mv .chart-grid figcaption{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:36px;font-size:13px;font-weight:740;padding:0 8px}
 .mv .chart-grid figcaption small{font-size:10px;white-space:nowrap}
-.mv .chart-grid .fred-plot{display:block;width:100%;height:auto}
-.mv .fred-fallback{display:flex;align-items:center;justify-content:center;min-height:64px;font-size:13px}
-.mv .index-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.mv .index-links a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;background:#fff;border:1px solid var(--hair);border-radius:11px;padding:3px 5px;font-size:13px;font-weight:700}
-.mv .home-flow{background:#fff;border:1px solid var(--hair);border-radius:12px;margin-top:8px;padding:8px 10px 0}
-.mv .home-flow h3{font-size:14px;margin:0}
-.mv .home-flow p{font-size:12px;color:var(--sub);margin:3px 0 0}
-.mv .flow-links{display:flex;column-gap:14px;flex-wrap:wrap}
-@media(min-width:781px){.mv .chart-grid{gap:12px}.mv .chart-grid .fred-plot{max-height:170px;object-fit:contain}}
+.mv .db-plot{display:block;width:100%;height:auto}
+.mv .plot-source{padding:2px 8px 6px;font-size:11px;color:var(--sub);margin:0}
+.mv .home-flow{background:#fff;border:1px solid var(--hair);border-radius:12px;margin-top:8px;padding:0 9px}
+.mv .home-flow summary{min-height:44px;align-content:center;cursor:pointer;font-size:13px;font-weight:750}
+.mv .home-flow summary span{font-size:11px;font-weight:500;color:var(--sub);margin-left:3px}
+.mv .position-chart{margin:0 0 9px;font-size:12px;color:var(--sub)}
+.mv .position-chart img{max-width:550px;max-height:140px;margin:auto}
+@media(min-width:781px){.mv .chart-grid{gap:12px}.mv .chart-grid .db-plot{max-height:145px;object-fit:contain}}
