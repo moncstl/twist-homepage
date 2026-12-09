@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">수주잔고</title><desc id="desc">예시 계약 총액 100억 중 이행한 몫 40억을 제외하면 남은 계약 60억이라는 개념 그림.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">수주잔고</text>
+<text x="46" y="164" fill="#12283a" font-size="30" font-weight="700" text-anchor="start">예시 계약 전체  100억 원</text>
+<rect x="44" y="197" width="712" height="87" rx="16" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<rect x="44" y="197" width="282" height="87" rx="16" fill="#e8eff7" stroke="none" stroke-width="2"/>
+<text x="182" y="251" fill="#31547a" font-size="31" font-weight="700" text-anchor="middle">이행한 40억</text>
+<text x="541" y="251" fill="#087d6b" font-size="35" font-weight="700" text-anchor="middle">아직 남은 60억</text>
+<path d="M325 198 L325 284" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="538" y="326" fill="#087d6b" font-size="29" font-weight="700" text-anchor="middle">수주잔고</text>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">잔고가 커도 이익과 대금 회수는 별개입니다.</text>
+</svg>

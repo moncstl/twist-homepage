@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">%p · bp</title><desc id="desc">비율 5%가 7%가 되면 두 비율의 차이는 2%p, 즉 200bp. 원래 비율 대비 증가율은 40%.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">%p · bp</text>
+<rect x="50" y="171" width="188" height="132" rx="17" fill="#ffffff" stroke="#d3dfe8" stroke-width="2"/>
+<text x="144" y="218" fill="#31547a" font-size="28" font-weight="700" text-anchor="middle">이전</text>
+<text x="144" y="271" fill="#31547a" font-size="36" font-weight="700" text-anchor="middle">5%</text>
+<rect x="314" y="171" width="188" height="132" rx="17" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<text x="408" y="218" fill="#087d6b" font-size="28" font-weight="700" text-anchor="middle">이후</text>
+<text x="408" y="271" fill="#087d6b" font-size="36" font-weight="700" text-anchor="middle">7%</text>
+<path d="M250 233 L300 233" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M300 233 L286 241" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M300 233 L286 225" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<text x="627" y="215" fill="#48596a" font-size="26" font-weight="700" text-anchor="middle">차이</text>
+<text x="627" y="263" fill="#087d6b" font-size="43" font-weight="700" text-anchor="middle">2%p</text>
+<text x="627" y="299" fill="#48596a" font-size="25" font-weight="500" text-anchor="middle">= 200bp</text>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">원래 5% 대비 증가율은 40%로, 다른 계산입니다.</text>
+</svg>

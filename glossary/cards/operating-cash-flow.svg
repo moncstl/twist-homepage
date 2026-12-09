@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">영업활동 현금흐름</title><desc id="desc">본업에서 받은 현금 100억에서 실제 나간 현금 75억을 빼면 순유입 25억인 단순 예시.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">영업활동 현금흐름</text>
+<rect x="43" y="176" width="194" height="132" rx="17" fill="#ffffff" stroke="#d3dfe8" stroke-width="2"/>
+<text x="140" y="223" fill="#31547a" font-size="28" font-weight="700" text-anchor="middle">받은 현금</text>
+<text x="140" y="276" fill="#31547a" font-size="36" font-weight="700" text-anchor="middle">100억 원</text>
+<rect x="303" y="176" width="194" height="132" rx="17" fill="#ffffff" stroke="#d3dfe8" stroke-width="2"/>
+<text x="400" y="223" fill="#31547a" font-size="28" font-weight="700" text-anchor="middle">나간 현금</text>
+<text x="400" y="276" fill="#31547a" font-size="36" font-weight="700" text-anchor="middle">75억 원</text>
+<rect x="563" y="176" width="194" height="132" rx="17" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<text x="660" y="223" fill="#087d6b" font-size="28" font-weight="700" text-anchor="middle">순유입</text>
+<text x="660" y="276" fill="#087d6b" font-size="36" font-weight="700" text-anchor="middle">25억 원</text>
+<path d="M258 241 L283 241" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<text x="530" y="253" fill="#31547a" font-size="38" font-weight="700" text-anchor="middle">=</text>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">예시  |  장부의 이익과 실제 현금은 다릅니다.</text>
+</svg>

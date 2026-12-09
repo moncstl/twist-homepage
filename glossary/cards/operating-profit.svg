@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">영업이익</title><desc id="desc">매출 100억에서 상품 원가 60억과 판매·관리비 25억을 차감하면 영업이익 15억인 단순 예시.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">영업이익</text>
+<text x="46" y="160" fill="#12283a" font-size="30" font-weight="700" text-anchor="start">예시 매출  100억 원</text>
+<rect x="46" y="195" width="710" height="77" rx="13" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<rect x="46" y="195" width="426" height="77" rx="13" fill="#e8eff7" stroke="none" stroke-width="2"/>
+<rect x="471" y="195" width="176" height="77" rx="8" fill="#fff0e8" stroke="none" stroke-width="2"/>
+<text x="254" y="246" fill="#31547a" font-size="32" font-weight="700" text-anchor="middle">상품 원가 60억</text>
+<text x="556" y="245" fill="#a54822" font-size="27" font-weight="700" text-anchor="middle">비용 25억</text>
+<text x="701" y="246" fill="#087d6b" font-size="28" font-weight="700" text-anchor="middle">15억</text>
+<path d="M704 277 L704 300" stroke="#087d6b" stroke-width="3" stroke-linecap="round" fill="none"/>
+<text x="704" y="330" fill="#087d6b" font-size="25" font-weight="700" text-anchor="middle">영업이익</text>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">매출에서 본업 비용을 빼고 남은 장부상 이익입니다.</text>
+</svg>
