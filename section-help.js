@@ -118,6 +118,21 @@
       rel: ['05', '08', '10']
     }
   };
+  var KEY = {
+    '00': '제목 → 숫자 → 기준 시각 순서로 보면 이 섹션이 하는 일이 바로 잡힙니다.',
+    '01': '지수가 20일선 위면 단기 상승, 아래면 조정입니다. 60일선 기울기가 추세를 확인합니다.',
+    '02': '50이 중립입니다. 58은 롱 우위지만 한쪽으로 크게 기울지 않은 상태입니다.',
+    '03': '15 아래는 안정, 25 위는 충격에 취약한 구간입니다.',
+    '04': '외국인과 기관이 같은 방향이면 추세가 강하고, 엇갈리면 주도권 다툼입니다.',
+    '05': '발표 시각과 한국장 반영일은 다를 수 있습니다. 밤 발표는 다음 날 반영됩니다.',
+    '06': '지지까지 -4.8%, 저항까지 +4.3%면 손실 여지가 더 큰 자리입니다. 돌파 확인 전 비중을 줄입니다.',
+    '07': '타일 크기는 거래대금, 색은 등락률입니다. 돈이 실린 상승인지 먼저 봅니다.',
+    '08': '맞힌 횟수보다 틀렸을 때 얼마나 잃었는지가 중요합니다. 표본 10건 미만은 참고만 합니다.',
+    '09': '재료 → 반응 → 자금 → 결과 순서가 끊기면 결론도 약해집니다.',
+    '10': '앞 시장이 좋았다고 뒤 시장이 좋은 것은 아닙니다. 시간대별로 끊어 봅니다.',
+    '11': '영상은 요약, 블로그는 근거입니다. 숫자는 원문과 기준 시각으로 다시 확인합니다.',
+    '12': '숫자가 다르면 틀렸다기보다 기준 시각이 다를 수 있습니다. 시각을 먼저 맞춥니다.'
+  };
 
   function pick(text) {
     for (var i = 0; i < MAP.length; i++) if (text.indexOf(MAP[i][0]) !== -1) return MAP[i][1];
@@ -137,29 +152,23 @@
       '.help-modal[hidden]{display:none}',
       '.help-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}',
       '.hm-back{position:absolute;inset:0;background:#000b;backdrop-filter:blur(4px)}',
-      '.hm-card{position:relative;width:min(780px,100%);max-height:90vh;overflow:auto;background:#121820;border:1px solid #39434f;border-radius:16px;padding:18px 18px 16px;box-shadow:0 24px 80px #000c;color:#e9edf2;font:14px/1.6 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}',
-      '.hm-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}',
-      '.hm-head h2{font-size:1.1rem;line-height:1.4;margin:2px 0 0;flex:1}',
-      '.hm-kicker{display:block;color:#9aa5b1;font-size:.72rem;margin-bottom:2px}',
-      '.hm-close{background:none;border:0;color:#9aa5b1;font-size:1.5rem;line-height:1;cursor:pointer;padding:0 4px}',
-      '.hm-figure{margin:0 0 12px}',
+      '.hm-card{position:relative;width:min(640px,100%);max-height:90vh;overflow:auto;background:#121820;border:1px solid #39434f;border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 80px #000c;color:#e9edf2;font:14px/1.55 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}',
+      '.hm-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}',
+      '.hm-head h2{font-size:1rem;line-height:1.4;margin:2px 0 0;flex:1}',
+      '.hm-kicker{display:block;color:#9aa5b1;font-size:.68rem;margin-bottom:2px}',
+      '.hm-close{background:none;border:0;color:#9aa5b1;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px}',
+      '.hm-figure{margin:0 0 8px}',
       '.hm-figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #2b3541;background:#121820}',
-      '.hm-cap{color:#9aa5b1;font-size:.73rem;margin-top:5px}',
-      '.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}',
-      '.hm-sec{border:1px solid #2b3541;background:#171f29;border-radius:10px;padding:10px 12px}',
-      '.hm-sec h3{font-size:.82rem;margin:0 0 6px;color:#cfe0f5}',
-      '.hm-sec ul{margin:0;padding-left:16px;color:#c6d0dc;font-size:.8rem;line-height:1.55}',
-      '.hm-sec li{margin:3px 0}',
-      '.hm-ex{border-left:3px solid #7fb2ff;background:#131c27;padding:9px 12px;border-radius:0 8px 8px 0;color:#c9d6e6;font-size:.82rem;line-height:1.55;margin:10px 0}',
-      '.hm-ex b{color:#fff}',
-      '.hm-rel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}',
-      '.hm-rel button{display:block;text-align:left;background:#171f29;border:1px solid #2b3541;border-radius:9px;padding:5px;color:#dbe5ef;cursor:pointer;font:inherit;font-size:.72rem}',
-      '.hm-rel button:hover{border-color:#7fb2ff88}',
-      '.hm-rel img{display:block;width:100%;height:58px;object-fit:cover;border-radius:6px;margin-bottom:3px}',
-      '.hm-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
-      '.hm-links a{display:inline-flex;border:1px solid #3a434f;border-radius:8px;padding:6px 9px;color:#e9edf2;text-decoration:none;font-size:.78rem;background:#1c222a}',
+      '.hm-cap{color:#9aa5b1;font-size:.68rem;margin-top:4px}',
+      '.hm-key{font-size:.98rem;line-height:1.5;font-weight:700;color:#fff;margin:9px 0 8px;letter-spacing:-.01em}',
+      '.hm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0 9px}',
+      '.hm-chip{background:#171f29;border:1px solid #2b3541;border-radius:8px;padding:7px 8px;font-size:.72rem;line-height:1.4;color:#c6d0dc}',
+      '.hm-line{display:flex;gap:8px;font-size:.78rem;line-height:1.5;margin:4px 0;color:#c9d6e6}',
+      '.hm-line b{flex:0 0 38px;color:#9aa5b1;font-weight:600}',
+      '.hm-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}',
+      '.hm-links a{display:inline-flex;border:1px solid #3a434f;border-radius:8px;padding:5px 8px;color:#e9edf2;text-decoration:none;font-size:.74rem;background:#1c222a}',
       '.hm-links a.primary{border-color:#7fb2ff88;background:#7fb2ff16}',
-      '@media(max-width:640px){.hm-card{padding:14px}.hm-grid{grid-template-columns:1fr}.hm-rel{grid-template-columns:repeat(2,1fr)}}'
+      '@media(max-width:520px){.hm-card{padding:12px}.hm-chips{grid-template-columns:1fr}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -171,8 +180,9 @@
     d.innerHTML = '<div class="hm-back" data-hm-close></div><div class="hm-card" role="dialog" aria-modal="true" aria-labelledby="hmTitle">' +
       '<div class="hm-head"><div><span class="hm-kicker">그림으로 보기</span><h2 id="hmTitle"></h2></div><button class="hm-close" type="button" data-hm-close aria-label="닫기">×</button></div>' +
       '<figure class="hm-figure"><img id="hmImg" alt=""><figcaption class="hm-cap" id="hmCap"></figcaption></figure>' +
-      '<div class="hm-grid"><section class="hm-sec"><h3>숫자 읽는 법</h3><ul id="hmNum"></ul></section><section class="hm-sec"><h3>이럴 때 의미가 있습니다</h3><ul id="hmWhen"></ul></section></div>' +
-      '<div class="hm-ex" id="hmEx"></div><div class="hm-rel" id="hmRel"></div>' +
+      '<div class="hm-key" id="hmKey"></div><div class="hm-chips" id="hmChips"></div>' +
+      '<div class="hm-line"><b>이럴 때</b><span id="hmWhen"></span></div>' +
+      '<div class="hm-line"><b>주의</b><span id="hmWarn"></span></div>' +
       '<div class="hm-links"><a class="primary" id="hmGuide" href="guide.html">긴 설명 보기</a><a id="hmFile" href="#" target="_blank" rel="noopener">그림 파일 열기</a></div></div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) { if (e.target.closest('[data-hm-close]')) close(); });
@@ -186,18 +196,14 @@
     var img = document.getElementById('hmImg');
     img.src = c.img; img.alt = c.t + ' 그림 설명';
     document.getElementById('hmCap').textContent = c.cap;
-    document.getElementById('hmNum').innerHTML = c.num.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
-    document.getElementById('hmWhen').innerHTML = c.when.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
-    document.getElementById('hmEx').innerHTML = '<b>예시.</b> ' + esc(c.ex);
+    document.getElementById('hmKey').textContent = KEY[no] || c.ex;
+    document.getElementById('hmChips').innerHTML = (c.num || []).slice(0, 3).map(function (v) {
+      return '<div class="hm-chip">' + esc(v) + '</div>';
+    }).join('');
+    document.getElementById('hmWhen').textContent = (c.when && c.when[0]) || '';
+    document.getElementById('hmWarn').textContent = (c.when && (c.when[1] || c.when[c.when.length - 1])) || '';
     document.getElementById('hmGuide').href = 'guide.html#s' + no;
     document.getElementById('hmFile').href = c.img;
-    document.getElementById('hmRel').innerHTML = (c.rel || []).map(function (r) {
-      var rc = CARDS[r]; if (!rc) return '';
-      return '<button type="button" data-hm-go="' + r + '"><img src="' + rc.img + '" alt=""><span>' + esc(rc.t) + '</span></button>';
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-hm-go]'), function (b) {
-      b.onclick = function () { open(b.dataset.hmGo); };
-    });
     var d = document.getElementById('helpModal'); d.hidden = false;
     d.querySelector('.hm-card').scrollTop = 0;
   }
