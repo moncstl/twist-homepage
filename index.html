@@ -3,8 +3,8 @@
 <meta name="description" content="세상을비틀다 비상업 공개 시장 레이더. 국내·미국 시장 해설, 기업 연구, 공식 경제 일정.">
 <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101f30">
 <title>세상을비틀다 · 비상업 시장 레이더</title>
-<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=1">
-<script defer src="noncommercial-home.js?v=1"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="noncommercial-home.css?v=2">
+<script defer src="noncommercial-home.js?v=2"></script><script defer src="public-collection-status.js?v=1"></script><script defer src="public-calendar.js?v=5"></script>
 </head>
 <body class="mv"><a class="skip" href="#screen">본문으로</a>
 <header><div class="top"><div><p class="eyebrow">세상을비틀다</p><strong>시장 레이더</strong></div><span class="top-badge">비상업 공개판</span></div></header>
@@ -12,9 +12,21 @@
 <a href="#today"><span aria-hidden="true">⌂</span>오늘</a><a href="#market"><span aria-hidden="true">▥</span>시장</a><a href="#search"><span aria-hidden="true">⌕</span>종목·ETF</a><a href="#calendar"><span aria-hidden="true">□</span>경제 일정</a><a href="#more"><span aria-hidden="true">≡</span>전체 메뉴</a>
 </nav>
 <main id="screen">
-<section id="today" aria-labelledby="today-title"><p class="eyebrow">01 / 오늘의 시장</p><h1 id="today-title">먼저, 오늘의 시장부터.</h1><p class="lead">시장 흐름과 공식 발표를 한곳에서 봅니다.</p>
-<div class="links" aria-label="오늘의 바로가기"><a href="market-briefing.html"><strong>시황 분석</strong><small>한국·미국 정규장 마감과 경제지표</small></a><a href="reports/index.html"><strong>우리 리포트</strong><small>기업·산업 분석과 용어 풀이</small></a></div>
-<div class="box status"><h2>자료 기준일</h2><p id="public-collection-status" role="status"><span>수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><br><small data-sync></small></p><p><small>수집 확인일은 공개 분석의 기준일과 다릅니다. 분석 날짜는 시황 분석에서 확인하세요.</small></p></div>
+<section id="today" aria-labelledby="today-title"><p class="eyebrow">오늘의 시장</p><h1 id="today-title">시장 한눈에</h1>
+<p class="home-ref" id="public-collection-status" role="status"><span>수집 확인 · 한국 <strong data-krx class="date">확인 중</strong> / 미국 <strong data-us class="date">확인 중</strong></span><small data-sync></small></p>
+<div class="glance" aria-label="누르지 않고 보는 시장과 일정">
+  <article><h2>마감 한 줄 <time datetime="2026-12-08">12월 8일</time></h2><p>한·미 증시는 반등했지만, 미국 소형주는 하락했습니다.</p><a href="market-briefing.html">마감 분석 보기</a></article>
+  <article><h2>다음 공식 발표</h2><p id="home-next-release" role="status">공식 일정 확인 중</p><a href="#calendar">경제 일정 보기</a></article>
+</div>
+<section class="site-map" aria-labelledby="site-map-title">
+  <h2 id="site-map-title">한눈에 보는 메뉴</h2>
+  <div class="tree-grid" id="home-tree">
+    <section aria-labelledby="tree-market"><h3 id="tree-market">시장</h3><ul><li><a href="market-briefing.html">시황 분석</a></li><li><a href="market-detail.html#view/market/sectors">업종 흐름</a></li><li><a href="#market">지수 차트</a></li></ul></section>
+    <section aria-labelledby="tree-find"><h3 id="tree-find">종목·ETF</h3><ul><li><a href="#search">종목·ETF 검색</a></li><li><a href="etf-filings.html">ETF 편입 공시</a></li><li><a href="market-detail.html#view/market/sources">기업 공시·뉴스</a></li></ul></section>
+    <section aria-labelledby="tree-calendar"><h3 id="tree-calendar">경제 일정</h3><ul><li><a href="#calendar">발표 일정표</a></li><li><a href="reports/market-qa.html">경제지표 가이드</a></li></ul></section>
+    <section aria-labelledby="tree-reports"><h3 id="tree-reports">리포트·영상</h3><ul><li><a href="reports/index.html">우리 리포트</a></li><li><a href="glossary/index.html">그림 용어집</a></li><li><a href="market-detail.html#view/verify/content">영상 허브</a></li></ul></section>
+  </div>
+</section>
 </section>
 <section id="market" aria-labelledby="market-title"><p class="eyebrow">02 / 시장</p><h1 id="market-title">시세와 시장 흐름</h1><p class="lead">외부 차트와 해설을 구분해서 확인합니다.</p>
 <div class="links"><a href="market-briefing.html"><strong>시황 분석</strong><small>정규장 마감과 경제지표 가이드</small></a><a href="market-detail.html#view/market/sectors"><strong>업종 흐름</strong><small>분석 기준일을 먼저 확인하세요</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSPI/"><strong>코스피 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/KRX-KOSDAQ/"><strong>코스닥 차트</strong><small>TradingView에서 보기</small></a><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/"><strong>나스닥 100 차트</strong><small>나스닥 종합과 다른 지수</small></a></div>
