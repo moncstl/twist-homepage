@@ -155,7 +155,7 @@
       '.hm-card{position:relative;width:min(640px,100%);max-height:90vh;overflow:auto;background:#121820;border:1px solid #39434f;border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 80px #000c;color:#e9edf2;font:14px/1.55 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}',
       '.hm-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}',
       '.hm-head h2{font-size:1rem;line-height:1.4;margin:2px 0 0;flex:1}',
-      '.hm-kicker{display:block;color:#9aa5b1;font-size:.68rem;margin-bottom:2px}',
+      '.hm-kicker{display:block;color:#9aa5b1;font-size:.68rem;margin-bottom:2px;letter-spacing:.02em}',
       '.hm-close{background:none;border:0;color:#9aa5b1;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px}',
       '.hm-figure{margin:0 0 8px}',
       '.hm-figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #2b3541;background:#121820}',
@@ -164,7 +164,7 @@
       '.hm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0 9px}',
       '.hm-chip{background:#171f29;border:1px solid #2b3541;border-radius:8px;padding:7px 8px;font-size:.72rem;line-height:1.4;color:#c6d0dc}',
       '.hm-line{display:flex;gap:8px;font-size:.78rem;line-height:1.5;margin:4px 0;color:#c9d6e6}',
-      '.hm-line b{flex:0 0 38px;color:#9aa5b1;font-weight:600}',
+      '.hm-line b{flex:0 0 46px;color:#9aa5b1;font-weight:600;white-space:nowrap}',
       '.hm-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}',
       '.hm-links a{display:inline-flex;border:1px solid #3a434f;border-radius:8px;padding:5px 8px;color:#e9edf2;text-decoration:none;font-size:.74rem;background:#1c222a}',
       '.hm-links a.primary{border-color:#7fb2ff88;background:#7fb2ff16}',
@@ -178,7 +178,7 @@
     var d = document.createElement('div');
     d.id = 'helpModal'; d.className = 'help-modal'; d.hidden = true;
     d.innerHTML = '<div class="hm-back" data-hm-close></div><div class="hm-card" role="dialog" aria-modal="true" aria-labelledby="hmTitle">' +
-      '<div class="hm-head"><div><span class="hm-kicker">그림으로 보기</span><h2 id="hmTitle"></h2></div><button class="hm-close" type="button" data-hm-close aria-label="닫기">×</button></div>' +
+      '<div class="hm-head"><div><span class="hm-kicker">한눈에 보기</span><h2 id="hmTitle"></h2></div><button class="hm-close" type="button" data-hm-close aria-label="닫기">×</button></div>' +
       '<figure class="hm-figure"><img id="hmImg" alt=""><figcaption class="hm-cap" id="hmCap"></figcaption></figure>' +
       '<div class="hm-key" id="hmKey"></div><div class="hm-chips" id="hmChips"></div>' +
       '<div class="hm-line"><b>이럴 때</b><span id="hmWhen"></span></div>' +
@@ -215,7 +215,7 @@
       if (h.querySelector('.sec-help')) continue;
       if (h.querySelector('button.gl-q')) continue;
       if (h.closest('.help-modal')) continue;
-      var txt = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      var txt = (h.textContent || '').replace(/\s+/g, ' ').trim().replace(/^(\d{1,2})(?=[^\d\s])/, '$1 ');
       if (!txt) continue;
       var no = pick(txt);
       if (!no) {
