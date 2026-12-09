@@ -334,6 +334,16 @@
       }
     });
   }
+  const eventKey='radar-event-view-v1';
+  function eventControls(key) {
+    const items=window.RadarStockEventTimeline?.list(key)||[];
+    if(!items.length)return '';
+    return '<details class="candle-stock-events" open><summary>'+word('공식 뉴스와 기관 보유','Official news and institutional holdings')+'</summary><div>'+
+      [['news',word('공식 뉴스 마커','Official news markers')],['holdings',word('기관 보유 마커','Institutional holdings markers')]].map(([kind,name])=>
+        '<label><input type="checkbox" data-stock-event-filter="'+kind+'" checked> '+name+'</label>').join(' · ')+
+      '</div><p>'+word('번호는 해당 날짜 일봉이 확인된 경우에만 표시합니다. 기관 자료의 보유 기준일과 보고서 공개일은 다르며, 거래일이 아닙니다.',
+      'Markers require an exact daily candle. The holdings date and report date are distinct; neither is a transaction date.')+'</p><ol class="candle-stock-event-items"></ol><p class="candle-stock-event-status" role="status"></p></details>';
+  }
   function html(kind, code, market) {
     const key = kind + '-' + String(code);
     if (!/^(stock|etf|index|metric)-[A-Z0-9]+$/i.test(key)) return '';
@@ -349,7 +359,7 @@
       '<div class="candle-plot" aria-label="가격 그래프" hidden></div><p class="candle-empty" role="status" hidden></p>'+
       '<div class="candle-load-state" hidden><p class="candle-load-note" role="status"></p>'+sourceLink+'<div class="candle-periods"><button type="button" class="candle-retry">'+word('다시 불러오기','Retry')+'</button></div></div>'+
       '<div class="tech-panels"></div><div class="candle-nav" hidden><label>봉 선택 <input type="range" min="0" value="0" aria-label="날짜 또는 시각으로 이동"></label><p class="candle-value"></p></div>'+
-      quoteLinksPanel(kind,String(code),market)+externalPricePanel(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
+      quoteLinksPanel(kind,String(code),market)+externalPricePanel(key)+'<p class="candle-source"></p>'+intradayReviewPanel(key)+macroPanel(key)+pensionSnapshotPanel(key)+eventControls(key)+generalIssuerPanel(key)+'<details class="candle-import"><summary>내 시세 CSV 불러오기</summary>'+
       '<p>일봉: <code>date,open,high,low,close,volume</code> (날짜 YYYY-MM-DD). 종가만 있으면 <code>date,close</code>.</p>'+
       '<p>분봉: 같은 OHLC 헤더에 YYYY-MM-DD HH:mm 형식으로 5분봉을 넣어 주세요. 거래량 열은 선택입니다. '+ 
       '분봉은 파일의 시각을 그대로 표시하고, 빠진 5분봉이 있으면 상위 봉을 만들지 않습니다. 파일은 업로드되지 않고 현재 탭에서만 사용됩니다.</p>'+
@@ -437,6 +447,35 @@
       }));
       providerView.append(frame);providerButton.textContent=word('외부 차트 닫기','Close external chart');
     });
+    const verifiedEvents=window.RadarStockEventTimeline?.list(key)||[];
+    const eventPanel=verifiedEvents.length?find('.candle-stock-events'):null;
+    const eventFilters=eventPanel?[...eventPanel.querySelectorAll('[data-stock-event-filter]')]:[];
+    let eventPrefs={};
+    try{eventPrefs=JSON.parse(localStorage.getItem(eventKey)||'{}')||{};}catch{}
+    for(const control of eventFilters){
+      const category=control.dataset.stockEventFilter;
+      control.checked=eventPrefs[category]!==false;
+      control.addEventListener('change',()=>{
+        eventPrefs[category]=control.checked;
+        try{localStorage.setItem(eventKey,JSON.stringify(eventPrefs));}catch{}
+        if(series.length)selectedBar();
+      });
+    }
+    if(eventPanel){
+      const list=eventPanel.querySelector('ol');
+      const insertLink=(li,href,label)=>{
+        const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;li.append(' · ',a);
+      };
+      for(const row of verifiedEvents){
+        const li=document.createElement('li');
+        li.append(row.title+' · '+row.dateLabel+' '+row.date+(row.period?' · 보유 기준 '+row.period:''));
+        insertLink(li,row.source,row.sourceLabel);
+        if(row.dateSource)insertLink(li,row.dateSource,'공개일 원문');
+        const b=document.createElement('button');b.type='button';b.dataset.issuerDate=row.date;
+        b.textContent='일봉에서 보기';li.append(' · ',b);
+        list.append(li);
+      }
+    }
     let levels=[];
     function status(){
       const absent=[];
@@ -452,6 +491,17 @@
     function selectedBar() {
       const r=series[selected];
       clickGeom=draw(graph,series,selected,technical,active,levels);
+      if(period==='daily'&&clickGeom&&verifiedEvents.length){
+        const [left,step]=clickGeom, svg=graph.querySelector('svg'), ns='http://www.w3.org/2000/svg';
+        const hits=window.RadarStockEventTimeline.matches(verifiedEvents,series,period)
+          .filter(event=>event.index!==null&&eventPrefs[event.category]!==false);
+        for(const event of hits){
+          const t=document.createElementNS(ns,'text');
+          t.setAttribute('x',String(left+(event.index+.5)*step));t.setAttribute('y',event.category==='holdings'?'29':'15');
+          t.setAttribute('text-anchor','middle');t.setAttribute('class','chart-verified-event chart-verified-'+event.category);
+          t.textContent=String(event.number);svg?.append(t);
+        }
+      }
       if (period==='daily' && window.RadarVideoRefs) RadarVideoRefs.stamp(graph,series,clickGeom,fallback?.videoRefs);
       if (!r) return;
       slider.value=selected; slider.setAttribute('aria-valuetext',r[0].replace('T',' '));
@@ -538,7 +588,8 @@
     mountIssuerReferences(root,key);
     root.addEventListener('click',event=>{
       const b=event.target.closest?.('[data-issuer-date]');if(!b||!root.contains(b))return;
-      const target=b.dataset.issuerDate,status=root.querySelector('.candle-issuer-status');
+      const target=b.dataset.issuerDate,status=b.closest('.candle-stock-events')?.querySelector('.candle-stock-event-status')||root.querySelector('.candle-issuer-status');
+      if(!status)return;
       const localDaily=imports.get(key)?.daily, hasLocalDaily=Boolean(localDaily?.length);
       // Match the visible owner-selected series; never fall back to another series for a missing date.
       const activeDaily=hasLocalDaily ? localDaily : model.daily;
@@ -553,8 +604,8 @@
       if(index<0){status.textContent=word('현재 표시 범위 밖입니다.','Outside the visible history.');return;}
       selected=index;selectedBar();
       status.textContent=hasLocalDaily ?
-        word('내 CSV에서 뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+' from your local CSV.') :
-        word('뉴욕 거래일 '+target+'의 일봉을 선택했습니다.','Selected New York trading date '+target+'.');
+        word('내 CSV에서 거래일 '+target+'의 일봉을 선택했습니다.','Selected trading date '+target+' from your local CSV.') :
+        word('거래일 '+target+'의 일봉을 선택했습니다.','Selected trading date '+target+'.');
     });
     checkboxes.forEach(c=>c.addEventListener('change',()=>{
       if(c.checked)active.add(c.dataset.tech);else active.delete(c.dataset.tech);
