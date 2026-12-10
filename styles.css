@@ -2637,3 +2637,17 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
 .market-landing-nav{position:relative;display:flex;align-items:center;gap:12px;max-width:1400px;margin:0 auto;padding:8px 16px}.market-landing-nav a{display:inline-flex;min-height:40px;align-items:center;padding:0 12px;border:1px solid var(--line,#c3c9d1);border-radius:8px;font-weight:750;text-decoration:underline}
 
 .chart-verified-dividends{fill:#714999}.chart-verified-strategy{fill:#76520b}
+
+/* ── 상단바 모바일 정리 (2026-12-10) ────────────────────────────────────────
+   390px 폭에서 top-actions(내 보유·앱 설치·도움말·검색·BETA·테마)가 자리를 다 먹어
+   브랜드가 60px 로 눌리고 '세상을비틀다'가 세로 4~7줄(높이 190px)로 늘어났다.
+   → 모바일에서는 보조 버튼(앱 설치·도움말·BETA)을 좌측 메뉴(side-foot)로 옮기고
+     상단바에는 메뉴·브랜드·검색·테마만 남긴다. 브랜드는 어떤 폭에서도 한 줄. */
+@media (max-width:760px){
+  .top-actions .top-extra{display:none !important}
+  .topbar .brand{flex:0 1 auto; min-width:0; max-width:100%}
+  .topbar .brand > span:not(.logo){min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .topbar .brand .logo{flex:0 0 auto}
+  .side-foot .install-btn{display:flex; align-items:center; gap:6px}
+  .side-foot .install-btn[hidden]{display:none}
+}
