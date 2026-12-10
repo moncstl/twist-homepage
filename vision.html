@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리가 만드는 이유 — 세상을비틀다</title>
+<meta name="description" content="이 사이트를 만드는 이유와 지키는 네 가지 원칙, 하지 않는 것.">
+<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--accent:#7fb2ff;--up:#ff928e;--down:#8fb8ff;--warn:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:26px 0 8px;line-height:1.35}
+.lead{color:var(--muted);margin:0 0 26px}
+h2{font-size:1.2rem;margin:36px 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 0}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:6px 0}
+.tag{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:999px;font-size:.76rem;color:var(--muted);vertical-align:middle}
+.tag.now{color:var(--warn);border-color:#5a4520;background:#1d1810}
+.tag.ok{color:#8fd6a8;border-color:#2c4a36;background:#101a14}
+.muted{color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:#14181d;border-radius:8px;padding:10px 12px;font-size:.94rem}
+.entry{border-left:2px solid var(--line);padding:0 0 0 16px;margin:0 0 22px}
+.entry time{display:block;color:var(--muted);font-size:.85rem;letter-spacing:.02em}
+.entry h3{margin:2px 0 6px;font-size:1.02rem}
+.entry ul{margin:6px 0 0;padding-left:20px}
+.entry li{margin:4px 0;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.actions a,.actions button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none;font:inherit;font-size:.94rem;cursor:pointer}
+.actions button:disabled{opacity:.45;cursor:default}
+.actions a:hover{border-color:var(--accent)}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
+#ai-desk{margin:8px 0 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#ai-desk h2{margin:0 0 4px;font-size:1.05rem}
+#ai-desk .ai-sub{margin:0 0 12px;color:var(--muted);font-size:.86rem}
+#ai-desk .ai-row{display:flex;gap:8px}
+#ai-desk input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+#ai-desk button{padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;white-space:nowrap}
+#ai-desk button:disabled{opacity:.45;cursor:default}
+#ai-desk .ai-examples{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#ai-desk .ai-examples button{padding:6px 10px;font-size:.8rem;border-radius:999px}
+#ai-desk .ai-status{margin:12px 0 0;color:var(--warn);font-size:.86rem}
+#ai-desk .ai-answer{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);white-space:pre-wrap;line-height:1.6;font-size:.92rem}
+#ai-desk .ai-foot{margin:10px 0 0;color:var(--muted);font-size:.78rem}
+@media (max-width:560px){#ai-desk .ai-row{flex-direction:column}.wrap{padding:16px 14px 64px}}
+</style>
+<link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
+</head>
+<body>
+<header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:900px">
+<div class="sc-inner">
+<a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
+<nav class="sc-nav" aria-label="주 메뉴"><a href="index.html">오늘</a><a href="market-summary.html">시장</a><a href="market-detail.html#view/explore/picks">종목</a><a href="reports/index.html">리서치</a><a href="market-detail.html#view/verify/scorecard">검증</a><a href="market-detail.html#view/my/watch">내 보드</a></nav>
+<div class="sc-tools"><button class="sc-search-btn" type="button" aria-expanded="false" aria-controls="sc-search-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sc-search-word">검색</span></button><span class="sc-basis" title="데이터 기준일"><span class="sc-basis-k">기준</span> <strong data-sc-date>확인 중</strong></span></div>
+</div>
+<div class="sc-panel" id="sc-search-panel" hidden>
+<div class="sc-form" role="search"><input class="sc-input" type="search" name="q" placeholder="종목명·종목코드·초성 검색" aria-label="통합 검색" autocomplete="off"></div>
+<p class="sc-status" data-sc-status aria-live="polite"></p>
+<ul class="sc-results" data-sc-results></ul>
+</div>
+</header>
+<div class="wrap">
+
+<h1>우리가 이 사이트를 만드는 이유</h1>
+<p class="lead">2026-12-10에 적은 원칙 문서입니다. 화면을 고칠 때도, 무엇을 싣지 않을지 정할 때도 이 글을 먼저 봅니다.</p>
+
+<h2 id="problem">1. 우리가 보는 문제</h2>
+<div class="panel">
+<p>세상은 정보가 없어서 손해 보는 사람과, 정보가 있어서 이기는 사람으로 갈라져 있습니다. 같은 시장을 보는데도 누군가는 남보다 늦게 알고, 누군가는 먼저 압니다. 우리는 그 간격을 조금이라도 좁히고 싶습니다.</p>
+<p>정보를 더 많이 가진 사람이 이기는 구조는 바꾸기 어렵습니다. 하지만 <b>정보를 해석하는 능력</b>과 <b>자기 판단을 검증하는 습관</b>은 나눌 수 있습니다. 이 사이트는 그 두 가지를 나누는 곳입니다.</p>
+</div>
+
+<h2 id="principles">2. 우리가 지키는 네 가지</h2>
+<div class="grid">
+<div class="panel"><h3>첫째, 모든 숫자에 기준을 답니다</h3><p class="muted">언제 기준의 값인지, 지연인지 확정인지 적지 않은 숫자는 없습니다. 숫자는 많지 않아도, 어디서 온 것인지 알 수 있어야 믿을 수 있습니다.</p></div>
+<div class="panel"><h3>둘째, 우리가 한 말을 채점합니다</h3><p class="muted">무엇을 언제 예측했고 지금 맞는지 남깁니다. <b>틀린 예측도 지우지 않습니다.</b> 맞은 것만 남기면 그것은 기록이 아니라 광고입니다.</p></div>
+<div class="panel"><h3>셋째, 근거까지 세 번의 클릭 안에 닿게 합니다</h3><p class="muted">"이 종목이 왜"라는 질문에 섹터, 수급, 공시, 리서치가 한 줄로 이어집니다. 결론만 보여주고 근거를 숨기지 않습니다.</p></div>
+<div class="panel"><h3>넷째, 정보는 무료입니다</h3><p class="muted">분석도, 채점도, 알림도, 커뮤니티도 무료입니다. 돈을 내야 보이는 정보는 결국 또 하나의 벽이 됩니다.</p></div>
+</div>
+
+<h2 id="not">3. 우리가 하지 않는 것</h2>
+<div class="panel">
+<ul class="plain">
+<li><b>개인정보를 모으지 않습니다.</b> 이메일도, 전화번호도, 실명도 받지 않습니다.</li>
+<li><b>글과 댓글을 지우지 않습니다.</b> 화면에서 감출 뿐, 기록은 남깁니다.</li>
+<li><b>광고주가 분석에 관여하지 못합니다.</b> 광고는 비추적이며, 리딩방·선물FX·사기성 금융 광고는 받지 않습니다.</li>
+<li><b>유료 추천을 하지 않습니다.</b> 판단은 무료로 공개하고, 그 결과로 채점받습니다.</li>
+</ul>
+</div>
+
+<h2 id="build">4. 우리가 만들 것</h2>
+<div class="panel">
+<p>시장의 흐름을 읽는 화면, 종목을 파고드는 화면, 우리의 판단을 검증하는 화면. 그리고 그 옆에 <b>사람들이 이야기하는 자리</b>를 만듭니다. 텔레그램으로 알림을 받고, 그 자리에서 답하면 사이트에 그대로 남는 식으로요.</p>
+<p>나중에는 부동산도 같은 틀로 다룹니다. 주식이든 부동산이든 <b>기준 시각을 밝히고, 근거를 남기고, 예측은 채점한다</b>는 원칙은 같습니다.</p>
+</div>
+
+<h2 id="last">5. 마지막으로</h2>
+<div class="panel">
+<p>이 사이트가 잘 되었다는 증거는 방문자 수가 아니라, <b>여기서 본 숫자를 믿고 판단한 사람이 손해 보지 않았다는 사실</b>입니다.</p>
+<p class="muted">정보는 무료로, 판단은 투명하게, 기록은 오래. 그것이 우리가 이 사이트를 만드는 이유입니다.</p>
+</div>
+
+<div class="actions"><a href="notes.html">요즘 바뀐 것 보기</a><a href="market-detail.html#view/home">시장 홈 열기</a></div>
+
+<footer>
+<nav aria-label="사이트 안내"><a href="vision.html">만드는 이유</a><a href="notes.html">공지·개발 노트</a><a href="community.html">커뮤니티</a><a href="ask.html">AI에게 묻기</a><a href="guide.html">보는 법</a><a href="market-briefing.html">마감 시황</a></nav>
+투자 권유가 아닙니다. 모든 수치는 기준 시각과 함께 보세요.
+</footer>
+</div>
+</body>
+</html>

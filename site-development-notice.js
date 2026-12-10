@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const key = 'twist:development-notice:seen-kst:v2';
+  const key = 'twist:development-notice:seen-kst:v3';
   const day = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Seoul', dateStyle: 'short'
   }).format(new Date());
@@ -11,23 +11,34 @@
   const english = /^en(?:-|$)/i.test(document.documentElement.lang);
   const title = document.createElement('h2');
   const description = document.createElement('p');
+  const small = document.createElement('p');
   const form = document.createElement('form');
+  const notes = document.createElement('a');
   const button = document.createElement('button');
   dialog.id = 'site-development-notice';
   title.id = 'site-development-notice-title';
   description.id = 'site-development-notice-description';
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.setAttribute('aria-describedby', description.id);
-  title.textContent = english ? 'We’re improving this site' : '지금 더 나은 판을 만들고 있습니다';
+  title.textContent = english ? 'We’re building a better version' : '지금, 더 나은 판을 만들고 있습니다';
   description.textContent = english
-    ? 'We’re checking the site’s screens and data. When a reference date is shown, use it to tell when the data applies.'
-    : '화면과 데이터를 점검하고 있습니다. 자료를 보실 때 화면에 표시된 기준일을 함께 확인해 주세요.';
+    ? 'We check the screens and the numbers every day. Every figure shows when it was last confirmed. If something looks off, tell us — that becomes the next fix.'
+    : '화면과 숫자를 매일 손보고 있습니다. 모든 수치에는 마지막 확인 시점을 함께 적습니다. 불편한 점이 보이면 편하게 알려주세요. 그게 다음 수정 순서가 됩니다.';
+  small.className = 'sdn-small';
+  small.textContent = english ? 'This notice appears once a day.' : '이 안내는 하루에 한 번만 표시됩니다.';
+  notes.className = 'sdn-link';
+  notes.href = english ? 'notes.html?lang=en' : 'notes.html';
+  notes.textContent = english ? 'Dev notes' : '개발 노트';
   form.method = 'dialog';
   button.type = 'submit';
   button.autofocus = true;
-  button.textContent = english ? 'Explore the site' : '둘러보기';
-  form.append(button);
-  dialog.append(title, description, form);
+  button.textContent = english ? 'Explore' : '둘러보기';
+  form.append(notes, button);
+  dialog.append(title, description, form, small);
+  // ESC는 <dialog> 기본 동작, 바깥(백드롭) 클릭도 닫기로 둔다.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
   dialog.addEventListener('close', () => {
     dialog.remove();
   }, {once: true});
