@@ -71,6 +71,12 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   <button data-mode="sector" aria-pressed="true">업종 · 시총</button>
   <button data-mode="theme" aria-pressed="false">테마 · 거래대금</button>
   <button data-mode="stock" aria-pressed="false">관찰 종목 · 거래대금</button>
+  <button data-mode="flow" aria-pressed="false">수급 · 순매수</button>
+</div>
+<div class="tabs" role="group" aria-label="업종 분류 기준">
+  <button type="button" data-src="own" aria-pressed="true">자체 가공</button>
+  <button type="button" data-src="krx" aria-pressed="false" disabled title="KRX 공식 업종분류 API가 401/403으로 막혀 있습니다 — 미확보">KRX 공식 · 미확보</button>
+  <button type="button" data-src="naver" aria-pressed="false" title="현행 업종 지도와 같은 네이버 업종분류입니다">네이버 업종</button>
 </div>
 
 <div id="tip" class="tip" hidden></div>
@@ -102,8 +108,25 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   var map = document.getElementById('map'), tip = document.getElementById('tip');
   var dateSel = document.getElementById('date'), note = document.getElementById('note');
   var sizeNote = document.getElementById('sizeNote');
-  var FILES = { sector: 'heatmap_sector.json', theme: 'heatmap_theme.json', stock: 'heatmap_stock.json' };
-  var cache = {}, mode = 'sector', cur = null, sortKey = 't';
+  var FILES = { sector: 'heatmap_sector.json', theme: 'heatmap_theme.json', stock: 'heatmap_stock.json', flow: 'heatmap_sector.json' };
+  var SRC_FILES = { own: 'heatmap_sector.json', naver: 'heatmap_sector.json' };
+  var cache = {}, mode = 'sector', cur = null, sortKey = 't', src = 'own';
+  // 수급 히트맵 — 업종 순매수(외인+기관)를 크기로, 부호를 색으로 쓴다. 원시 시세는 쓰지 않는다.
+  function flowFrom(list) {
+    return list.map(function (day) {
+      var mx = 0;
+      (day.items || []).forEach(function (it) {
+        var s = 0; (it.fl || []).forEach(function (f) { s += Number(f.v) || 0; });
+        if (Math.abs(s) > mx) mx = Math.abs(s);
+      });
+      var items = (day.items || []).map(function (it) {
+        var s = 0; (it.fl || []).forEach(function (f) { s += Number(f.v) || 0; });
+        var n = mx ? Math.max(-5, Math.min(5, s / mx * 5)) : 0;
+        return { id: it.id, n: it.n, c: Math.round(n * 100) / 100, v: Math.abs(s), fl: it.fl || [], b: it.b, t: it.t };
+      }).filter(function (x) { return x.v > 0; });
+      return { d: day.d, items: items };
+    }).filter(function (x) { return x.items.length; });
+  }
 
   /* ---------- squarified treemap ---------- */
   function worst(row, w) {
@@ -312,7 +335,9 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 
   function load(m) {
     mode = m;
-    sizeNote.textContent = m === 'sector' ? '· 타일 크기 = 시가총액' : '· 타일 크기 = 거래대금';
+    if (m === 'flow') sizeNote.textContent = '· 타일 크기 = 외인+기관 순매수 · 색 = 순매수(+) / 순매도(−)';
+    else if (m === 'sector') sizeNote.textContent = '· 타일 크기 = 시가총액';
+    else sizeNote.textContent = '· 타일 크기 = 거래대금';
     function apply(list) {
       cache[m] = list;
       dateSel.innerHTML = list.map(function (x) { return '<option value="' + x.d + '">' + x.d + '</option>'; }).join('');
@@ -325,9 +350,16 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     }
     if (cache[m]) { apply(cache[m]); return; }
     note.textContent = '불러오는 중…';
-    fetch('data/daily/' + FILES[m], { cache: 'no-cache' })
+    var file = m === 'sector' ? SRC_FILES[src] : FILES[m];
+    if (m === 'flow' && cache.sector) { apply(flowFrom(cache.sector)); return; }
+    fetch('data/daily/' + file, { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : []; })
-      .then(apply)
+      .then(function (list) {
+        if (m === 'sector' && !cache.sector) cache.sector = list;
+        apply(m === 'flow' ? flowFrom(list) : list);
+        if (m === 'flow') note.textContent = '외인·기관 순매수 상위(일별 순매수 상위 60위 안에 든 종목)만 집계했습니다. 값이 0인 업종은 타일에서 빠집니다.';
+        else if (m === 'sector') note.textContent = (src === 'naver' ? '업종 분류 = 네이버 업종분류(현행 지도와 같은 자료)' : '업종 분류 = 자체 가공(시총·거래대금 집계)') + ' · KRX 공식 업종분류는 API 401/403으로 미확보입니다.';
+      })
       .catch(function () { note.textContent = '자료를 불러오지 못했습니다.'; });
   }
 
@@ -337,6 +369,17 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
         x.setAttribute('aria-pressed', String(x === b));
       });
       load(b.dataset.mode);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-src]'), function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      src = b.dataset.src;
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-src]'), function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      cache.sector = null; cache.flow = null;
+      load(mode);
     });
   });
   dateSel.addEventListener('change', function () {
