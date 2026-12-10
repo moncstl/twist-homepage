@@ -164,7 +164,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     { k: 'macro',    lab: '경제지표',    color: '#f0a35e', on: true },
     { k: 'news',     lab: '뉴스',        color: '#78dcb2', on: true },
     { k: 'youtube',  lab: '유튜브',      color: '#ff6b6b', on: true },
-    { k: 'blog',     lab: '블로그',      color: '#c9a227', on: false, off: '원천 미연결' },
+    { k: 'blog',     lab: '블로그',      color: '#c9a227', on: true },
     { k: 'research', lab: '리서치',      color: '#b58cff', on: true },
     { k: 'sector',   lab: '섹터 움직임', color: '#4fc3f7', on: true },
     { k: 'theme',    lab: '테마',        color: '#ffd479', on: true },
@@ -191,7 +191,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var show = {}; LAYERS.forEach(function (l) { show[l.k] = l.on; });
   var ta = { trend: false, box: false };
   var showMA = true, DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var data = null, macro = [], news = [], videos = [], reports = [], sector = [], theme = [], indices = [];
+  var data = null, macro = [], news = [], videos = [], reports = [], blogs = [], sector = [], theme = [], indices = [];
   var context = {}, benchmarks = {}, research = [];
   var markerHits = [];
   var view = { lo: 0, hi: 0 };
@@ -337,7 +337,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     markerHits = [];
     if (!data || !data.rows.length) return;
 
-    var rows = data.rows, padL = 8, padR = 58, padT = 26, padB = 30;
+    var rows = data.rows, padL = 8, padR = 58, padT = 35, padB = 30;
     var iw = w - padL - padR, ih = h - padT - padB;
     var nAll = rows.length;
     if (!view.hi || view.hi > nAll - 1) { view.lo = 0; view.hi = nAll - 1; }
@@ -442,6 +442,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     band(news, 'news', padT - 4, 'dot', '#78dcb2', '뉴스');
     band(videos, 'youtube', padT - 13, 'tri', '#ff6b6b', '유튜브');
     band(reports, 'research', padT - 22, 'diamond', '#b58cff', '리서치');
+    band(blogs, 'blog', padT - 31, 'dot', '#c9a227', '블로그');
 
     // 아래쪽: 경제지표(삼각형) · 섹터(막대) · 테마(점선)
     if (show.macro && macro.length) {
@@ -506,6 +507,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     news.forEach(function (n) { items.push({ d: n.d, lab: '뉴스', color: '#78dcb2', body: n.o + ' · ' + n.t, url: n.u, layer: 'news' }); });
     videos.forEach(function (v) { items.push({ d: v.d, lab: '유튜브', color: '#ff6b6b', body: v.t, url: v.u, layer: 'youtube' }); });
     reports.forEach(function (r) { items.push({ d: r.d, lab: '리서치', color: '#b58cff', body: r.t, url: r.u, layer: 'research' }); });
+    blogs.forEach(function (b) { items.push({ d: b.d, lab: '블로그', color: '#c9a227', body: b.t, url: b.u, layer: 'blog' }); });
     sector.forEach(function (s) { items.push({ d: s.d, lab: '섹터', color: '#4fc3f7', body: s.items.map(function (t) { return t.n + ' ' + (t.c > 0 ? '+' : '') + t.c + '%'; }).join(' · '), layer: 'sector' }); });
     theme.forEach(function (s) { items.push({ d: s.d, lab: '테마', color: '#ffd479', body: s.items.map(function (t) { return t.n + ' ' + (t.c > 0 ? '+' : '') + t.c + '%'; }).join(' · '), layer: 'theme' }); });
 
@@ -639,11 +641,11 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
         getJSON('data/daily/macro.json'), getJSON('data/daily/news/' + code + '.json'),
         getJSON('data/daily/videos.json'), getJSON('data/daily/reports.json'),
         getJSON('data/daily/sector.json'), getJSON('data/daily/theme.json'),
-        getJSON('data/daily/indices.json'), getJSON('data/daily/context.json'), getJSON('data/daily/benchmarks.json'), getJSON('data/daily/research/' + code + '.json')
+        getJSON('data/daily/indices.json'), getJSON('data/daily/context.json'), getJSON('data/daily/benchmarks.json'), getJSON('data/daily/research/' + code + '.json'), getJSON('data/daily/blogs.json')
       ]).then(function (res) {
         macro = res[0] || []; news = res[1] || []; videos = res[2] || []; reports = res[3] || [];
         sector = res[4] || []; theme = res[5] || []; indices = res[6] || [];
-        context = res[7] || {}; benchmarks = res[8] || {}; research = res[9] || [];
+        context = res[7] || {}; benchmarks = res[8] || {}; research = res[9] || []; blogs = res[10] || [];
         var byDate = {};
         research.forEach(function (r) { (byDate[r.d] = byDate[r.d] || []).push(r); });
         var agg = Object.keys(byDate).map(function (d) {
