@@ -110,7 +110,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
 <h2 id="now">지금 이 자리</h2>
 <div class="panel">
 <p class="muted">아직 글이 없습니다. 서버가 연결되면 첫 글을 남길 수 있습니다.</p>
-<div class="actions"><button type="button" disabled>글쓰기 (서버 연결 후)</button><a href="ask.html">AI에게 먼저 묻기</a></div>
+<div class="actions"><button type="button" id="community-write" hidden>글쓰기</button><a href="ask.html">AI에게 먼저 묻기</a></div>
+<p class="muted" id="write-note" data-state="locked">글쓰기·댓글 작성은 <b>소유자 인증</b> 후에 열립니다. 인증 전에는 버튼을 만들지 않습니다(서버가 한 번 더 검사합니다).</p>
 </div>
 
 <div class="actions"><a href="vision.html">왜 개인정보를 받지 않는지</a><a href="notes.html">공지·개발 노트</a></div>
@@ -120,5 +121,27 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
 투자 권유가 아닙니다. 모든 수치는 기준 시각과 함께 보세요.
 </footer>
 </div>
+<script src="write-auth.js?v=1" defer></script>
+<script src="write-api.js?v=1" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('community-write');
+  var note = document.getElementById('write-note');
+  if (!btn || !window.SiteWriteAuth) return;
+  window.SiteWriteAuth.onChange(function (owner) {
+    if (owner) {
+      btn.removeAttribute('hidden');
+      if (note) { note.dataset.state = 'open'; note.textContent = '소유자로 인증되었습니다. 글·댓글을 남길 수 있습니다.'; }
+    } else {
+      btn.setAttribute('hidden', '');
+      if (note) { note.dataset.state = 'locked'; }
+    }
+  });
+  btn.addEventListener('click', function () {
+    if (!window.SiteWriteAuth.requireOwner()) return;
+    if (window.SiteWriteApi) window.SiteWriteApi.postPost('', '').catch(function (e) { alert(e.message); });
+  });
+});
+</script>
 </body>
 </html>
