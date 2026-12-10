@@ -388,7 +388,7 @@
 
   const destinations = [[dir,'global'],[risk,'global'],[f,'global'],[sec,'global'],[relay,'global'],[picks,'picks'],[v,'scorecard']];
   const desktopNav=el('nav','td-top-nav');desktopNav.setAttribute('aria-label','트레이딩 데스크 바로가기');
-  [['오늘','#view/home',null],['시장',market,sec],['종목',stock,picks],['검증',verify,v],['내 보드','#view/my/watch',null]].forEach(([title,href,section],index)=>{
+  [['오늘','#view/home',null],['시장',market,sec],['종목',stock,picks],['리서치','reports/index.html',null],['검증',verify,v],['내 보드','#view/my/watch',null]].forEach(([title,href,section],index)=>{
     const a=link(href,title);
     a.addEventListener('click',e=>{
       if(!section || document.body.dataset.siteView!=='home' || document.body.classList.contains('detail-open') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return;
