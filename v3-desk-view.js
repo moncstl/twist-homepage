@@ -2,7 +2,7 @@ window.V3Desk = class extends window.V3Logic {
   constructor(...a) {
     super(...a);
     this.state = { theme: 'light', density: 'comfy', idx: 'KOSPI', hi: -1, rail: true, sortKey: 'score', open: '', stars: {}, scoreTab: 'picks', secTab: 'inflow', flowMk: 'KOSPI',
-      story: '0', vote: '', palette: location.hash==='#search', q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: location.hash==='#verify'?3:0, board: false, dataOpen: false };
+      story: '0', vote: '', palette: location.hash==='#search', q: '', toast: '', now: Math.floor(Date.now() / 1000), added: {}, nav: location.hash==='#verify'?4:0, board: false, dataOpen: false };
   }
   componentDidMount() { this.applyPreferences(); this.shortcut = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openPal(); } }; window.addEventListener('keydown', this.shortcut); this.tick = setInterval(() => this.setState(s => ({ now: Math.floor(Date.now() / 1000) })), 1000); }
   componentWillUnmount() { window.removeEventListener('keydown', this.shortcut); clearInterval(this.tick); clearTimeout(this.tt); }
@@ -59,9 +59,9 @@ window.V3Desk = class extends window.V3Logic {
     const cdTxt = nx.at ? H.hms(nx.at - s.now) : '—';
 
     const starN = Object.keys(s.stars).filter(k => s.stars[k]).length, addN = Object.keys(s.added).filter(k => s.added[k]).length, boardN = starN + addN + (s.vote ? 1 : 0);
-    const navDefs = [['오늘', 'top'], ['시장', 'sector'], ['종목', 'top5'], ['검증', 'verify'], ['내 보드', 'board']];
+    const navDefs = [['오늘', 'top'], ['시장', 'sector'], ['종목', 'top5'], ['리서치', 'research'], ['검증', 'verify'], ['내 보드', 'board']];
     const navTabs = navDefs.map((d, i) => ({ label: d[0], cur: s.nav === i ? 'page' : 'false', fw: s.nav === i ? 750 : 550, col: s.nav === i ? 'var(--ink)' : 'var(--i2)', bar: s.nav === i ? 'var(--ink)' : 'transparent',
-      badge: d[1] === 'board' && boardN > 0, badgeN: String(boardN), pick: () => { if (d[1] === 'board') this.setState({ nav: i, board: true }); else { this.setState({ nav: i }); this.go(d[1]); } } }));
+      badge: d[1] === 'board' && boardN > 0, badgeN: String(boardN), pick: () => { if (d[1] === 'research') { location.href = 'reports/index.html'; return; } if (d[1] === 'board') this.setState({ nav: i, board: true }); else { this.setState({ nav: i }); this.go(d[1]); } } }));
     const th = k => Object.assign({ on: theme === k, pick: () => this.setState({ theme: k }) }, seg(theme === k));
     const densBtns = [['comfy', '기본'], ['compact', '촘촘']].map(d => Object.assign({ label: d[1], on: s.density === d[0], pick: () => this.setState({ density: d[0] }) }, seg(s.density === d[0])));
 
@@ -195,7 +195,7 @@ window.V3Desk = class extends window.V3Logic {
       tipOn: tip.on, tipL: tip.l, tipT: tip.t, tipPos: tip.pos, tipD: tip.d, tipClose: tip.close, tipChg: tip.chg, tipCol: tip.col, tipVsLow: tip.vsLow, tipHasV: tip.hasV, tipV: tip.v, tipMk: tip.mk, tipS: tip.s,
       railMarks, gauge, drivers, risk, flowTabs, flowRows, flowSum: F.sum,
       brV: fixed(br[0], 1) + '%', brW: fixed(br[0], 1), brN: fmt(br[1]) + ' 상승 / ' + fmt(br[2]) + ' 하락', brD: pp(Number.isFinite(br[0]) ? br[0] - 50 : null, 1),
-      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav===3, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
+      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav===4, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
       secNote: inflow ? '시장 대비 = 업종 등락 − 같은 날 코스피 등락 · 세로선 = 평소 거래대금(×1.00) · 증권·핸드셋은 유입에도 시장보다 덜 올랐습니다' : '장중 급등 업종은 거래대금 배수가 평소 수준이라 ‘가격만 상승’으로 분류됩니다',
       scoreTabs, isPicks: s.scoreTab === 'picks', isMacro: s.scoreTab === 'macro', isCalls: s.scoreTab === 'calls', days, macroRows, callRows,
       stories, relay,

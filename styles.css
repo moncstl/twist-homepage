@@ -717,7 +717,7 @@ html[data-theme="light"] .chip.warn{color:#7a5200; background:rgba(183,121,31,.1
   .content-tail{grid-template-columns:1fr}
   .foot-grid{grid-template-columns:1fr; gap:24px}
   .footer{padding:40px 0 90px}
-  .tabbar{display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0; z-index:50;
+  .tabbar{display:grid; grid-template-columns:repeat(6,1fr); position:fixed; left:0; right:0; bottom:0; z-index:50;
     background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(16px);
     border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar .tb{display:grid; justify-items:center; gap:2px; font-size:12px; color:var(--muted); font-weight:700; padding:5px 0}
@@ -1443,9 +1443,9 @@ body[data-screen="explore"] .exbar{display:none}
 .d-hub .hub-links span{color:var(--muted); border-style:dashed}
 @media (max-width:760px){ .d-hub .hub-links a{min-height:44px} }
 
-/* ── 모바일 하단 탭 (5개) ───────────────────────────────── */
+/* ── 모바일 하단 탭 (6개: 오늘·시장·종목·리서치·검증·내 보드) ── */
 @media (max-width:900px){
-  .tabbar{display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0;
+  .tabbar{display:grid; grid-template-columns:repeat(6,1fr); position:fixed; left:0; right:0; bottom:0;
     z-index:55; background:color-mix(in srgb,var(--bg) 94%,transparent); backdrop-filter:blur(14px);
     border-top:1px solid var(--line); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .tabbar .tb{display:grid; justify-items:center; align-content:center; gap:2px; min-height:48px;

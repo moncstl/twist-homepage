@@ -29,12 +29,23 @@ h1{font-size:clamp(1.5rem,3vw,2.2rem);margin:28px 0 6px}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 @media(max-width:640px){.wrap{padding:16px 14px 60px}.gc{padding:16px;border-radius:12px}}
 </style>
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
 </head>
 <body>
+<header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:1080px">
+<div class="sc-inner">
+<a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
+<nav class="sc-nav" aria-label="주 메뉴"><a href="index.html">오늘</a><a href="market-summary.html">시장</a><a href="market-detail.html#view/explore/picks">종목</a><a href="reports/index.html">리서치</a><a href="market-detail.html#view/verify/scorecard" aria-current="page">검증</a><a href="market-detail.html#view/my/watch">내 보드</a></nav>
+<div class="sc-tools"><button class="sc-search-btn" type="button" aria-expanded="false" aria-controls="sc-search-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sc-search-word">검색</span></button><span class="sc-basis" title="데이터 기준일"><span class="sc-basis-k">기준</span> <strong data-sc-date>확인 중</strong></span></div>
+</div>
+<div class="sc-panel" id="sc-search-panel" hidden>
+<div class="sc-form" role="search"><input class="sc-input" type="search" name="q" placeholder="종목명·종목코드·초성 검색" aria-label="통합 검색" autocomplete="off"></div>
+<p class="sc-status" data-sc-status aria-live="polite"></p>
+<ul class="sc-results" data-sc-results></ul>
+</div>
+</header>
 <div class="wrap">
-<nav class="top"><a href="market-detail.html#view/home">오늘</a><a href="market-detail.html#view/market/global">시장</a><a href="market-detail.html#detail/stock/005930">종목</a><a href="market-detail.html#view/verify/scorecard">검증</a><a href="market-detail.html#view/my/watch">내 보드</a><a href="guide.html" aria-current="page"><b>보는 법</b></a></nav>
 <h1>섹션 보는 법</h1>
 <p class="lead">각 화면이 무엇을 보여주고, 어떤 순서로 읽어야 하는지 정리했습니다. 그림을 누르면 크게 볼 수 있습니다.</p>
 <ul class="toc"><a href="#s01">01 지수 흐름</a><a href="#s02">02 매크로 방향</a><a href="#s03">03 위험 지표</a><a href="#s04">04 투자자별 순매수</a><a href="#s05">05 다음 변수 · 경제 일정</a><a href="#s06">06 관찰 종목 TOP 5</a><a href="#s07">07 섹터 강도</a><a href="#s08">08 검증 성적표</a><a href="#s09">09 오늘의 스토리</a><a href="#s10">10 글로벌 릴레이</a><a href="#s11">11 영상 허브</a><a href="#s12">12 데이터 기준과 출처</a></ul>

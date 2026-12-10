@@ -11,8 +11,6 @@
       <sc-for list="{{navTabs}}" as="t">
         <button onClick="{{t.pick}}" aria-current="{{t.cur}}" class="hv" style="position:relative;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:{{t.fw}};color:{{t.col}}">{{t.label}}<sc-if value="{{t.badge}}"><span class="m" style="margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--sel);color:var(--onsel);font-size:10.5px">{{t.badgeN}}</span></sc-if><span style="position:absolute;left:10px;right:10px;bottom:-11px;height:2px;border-radius:1px;background:{{t.bar}}"></span></button>
       </sc-for>
-      <a class="v3-market-briefing-link hv" href="market-briefing.html" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:36px;white-space:nowrap;font-weight:700;border-radius:8px">시황 분석</a>
-      <a class="v3-our-reports-link hv" href="reports/index.html" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:36px;white-space:nowrap;font-weight:700;border-radius:8px">우리 리포트</a>
     </nav>
     <a class="radar-tree-jump hv" href="#home-tree">전체 메뉴</a>
     <div class="radar-spacer" style="flex:1 1 8px"></div>
