@@ -20,6 +20,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .chip[aria-pressed="false"]{opacity:.42}
 .ta-label{display:inline-flex;align-items:center;color:var(--muted);font-size:.8rem;margin-right:2px}
 .chip.ta[aria-pressed="true"]{border-color:#f0a35e66;background:#f0a35e14}
+.chip.mk[aria-pressed="true"]{border-color:#7fb2ff66;background:#7fb2ff14}
+.chip.mk.locked{border-color:#7fb2ff88}
 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .chip[disabled]{opacity:.3;cursor:not-allowed}
 canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none}
@@ -36,9 +38,23 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:.75rem;color:var(--muted)}
 .tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.45;box-shadow:0 8px 24px #0008}
 .tip b{color:var(--accent)}
-.ranges{display:inline-flex;gap:4px;margin-left:6px}
+.ranges{display:inline-flex;gap:4px;margin-left:6px;flex-wrap:wrap}
 .ranges button{padding:5px 9px;font-size:.8rem}
+.ranges button:disabled{opacity:.38;cursor:not-allowed}
 .chart-shell{position:relative}
+.mk-layer{position:absolute;left:8px;top:35px;width:1px;height:1px;pointer-events:none;z-index:2;display:none}
+.mk-layer.on{display:block}
+.mk-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:none;opacity:.95}
+.mk-img.on{display:block}
+.mk-lock{display:inline-flex;align-items:center;gap:4px;border:1px solid #7fb2ff66;background:#7fb2ff14;color:#bfd7ff;border-radius:999px;padding:3px 9px;font-size:.74rem}
+.mk-lock::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.mk-hint{color:var(--muted);font-size:.76rem;line-height:1.3}
+.tv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;font-size:.82rem;min-width:0}
+.tv-row a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;color:var(--accent);text-decoration:none;white-space:nowrap}
+.tv-row a:hover{border-color:#7fb2ff88}
+.tv-note{color:var(--muted);font-size:.76rem}
+.mk-legend{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:.78rem;margin:6px 0 0;min-width:0}
+.mk-legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .rel-guide{position:absolute;left:12px;top:12px;z-index:3;width:238px;padding:10px 12px;border:1px solid #3a424d;border-radius:12px;background:rgba(18,22,27,.9);backdrop-filter:blur(8px);box-shadow:0 8px 24px #0007;pointer-events:none;font-size:.74rem;line-height:1.4}
 .rg-head{display:flex;align-items:baseline;gap:7px}
 .rg-score{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -117,10 +133,30 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   <button class="chip ta" type="button" data-ta="trend" aria-pressed="false"><i style="background:#f0a35e"></i>빗각</button>
   <button class="chip ta" type="button" data-ta="box" aria-pressed="false"><i style="background:#78dcb2"></i>박스</button>
 </div>
+<div class="chips" id="mkChips" role="group" aria-label="독자 지표 마크">
+  <span class="ta-label">독자 마크</span>
+  <button class="chip mk" type="button" data-mk="lead" aria-pressed="false"><i style="background:#f0a35e"></i>선점 마크</button>
+  <button class="chip mk" type="button" data-mk="diverge" aria-pressed="false"><i style="background:#8fb8ff"></i>수급 역행</button>
+  <button class="chip mk" type="button" data-mk="core" aria-pressed="false"><i style="background:#ff928e"></i>핵심 신호</button>
+  <span class="mk-lock" id="mkLock" hidden>일봉 1년 고정</span>
+  <span class="mk-hint" id="mkHint">마크를 켜면 1년 일봉에 고정됩니다</span>
+</div>
+<div class="tv-row" id="tvRow">
+  <span class="ta-label">트레이딩뷰</span>
+  <a id="tv5" href="https://www.tradingview.com/chart/?symbol=KRX%3A005930&amp;interval=5" target="_blank" rel="noopener">5분봉 차트</a>
+  <a id="tvDay" href="https://www.tradingview.com/chart/?symbol=KRX%3A005930&amp;interval=D" target="_blank" rel="noopener">일봉 차트</a>
+  <a id="tvSym" href="https://www.tradingview.com/symbols/KRX-005930/" target="_blank" rel="noopener">종목 페이지</a>
+  <span class="tv-note">분봉·상세 차트는 트레이딩뷰에서 봅니다.</span>
+</div>
 
 <div id="tip" class="tip" hidden></div>
 <div class="chart-shell">
 <canvas id="c" width="1100" height="520" role="img" aria-label="1년 일봉 차트"></canvas>
+<div class="mk-layer" id="mkLayer" aria-hidden="true">
+  <img class="mk-img" id="mkimg_lead" alt="" decoding="async">
+  <img class="mk-img" id="mkimg_diverge" alt="" decoding="async">
+  <img class="mk-img" id="mkimg_core" alt="" decoding="async">
+</div>
 <div id="rg" class="rel-guide" hidden aria-live="polite">
   <div class="rg-head"><span id="rgScore" class="rg-score">—</span><span class="rg-title">상대강도</span><span id="rgState" class="rg-state flat">—</span></div>
   <div class="rg-bar"><i id="rgBar"></i></div>
@@ -132,6 +168,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 </div>
 </div>
 <div class="legend" id="legend"></div>
+<p class="mk-legend" id="mkLegend" hidden><span><i class="dot" style="background:#f0a35e"></i>선점 마크 · 거래량이 실린 상단 마감</span><span><i class="dot" style="background:#8fb8ff"></i>수급 역행 · 저가에서 되돌린 하락 마감</span><span><i class="dot" style="background:#ff928e"></i>핵심 신호 · 종가 고점 돌파</span></p>
 
 <section class="research-desk" id="researchDesk" hidden>
   <h2>리서치 <span class="badge" id="rCount">0</span></h2>
@@ -195,6 +232,64 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var context = {}, benchmarks = {}, research = [];
   var markerHits = [];
   var view = { lo: 0, hi: 0 };
+
+  /* ---------- 독자 마크 레이어(1년 고정 + 투명 PNG) ---------- */
+  var MK = ['lead', 'diverge', 'core'];
+  var mkOn = { lead: false, diverge: false, core: false };
+  var mkImgs = {}, mkIndex = { tickers: {} }, mkLockOn = false;
+  var mkLayer = document.getElementById('mkLayer');
+  var mkLock = document.getElementById('mkLock'), mkHint = document.getElementById('mkHint');
+  var mkChips = document.getElementById('mkChips'), mkLegend = document.getElementById('mkLegend');
+  MK.forEach(function (k) { mkImgs[k] = document.getElementById('mkimg_' + k); });
+  function mkEntry() { return data && mkIndex.tickers ? mkIndex.tickers[data.symbol] : null; }
+  function mkAny() { return mkOn.lead || mkOn.diverge || mkOn.core; }
+  function placeMarks() {
+    // 캔버스 플롯 영역(padL/padR/padT/padB)과 같은 좌표·비율로 레이어를 맞춘다.
+    // draw()는 캔버스 내용 상자 좌표계(clientWidth/Height)로 그리므로, 테두리 두께(px)를 더한다.
+    var cw = canvas.clientWidth, chh = canvas.clientHeight;
+    var shell = canvas.parentElement;
+    if (!cw || !chh || !shell) return;
+    var cr = canvas.getBoundingClientRect(), sr = shell.getBoundingClientRect();
+    var L = 8, T = 35, R = 58, B = 30;
+    mkLayer.style.left = (cr.left - sr.left + canvas.clientLeft + L) + 'px';
+    mkLayer.style.top = (cr.top - sr.top + canvas.clientTop + T) + 'px';
+    mkLayer.style.width = Math.max(0, cw - L - R) + 'px';
+    mkLayer.style.height = Math.max(0, chh - T - B) + 'px';
+  }
+  function renderMarks() {
+    var e = mkEntry();
+    MK.forEach(function (k) {
+      var img = mkImgs[k];
+      var file = mkOn[k] && e && e.files ? e.files[k] : null;
+      if (!file) { img.classList.remove('on'); return; }
+      var src = 'data/chart-layers/' + file;
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      img.classList.add('on');
+    });
+    var any = mkAny() && !!e;
+    mkLayer.classList.toggle('on', any);
+    if (any) placeMarks();
+    mkLegend.hidden = !any;
+  }
+  function applyLock() {
+    mkLockOn = mkAny();
+    if (mkLockOn && data && data.rows && data.rows.length) { view.lo = 0; view.hi = data.rows.length - 1; }
+    mkLock.hidden = !mkLockOn;
+    Array.prototype.forEach.call(document.querySelectorAll('.ranges button'), function (b) { b.disabled = mkLockOn; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chip.mk'), function (b) { b.classList.toggle('locked', mkLockOn); });
+    draw();
+  }
+  function updateMkState() {
+    var e = mkEntry();
+    Array.prototype.forEach.call(mkChips.querySelectorAll('.chip.mk'), function (b) {
+      var k = b.dataset.mk;
+      var ok = !!(e && e.marks && e.marks.indexOf(k) >= 0);
+      b.disabled = !ok;
+      b.title = ok ? '일봉 1년에 고정하고 마크 레이어를 겹쳐 봅니다' : '이 종목은 마크 레이어 준비 중입니다';
+      if (!ok && mkOn[k]) { mkOn[k] = false; b.setAttribute('aria-pressed', 'false'); }
+    });
+    mkHint.textContent = e ? '마크를 켜면 1년 일봉에 고정됩니다' : '이 종목은 마크 레이어 준비 중입니다';
+  }
 
   /* ---------- 칩 ---------- */
   LAYERS.forEach(function (l) {
@@ -489,6 +584,24 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       + '<span>기준 <b>' + last[0] + '</b></span>'
       + '<span>종가 <b>' + Number(last[4]).toLocaleString() + '</b></span>'
       + '<span>보이는 봉 <b>' + (i1 - i0 + 1) + ' / ' + rows.length + '</b></span>';
+    renderMarks();
+  }
+
+  /* ---------- 트레이딩뷰 바로가기 ---------- */
+  var TV_EXCHANGE = { AAPL: 'NASDAQ', MSFT: 'NASDAQ', NVDA: 'NASDAQ', AMZN: 'NASDAQ', GOOGL: 'NASDAQ', META: 'NASDAQ', AVGO: 'NASDAQ', TSLA: 'NASDAQ', JPM: 'NYSE', XOM: 'NYSE', MMM: 'NYSE', AOS: 'NYSE' };
+  function tvSymbol(code) {
+    var info = context[code] || {};
+    if (info.market === 'KR') return (String(info.indexKey || '').toUpperCase() === 'KOSDAQ' ? 'KOSDAQ:' : 'KRX:') + code;
+    return (TV_EXCHANGE[code] || 'NASDAQ') + ':' + code;
+  }
+  function updateTV() {
+    var code = (sel && sel.value) || '';
+    if (!code) return;
+    var sym = tvSymbol(code);
+    var base = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+    document.getElementById('tv5').href = base + '&interval=5';
+    document.getElementById('tvDay').href = base + '&interval=D';
+    document.getElementById('tvSym').href = 'https://www.tradingview.com/symbols/' + sym.replace(':', '-') + '/';
   }
 
   /* ---------- 타임라인 ---------- */
@@ -654,7 +767,9 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
           return { d: d, k: ks.join(' · '), t: arr.map(function (r) { return r.t; }).join(' · '), items: arr };
         });
         reports = (res[3] || []).concat(agg);
+        updateMkState(); updateTV();
         renderEvents(); fit(); renderRelative(); renderResearch();
+        if (mkAny()) applyLock();
         note.textContent = '출처: 우리 DB · 기준 ' + data.rows[data.rows.length - 1][0] +
           ' · 개발 중입니다. 가격은 확정 종가이며 지연·정정될 수 있습니다.';
       });
@@ -672,8 +787,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     sel.value = def; load(def);
   });
 
-  sel.addEventListener('change', function () { load(sel.value); });
-  document.getElementById('toggleMA').addEventListener('click', function () {
+  sel.addEventListener('change', function () { load(sel.value); });  document.getElementById('toggleMA').addEventListener('click', function () {
     showMA = !showMA; this.setAttribute('aria-pressed', String(showMA)); draw();
   });
   Array.prototype.forEach.call(document.querySelectorAll('.chip.ta'), function (b) {
@@ -683,9 +797,22 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
       draw();
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('.chip.mk'), function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      var k = b.dataset.mk;
+      mkOn[k] = !mkOn[k];
+      b.setAttribute('aria-pressed', String(mkOn[k]));
+      applyLock();
+    });
+  });
+  getJSON('data/chart-layers/index.json').then(function (j) {
+    if (j && j.tickers) mkIndex = j;
+    updateMkState(); renderMarks();
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.ranges button'), function (b) {
     b.addEventListener('click', function () {
-      if (!data) return;
+      if (!data || mkLockOn) return;
       var n = data.rows.length, want = Number(b.dataset.r);
       if (!want || want >= n) setView(0, n - 1);
       else setView(n - 1 - want, n - 1);
@@ -715,7 +842,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 
   /* ---------- 확대·이동 ---------- */
   function setView(a, b) {
-    if (!data) return;
+    if (!data || mkLockOn) return;
     var n = data.rows.length, minSpan = Math.min(20, Math.max(5, n - 1));
     var lo2 = Math.round(a), hi2 = Math.round(b);
     if (hi2 - lo2 < minSpan) hi2 = lo2 + minSpan;
@@ -725,7 +852,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     draw();
   }
   canvas.addEventListener('wheel', function (e) {
-    if (!data) return;
+    if (!data || mkLockOn) return;
     e.preventDefault();
     var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left;
     var iw2 = canvas.clientWidth - 8 - 58;
@@ -739,14 +866,14 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var ptrs = {}, lastMid = null, lastDist = 0;
   function ptrList() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
   canvas.addEventListener('pointerdown', function (e) {
-    if (!data) return;
+    if (!data || mkLockOn) return;
     canvas.setPointerCapture(e.pointerId);
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     canvas.style.cursor = 'grabbing';
     lastMid = null; lastDist = 0;
   });
   canvas.addEventListener('pointermove', function (e) {
-    if (!ptrs[e.pointerId] || !data) return;
+    if (!ptrs[e.pointerId] || !data || mkLockOn) return;
     var prev = ptrs[e.pointerId];
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     var list = ptrList();
