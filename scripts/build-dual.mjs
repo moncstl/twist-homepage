@@ -53,9 +53,21 @@ function copyTree(src, dest, skip = new Set()) {
   }
 }
 
+/* @private-only:start / :end 줄 사이를 지운다 (HTML 주석·#·// 어느 표기든) */
+function stripLineBlocks(text) {
+  const out = [];
+  let skip = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*(?:\/\*|#|\/\/)\s*@private-only:start/.test(line)) { skip = true; continue; }
+    if (/^\s*(?:\/\*|#|\/\/)\s*@private-only:end/.test(line)) { skip = false; continue; }
+    if (!skip) out.push(line);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
 /* 페이지 공통 정리: 개인 전용 링크·블록 제거 */
 function stripPrivate(html) {
-  let out = html
+  let out = stripLineBlocks(html)
     .replace(/\/\* @private-only:start \*\/[\s\S]*?\/\* @private-only:end \*\//g, '')
     .replace(/<a\b[^>]*\bdata-private-only\b[^>]*>[\s\S]*?<\/a>/g, '');
   // 링크를 빼고 남은 구분자(·) 정리
@@ -194,7 +206,15 @@ function build() {
       s = tagBuild(stripPrivate(s), 'public');
     } else {
       if (rel === 'sw.js') s = s.replace(/'\.\/vendor\/[^']+',?\s*/g, '');
-      if (rel.endsWith('.js') || rel.endsWith('.css')) s = stripPrivate(s);
+      if (TEXT_EXT.has(path.extname(rel))) s = stripPrivate(s);
+      if (rel === 'robots.txt') {
+        // 상업용에 존재하지 않는 개인 전용 파일은 robots.txt 에서도 이름을 남기지 않는다
+        s = s
+          .split('\n')
+          .filter((l) => !/개인용 전용 화면/.test(l) && !/^\s*Disallow:\s*\/(?:notes|implementation)\.html\s*$/i.test(l))
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n');
+      }
       if (rel.endsWith('.css')) s = s.replace(/[^}\n]*\.sdn-link[^{]*\{[^}]*\}\s*/g, '');
       if (TEXT_EXT.has(path.extname(rel))) s = scrub(s);
     }
