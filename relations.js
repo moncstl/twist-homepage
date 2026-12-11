@@ -122,6 +122,8 @@
         type: 'button',
         'data-type': type,
         'aria-pressed': type === 'all' ? 'true' : 'false',
+        /* 화면에는 '전체'와 숫자가 따로 보이지만, 읽어 주는 이름은 한 번에 뜻이 통해야 한다. */
+        'aria-label': label + ' — 관계 ' + fmt(counts[type] || 0) + '건',
       }, [
         color ? el('span', { className: 'sw', 'aria-hidden': 'true' }) : null,
         el('span', { text: label }),
