@@ -472,13 +472,11 @@
 
     function focusEdge(id, fromTable) {
       const e = edgeMap.get(id);
-      let ele = cy.getElementById(id);
-      if (!e || !ele || ele.empty()) return;
-      /* 필터 때문에 숨겨진 선을 표에서 열면, 필터를 풀고 연다. */
-      if (ele.hasClass('hidden')) {
-        applyFilter('all');
-        ele = cy.getElementById(id);
-      }
+      if (!e) return;
+      /* 필터가 걸려 있으면 풀고 연다 — 선택한 관계의 양 끝과 근거를 온전히 보여주기 위해서다. */
+      if (activeType !== 'all') applyFilter('all');
+      const ele = cy.getElementById(id);
+      if (!ele || ele.empty()) return;
       showAll();
       clearHighlight();
       cy.elements().addClass('dim');
@@ -494,8 +492,10 @@
 
     function focusNode(id) {
       const n = nodeMap.get(id);
+      if (!n) return;
+      if (activeType !== 'all') applyFilter('all');
       const ele = cy.getElementById(id);
-      if (!n || !ele || ele.empty()) return;
+      if (!ele || ele.empty()) return;
       showAll();
       clearHighlight();
       cy.elements().addClass('dim');
