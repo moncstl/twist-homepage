@@ -24,6 +24,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .chip.mk.locked{border-color:#7fb2ff88}
 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .chip[disabled]{opacity:.3;cursor:not-allowed}
+/* 키보드로 움직일 때 어디에 초점이 있는지 보이게 한다(마우스 클릭에는 테두리를 안 그린다) */
+.chip:focus-visible,.ranges button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:8px 2px 0}
 .legend b{color:var(--text)}
@@ -873,9 +875,14 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     if (!best) { tip.hidden = true; canvas.style.cursor = 'default'; return; }
     canvas.style.cursor = 'pointer';
     tip.innerHTML = '<b>' + best.ev.d + '</b> · ' + best.ev.k + '<br>' + (best.ev.t || '');
-    tip.style.left = Math.min(window.innerWidth - 320, e.clientX + 12) + 'px';
-    tip.style.top = (e.clientY + 14) + 'px';
     tip.hidden = false;
+    /* 뷰포트 경계 클램핑 — 폭을 잰 뒤 8px 안쪽으로 밀어 넣는다(390px·1440px 모두 넘치지 않게). */
+    var tw = tip.offsetWidth, th = tip.offsetHeight, pad = 8;
+    var left = e.clientX + 12, top = e.clientY + 14;
+    if (left + tw > window.innerWidth - pad) left = e.clientX - tw - 12;
+    if (top + th > window.innerHeight - pad) top = e.clientY - th - 14;
+    tip.style.left = Math.max(pad, Math.min(left, window.innerWidth - tw - pad)) + 'px';
+    tip.style.top = Math.max(pad, Math.min(top, window.innerHeight - th - pad)) + 'px';
   });
   canvas.addEventListener('mouseleave', function () { tip.hidden = true; });
   canvas.addEventListener('click', function (e) {

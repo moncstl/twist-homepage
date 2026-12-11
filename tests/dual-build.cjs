@@ -159,7 +159,50 @@ for (const [label, root, htmls] of [['public', PUB, pubHtml], ['private', PRIV, 
   must(broken.length === 0, `${label}: 내부 링크 ${broken.length ? '끊김 ' + broken.slice(0, 6).join(', ') : '정상'}`);
 }
 
-/* ---------- F. 산출물 크기·기록 ---------- */
+/* ---------- F. 홈 상단 띠 스냅샷 규격 ---------- */
+const snapRel = path.join('data', 'home-market-snapshot.json');
+const snapTexts = [PUB, PRIV].map((root) => {
+  const p = path.join(root, snapRel);
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+});
+const snapIssues = [];
+if (snapTexts.some((t) => t === null)) snapIssues.push('스냅샷 파일 없음');
+else {
+  if (snapTexts[0] !== snapTexts[1]) snapIssues.push('두 빌드 스냅샷 내용 불일치');
+  let snap;
+  try { snap = JSON.parse(snapTexts[0]); } catch { snapIssues.push('JSON 파싱 실패'); }
+  if (snap) {
+    const keys = ['schema', 'kr_session', 'us_reference_session', 'kr_observed_at', 'source_id', 'flow_bands', 'macro'];
+    const same = (o, k) => o && Object.keys(o).length === k.length && k.every((n) => Object.hasOwn(o, n));
+    const date = /^\d{4}-\d{2}-\d{2}$/;
+    if (!same(snap, keys)) snapIssues.push('최상위 키 구성');
+    if (snap.schema !== 'home_market_snapshot/v1' || snap.source_id !== 'krx-investor-market') snapIssues.push('schema/source_id');
+    if (!date.test(String(snap.kr_session))) snapIssues.push('kr_session 형식');
+    if (snap.us_reference_session !== null && !date.test(String(snap.us_reference_session))) snapIssues.push('us_reference_session 형식');
+    const obs = String(snap.kr_observed_at || '');
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(obs)) snapIssues.push('kr_observed_at 형식');
+    else {
+      if (obs.slice(0, 10) < snap.kr_session) snapIssues.push('kr_observed_at 이 세션일보다 이름');
+      if (Date.parse(obs) > Date.now() + 120000) snapIssues.push('kr_observed_at 이 미래');
+    }
+    for (const m of ['KOSPI', 'KOSDAQ']) {
+      const b = (snap.flow_bands || {})[m];
+      if (!same(b, ['foreign', 'institution', 'individual'])) snapIssues.push(`${m} 수급 키`);
+      else for (const [k, v] of Object.entries(b)) if (!Number.isInteger(v) || Math.abs(v) > 3) snapIssues.push(`${m}.${k} 등급`);
+    }
+    for (const id of ['won-usd', 'us-ten-year', 'nasdaq-mini-position']) {
+      const d = (snap.macro || {})[id];
+      if (!same(d, ['from', 'as_of', 'points', 'zero'])) { snapIssues.push(`${id} 키`); continue; }
+      if (!(date.test(d.from) && date.test(d.as_of)) || !(d.from <= d.as_of && d.as_of <= snap.kr_session)) snapIssues.push(`${id} 구간`);
+      if (!Array.isArray(d.points) || d.points.length < 6 || d.points.length > 42) snapIssues.push(`${id} 점 개수`);
+      else if (!d.points.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)) snapIssues.push(`${id} 점 값`);
+      if (d.zero !== null && !(Number.isInteger(d.zero) && d.zero >= 0 && d.zero <= 100)) snapIssues.push(`${id} zero`);
+    }
+  }
+}
+must(snapIssues.length === 0, `두 빌드: 홈 스냅샷 규격${snapIssues.length ? ' → ' + snapIssues.join(', ') : ''}`);
+
+/* ---------- G. 산출물 크기·기록 ---------- */
 const size = (root) => walk(root).reduce((n, f) => n + fs.statSync(path.join(root, f)).size, 0);
 const pubMB = (size(PUB) / 1048576).toFixed(1), privMB = (size(PRIV) / 1048576).toFixed(1);
 must(true, `크기: private ${privMB} MB · public ${pubMB} MB`);

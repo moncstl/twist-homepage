@@ -4,13 +4,17 @@
  const ids=["won-usd","us-ten-year","nasdaq-mini-position"], date=/^\d{4}-\d{2}-\d{2}$/;
  const same=(x,k)=>x&&Object.keys(x).length===k.length&&k.every(n=>Object.hasOwn(x,n));
  const short=d=>d.slice(5).replace("-","/");
+ /* 세션일과 조회 시각이 다를 수 있다(장 마감 뒤 다음 날 조립). 두 날짜를 섞지 않고 따로 적는다. */
+ const seen=x=>x.kr_observed_at.slice(0,10)===x.kr_session
+  ?x.kr_observed_at.slice(0,16).replace("T"," ")+" KST 기준"
+  :x.kr_session+" 종가 · "+x.kr_observed_at.slice(5,16).replace("T"," ")+" KST 조회";
  const word=n=>n<0?"순매도":n>0?"순매수":"중립";
  const node=(tag,css,value)=>{const z=document.createElement(tag);if(css)z.className=css;if(value)z.textContent=value;return z;};
  function valid(x){
   return same(x,["schema","kr_session","us_reference_session","kr_observed_at","source_id","flow_bands","macro"])&&
    x.schema==="home_market_snapshot/v1"&&x.source_id==="krx-investor-market"&&date.test(x.kr_session)&&
    (x.us_reference_session===null||date.test(x.us_reference_session))&&
-   typeof x.kr_observed_at==="string"&&x.kr_observed_at.startsWith(x.kr_session+"T")&&x.kr_observed_at.endsWith("+09:00")&&
+   typeof x.kr_observed_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(x.kr_observed_at)&&x.kr_observed_at.slice(0,10)>=x.kr_session&&
    Date.parse(x.kr_observed_at)<Date.now()+120000&&
    same(x.flow_bands,Object.keys(markets))&&Object.values(x.flow_bands).every(o=>
     same(o,Object.keys(roles))&&Object.values(o).every(n=>Number.isInteger(n)&&Math.abs(n)<=3))&&
@@ -20,7 +24,7 @@
  }
  function flow(x){
   const root=document.querySelector(".kr-flow"), d=root.querySelector("time");
-  d.dateTime=x.kr_session;d.textContent=x.kr_observed_at.slice(0,16).replace("T"," ")+" KST 기준";
+  d.dateTime=x.kr_session;d.textContent=seen(x);
   const cards=Object.entries(markets).map(([m,label])=>{
    const card=node("section","kr-flow-card");card.append(node("h3","",label));
    for(const [k,name] of Object.entries(roles)){
@@ -30,13 +34,13 @@
    }return card;
   });
   root.querySelector(".flow-chart").replaceChildren(...cards);
-  root.querySelector(".flow-source-time").textContent=x.kr_observed_at.slice(11,16)+" KST 조회";
+  root.querySelector(".flow-source-time").textContent=x.kr_observed_at.slice(5,16).replace("T"," ")+" KST 조회";
   root.hidden=false;
-  const kd=document.querySelector("#home-kr-close-date");kd.dateTime=x.kr_session;kd.textContent=x.kr_observed_at.slice(0,16).replace("T"," ")+" KST 기준";
+  const kd=document.querySelector("#home-kr-close-date");kd.dateTime=x.kr_session;kd.textContent=seen(x);
   const a=x.flow_bands.KOSPI,b=x.flow_bands.KOSDAQ;
   const f=a.foreign&&Math.sign(a.foreign)===Math.sign(b.foreign)?"외국인은 두 시장에서 "+word(a.foreign)+"했습니다.":"외국인은 코스피 "+word(a.foreign)+"·코스닥 "+word(b.foreign)+"였습니다.";
   document.querySelector("#home-kr-close-note").textContent=f+" 기관은 코스피 "+word(a.institution)+"·코스닥 "+word(b.institution)+"였습니다.";
-  document.querySelector("#home-us-close").textContent=x.us_reference_session?"미국 최근 적재 · 현지 "+x.us_reference_session+" 기준":"미국 거래일 확인 중";
+  document.querySelector("#home-us-close").textContent=x.us_reference_session?"미국 마지막 마감 · 현지 "+x.us_reference_session+" 기준":"미국 거래일 확인 중";
  }
  function macro(x){
   const ns="http://www.w3.org/2000/svg";
