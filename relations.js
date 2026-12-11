@@ -7,6 +7,7 @@
  *  - 노드를 누르면 그 기업이 얽힌 관계만 남기고, 선을 누르면 근거·원문 링크를 연다.
  *  - 관계 유형 필터는 '선'을 실제로 숨긴다(흐리게만 하지 않는다).
  *  - 주소 해시(#relation/<id>, #company/<id>)로 특정 관계를 바로 열 수 있다.
+ *  - 폭 640px 미만(휴대폰)은 세로 배치(POS_NARROW)로 그려 노드가 화면 밖으로 잘리지 않게 한다.
  */
 (() => {
   'use strict';
@@ -45,6 +46,22 @@
     micron: { x: 560, y: 450 },
     hanmi: { x: 110, y: 430 },
   };
+  /* 휴대폰(폭 640px 미만)은 가로로 긴 배치를 우겨 넣으면 양 끝 기업이 잘린다.
+     같은 관계를 세로로 세운 배치 — fit 이 0.95배쯤에서 끝나 글자도 읽히고 잘리지 않는다. */
+  const POS_NARROW = {
+    asml: { x: 40, y: 25 },
+    intel: { x: 175, y: 25 },
+    amd: { x: 295, y: 25 },
+    samsung: { x: 40, y: 150 },
+    tsmc: { x: 160, y: 150 },
+    nvidia: { x: 285, y: 150 },
+    skhynix: { x: 95, y: 275 },
+    broadcom: { x: 280, y: 275 },
+    hanmi: { x: 35, y: 390 },
+    micron: { x: 190, y: 390 },
+  };
+  const isNarrow = () => !!GRAPH && GRAPH.clientWidth > 0 && GRAPH.clientWidth < 640;
+  const posOf = (id) => (isNarrow() ? POS_NARROW : POS)[id] || { x: 0, y: 0 };
 
   const el = (tag, props, kids) => {
     const node = document.createElement(tag);
@@ -211,7 +228,7 @@
     const elements = [];
     nodes.forEach((n) => {
       const g = GROUP[GROUP_OF[n.id]] || GROUP.maker;
-      const pos = POS[n.id] || { x: 0, y: 0 };
+      const pos = posOf(n.id);
       const d = degree.get(n.id) || 1;
       elements.push({
         group: 'nodes',
@@ -223,7 +240,7 @@
           size: 40 + Math.min(4, d) * 5,
           name: n.name,
         },
-        position: pos,
+        position: { x: pos.x, y: pos.y },
       });
     });
     edges.forEach((e) => {
@@ -540,7 +557,7 @@
     function fitVisible() {
       const visible = cy.elements().filter((x) => !x.hasClass('hidden'));
       if (!visible.length) return;
-      cy.fit(visible, 42);
+      cy.fit(visible, isNarrow() ? 24 : 42);
       if (cy.zoom() > 1.6) {
         cy.zoom(1.6);
         cy.center(visible);
@@ -568,13 +585,23 @@
       });
     }
 
-    window.addEventListener('resize', () => {
+    let narrowNow = isNarrow() ? 'narrow' : 'wide';
+    /* 회전·창 크기 변화 — cy.resize → 배치 전환 → fit 순서로 다시 맞춘다.
+       컨테이너 실제 크기가 바뀐 뒤에 돌도록 ResizeObserver 를 쓰고, 없는 환경은 resize 로 받는다. */
+    const refit = () => {
       window.clearTimeout(fitTimer);
       fitTimer = window.setTimeout(() => {
         cy.resize();
+        const mode = isNarrow() ? 'narrow' : 'wide';
+        if (mode !== narrowNow) {
+          narrowNow = mode;
+          cy.nodes().forEach((n) => { const p = posOf(n.id()); n.position({ x: p.x, y: p.y }); });
+        }
         if (activeType === 'all' && !cy.$(':selected').length) fitVisible();
-      }, 160);
-    });
+      }, 180);
+    };
+    window.addEventListener('resize', refit);
+    if (window.ResizeObserver && GRAPH) new window.ResizeObserver(refit).observe(GRAPH);
 
     window.addEventListener('hashchange', () => applyHash());
 
