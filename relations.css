@@ -27,7 +27,7 @@
 .rel-hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.76rem;background:#0f1216;color:var(--text)}
 
 .rel-body{display:grid;grid-template-columns:minmax(0,1fr) 348px;align-items:stretch}
-#rel-graph{min-height:540px;height:min(66vh,620px);background:radial-gradient(circle at 50% 40%,#18202a 0%,#12161c 70%)}
+#rel-graph{min-height:540px;height:min(66vh,620px);min-width:0;background:radial-gradient(circle at 50% 40%,#18202a 0%,#12161c 70%)}
 .rel-panel{border-left:1px solid var(--line);padding:16px 16px 20px;overflow:auto;max-height:min(66vh,620px);background:#141920}
 .rel-panel h2{margin:0 0 10px;font-size:1rem}
 .rel-panel .rp-empty{margin:0;color:var(--muted);font-size:.9rem;line-height:1.65}
@@ -74,7 +74,8 @@ table.rel-table a{word-break:break-all}
 .rel-notes .ev-indirect{color:var(--warn);font-weight:700}
 
 @media (max-width:900px){
-  .rel-body{grid-template-columns:1fr}
+  /* minmax(0,1fr): 캔버스가 px 폭을 들고 있어도 화면 폭에 맞춰 줄어들게 한다(회전 시 잘림 방지) */
+  .rel-body{grid-template-columns:minmax(0,1fr)}
   #rel-graph{height:min(58vh,520px);min-height:440px}
   .rel-panel{border-left:0;border-top:1px solid var(--line);max-height:none}
   .rel-fit{margin-left:0}
