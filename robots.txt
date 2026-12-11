@@ -5,6 +5,10 @@
 User-agent: *
 Allow: /
 
+# 개인용 전용 화면(공개 페이지에서 링크하지 않음)
+Disallow: /notes.html
+Disallow: /implementation.html
+
 # AI 크롤러 — 차단
 User-agent: GPTBot
 Disallow: /

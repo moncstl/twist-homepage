@@ -8,6 +8,21 @@
 (() => {
   'use strict';
 
+  /* @private-only:start */
+  /* ── 0) 개발 노트(개인용 전용) 링크 ─────────────────────────
+   * 개인용 빌드(data-build="private")가 아니면 data-private-only 링크와 그 구분자(·)를 지운다.
+   * 공개(상업용) 빌드는 빌드 단계에서 이미 지워지므로 이 코드는 루트·미리보기용 안전장치다. */
+  if (document.documentElement.dataset.build !== 'private') {
+    document.querySelectorAll('a[data-private-only]').forEach((a) => {
+      const prev = a.previousSibling, next = a.nextSibling;
+      const sep = /^\s*[·|]\s*$/;
+      if (prev && prev.nodeType === 3 && sep.test(prev.textContent)) prev.remove();
+      else if (next && next.nodeType === 3 && sep.test(next.textContent)) next.remove();
+      a.remove();
+    });
+  }
+  /* @private-only:end */
+
   const header = document.querySelector('.site-chrome');
   if (!header) return;
 

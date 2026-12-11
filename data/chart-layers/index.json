@@ -1,0 +1,89 @@
+{
+ "generated": "2026-12-11 20:10 KST",
+ "plot": {
+  "width": 1000,
+  "height": 560
+ },
+ "tickers": {
+  "005930": {
+   "marks": [
+    "lead",
+    "diverge",
+    "core"
+   ],
+   "bars": 250,
+   "from": "2025-12-01",
+   "to": "2026-12-08",
+   "files": {
+    "lead": "005930_lead.png",
+    "diverge": "005930_diverge.png",
+    "core": "005930_core.png"
+   },
+   "generated": "2026-12-11"
+  },
+  "000500": {
+   "marks": [
+    "lead",
+    "diverge",
+    "core"
+   ],
+   "bars": 244,
+   "from": "2025-12-09",
+   "to": "2026-12-08",
+   "files": {
+    "lead": "000500_lead.png",
+    "diverge": "000500_diverge.png",
+    "core": "000500_core.png"
+   },
+   "generated": "2026-12-11"
+  },
+  "247540": {
+   "marks": [
+    "lead",
+    "diverge",
+    "core"
+   ],
+   "bars": 250,
+   "from": "2025-12-01",
+   "to": "2026-12-08",
+   "files": {
+    "lead": "247540_lead.png",
+    "diverge": "247540_diverge.png",
+    "core": "247540_core.png"
+   },
+   "generated": "2026-12-11"
+  },
+  "NVDA": {
+   "marks": [
+    "lead",
+    "diverge",
+    "core"
+   ],
+   "bars": 250,
+   "from": "2025-12-10",
+   "to": "2026-12-08",
+   "files": {
+    "lead": "NVDA_lead.png",
+    "diverge": "NVDA_diverge.png",
+    "core": "NVDA_core.png"
+   },
+   "generated": "2026-12-11"
+  },
+  "AAPL": {
+   "marks": [
+    "lead",
+    "diverge",
+    "core"
+   ],
+   "bars": 250,
+   "from": "2025-12-10",
+   "to": "2026-12-08",
+   "files": {
+    "lead": "AAPL_lead.png",
+    "diverge": "AAPL_diverge.png",
+    "core": "AAPL_core.png"
+   },
+   "generated": "2026-12-11"
+  }
+ }
+}
