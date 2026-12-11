@@ -228,6 +228,8 @@ function build() {
   fs.rmSync(path.join(pub, 'vendor'), { recursive: true, force: true });
   licenses(pub);
   writeFile(path.join(pub, '_headers'), HEADERS);
+  // GitHub Pages(브랜치 서빙)에서 Jekyll 전처리를 끄고 산출물을 그대로 내보낸다
+  writeFile(path.join(pub, '.nojekyll'), '');
 
   /* 5) 산출물 기록 */
   const report = {

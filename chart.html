@@ -61,6 +61,9 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 .rg-title{color:var(--muted);font-size:.72rem}
 .rg-state{margin-left:auto;font-weight:700;font-size:.7rem;padding:2px 7px;border-radius:999px;background:#ffffff10}
 .rg-state.up{color:var(--up)} .rg-state.down{color:var(--down)} .rg-state.flat{color:var(--muted)}
+.rg-toggle{display:none;align-items:center;justify-content:center;margin-left:2px;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:.86rem;line-height:1}
+.rg-toggle:hover{background:#ffffff10;color:var(--text)}
+.rg-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .rg-bar{height:4px;border-radius:999px;background:#ffffff14;margin:7px 0 8px;overflow:hidden}
 .rg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fb8ff,#9aa5b1,#ff928e);border-radius:999px;transition:width .3s}
 .rg-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:1px 0}
@@ -96,7 +99,20 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 .modal-links{display:flex;flex-wrap:wrap;gap:8px}
 .modal-links a,.modal-links button{display:inline-flex;align-items:center;border:1px solid #3a434f;border-radius:8px;padding:7px 10px;font-size:.8rem;color:var(--text);text-decoration:none;background:#1c222a;cursor:pointer}
 .modal-links a.primary{border-color:#7fb2ff88;background:#7fb2ff16}
-@media(max-width:640px){.rel-guide{left:8px;top:8px;width:206px;padding:8px 10px;font-size:.68rem}.rg-score{font-size:1.3rem}}
+@media(max-width:640px){
+  .rel-guide{left:8px;top:8px;width:206px;padding:8px 10px;font-size:.68rem}
+  .rg-score{font-size:1.3rem}
+  /* 좁은 화면: 한 줄 요약 칩으로 접고, 누르면 펼친다 */
+  .rel-guide .rg-head{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .rg-toggle{display:inline-flex}
+  .rel-guide.is-collapsed{width:auto;max-width:calc(100% - 16px);padding:2px 5px 2px 9px}
+  .rel-guide.is-collapsed .rg-head{gap:5px;align-items:center;line-height:1.25}
+  .rel-guide.is-collapsed .rg-score{font-size:1rem}
+  .rel-guide.is-collapsed .rg-title{font-size:.63rem}
+  .rel-guide.is-collapsed .rg-state{margin-left:1px;font-size:.6rem;padding:1px 5px}
+  .rel-guide.is-collapsed .rg-toggle{width:18px;height:18px;font-size:.76rem}
+  .rel-guide.is-collapsed .rg-body{display:none}
+}
 </style>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
@@ -158,13 +174,15 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   <img class="mk-img" id="mkimg_core" alt="" decoding="async">
 </div>
 <div id="rg" class="rel-guide" hidden aria-live="polite">
-  <div class="rg-head"><span id="rgScore" class="rg-score">—</span><span class="rg-title">상대강도</span><span id="rgState" class="rg-state flat">—</span></div>
+  <div class="rg-head"><span id="rgScore" class="rg-score">—</span><span class="rg-title">상대강도</span><span id="rgState" class="rg-state flat">—</span><button class="rg-toggle" id="rgToggle" type="button" aria-expanded="true" aria-controls="rgBody" aria-label="상대강도 상세 접기"><span class="rg-caret" aria-hidden="true">▴</span></button></div>
+  <div class="rg-body" id="rgBody">
   <div class="rg-bar"><i id="rgBar"></i></div>
   <div class="rg-row"><span>지수 대비 <em>20일</em></span><b id="rgIdx">—</b></div>
   <div class="rg-row"><span>섹터 대비 <em>20일</em></span><b id="rgSec">—</b></div>
   <div class="sub rg-sub" id="rgSub"></div>
   <div class="rg-meta" id="rgMeta"></div>
   <div class="rg-guide" id="rgGuide"></div>
+  </div>
 </div>
 </div>
 <div class="legend" id="legend"></div>
@@ -693,6 +711,35 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     document.getElementById('rgGuide').textContent = guide;
     box.hidden = false;
   }
+
+  /* ---------- 상대강도 패널 접기(좁은 화면) ---------- */
+  var rgBox = document.getElementById('rg'), rgToggle = document.getElementById('rgToggle'),
+      rgBody = document.getElementById('rgBody'), rgHead = rgBox.querySelector('.rg-head');
+  var rgNarrow = window.matchMedia('(max-width:640px)');
+  function setRgCollapsed(collapsed) {
+    rgBox.classList.toggle('is-collapsed', !!collapsed);
+    rgToggle.setAttribute('aria-expanded', String(!collapsed));
+    rgToggle.setAttribute('aria-label', collapsed ? '상대강도 상세 펼치기' : '상대강도 상세 접기');
+    var caret = rgToggle.querySelector('.rg-caret');
+    if (caret) caret.textContent = collapsed ? '▾' : '▴';
+    if (collapsed) rgBody.setAttribute('aria-hidden', 'true');
+    else rgBody.removeAttribute('aria-hidden');
+  }
+  function rgWanted() { return rgNarrow.matches; }
+  function toggleRg() { setRgCollapsed(!rgBox.classList.contains('is-collapsed')); }
+  rgToggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!rgWanted()) return;
+    toggleRg();
+    if (rgBody.contains(document.activeElement)) rgToggle.focus();
+  });
+  rgHead.addEventListener('click', function (e) {
+    if (!rgWanted() || e.target.closest('#rgToggle')) return;
+    toggleRg();
+  });
+  if (rgNarrow.addEventListener) rgNarrow.addEventListener('change', function () { setRgCollapsed(rgWanted()); });
+  else if (rgNarrow.addListener) rgNarrow.addListener(function () { setRgCollapsed(rgWanted()); });
+  setRgCollapsed(rgWanted());
 
   /* ---------- 팝업·리서치 ---------- */
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
