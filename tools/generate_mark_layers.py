@@ -11,9 +11,11 @@
   → 이미지 높이 0..H
 
 사용:
-    python3 tools/generate_mark_layers.py                 # 기본 표본 종목
-    python3 tools/generate_mark_layers.py 005930 NVDA     # 지정 종목
+    python3 tools/generate_mark_layers.py                 # data/daily/index.json 의 전체 차트 종목
+    python3 tools/generate_mark_layers.py 005930 NVDA     # 지정 종목만(기존 항목은 유지)
 """
+
+# NOTE: 표본 5종목이 아니라 차트 페이지가 제공하는 전 종목을 기본 대상으로 한다.
 from __future__ import annotations
 
 import json
@@ -31,7 +33,21 @@ W, H = 1000, 560          # 레이어 기준 크기(브라우저에서 플롯 �
 S = 3                     # 슈퍼샘플링 배율(안티에일리어싱)
 KST = timezone(timedelta(hours=9))
 
-DEFAULT_TICKERS = ["005930", "000500", "247540", "NVDA", "AAPL"]
+SAMPLE_TICKERS = ["005930", "000500", "247540", "NVDA", "AAPL"]
+
+
+def chart_tickers():
+    """차트 페이지(data/daily/index.json)가 제공하는 전 종목 — 없으면 표본."""
+    manifest = DAILY / "index.json"
+    if manifest.exists():
+        try:
+            meta = json.loads(manifest.read_text(encoding="utf-8"))
+            codes = [c for c in meta if (DAILY / f"{c}.json").exists()]
+            if codes:
+                return codes
+        except json.JSONDecodeError:
+            pass
+    return SAMPLE_TICKERS
 
 # 마크 정의 — 레이어 키, 파일 접미사, 색
 MARKS = {
@@ -144,7 +160,8 @@ def render(mark, rows, hi, lo):
 
 
 def main(argv):
-    tickers = [t for t in argv[1:] if not t.startswith("-")] or DEFAULT_TICKERS
+    explicit = [t for t in argv[1:] if not t.startswith("-")]
+    tickers = explicit or chart_tickers()
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "index.json"
     manifest = {"generated": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
@@ -174,6 +191,12 @@ def main(argv):
             "generated": datetime.now(KST).strftime("%Y-%m-%d"),
         }
         print(t, "→", ", ".join(made))
+
+    # 파일이 없는 옛 항목은 지운다(chart.html 이 없는 PNG 를 찾지 않게)
+    for code in list(manifest["tickers"]):
+        entry = manifest["tickers"][code]
+        if not all((OUT / f).exists() for f in (entry.get("files") or {}).values()):
+            manifest["tickers"].pop(code)
 
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("index:", manifest_path.relative_to(ROOT), "tickers:", len(manifest["tickers"]))
