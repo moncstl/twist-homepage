@@ -25,6 +25,7 @@ const PAGES = [
   ['chart.html', '', null],
   ['news.html', '', null],
   ['heatmap.html', '', null],
+  ['relations.html', '', null],
   ['guide.html', '', '검증'],
   ['glossary/index.html', '../', '리서치'],
   ['reports/index.html', '../', '리서치'],

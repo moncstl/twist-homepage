@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반도체 기업 관계도 — 세상을비틀다</title>
+<meta name="description" content="ASML·TSMC·NVIDIA·삼성전자·SK하이닉스·한미반도체 등 10개 기업의 수주·공급·지분 관계 14건을 1차 자료(공시·연차보고서·공식 보도자료)로 확인해 그린 관계도.">
+<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
+<link rel="stylesheet" href="site-chrome.css?v=1">
+<link rel="stylesheet" href="relations.css?v=1">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--accent:#7fb2ff;--warn:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:26px 0 8px;line-height:1.35}
+.lead{color:var(--muted);margin:0 0 26px}
+h2{font-size:1.2rem;margin:36px 0 10px}
+p{margin:0 0 12px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin:0 0 14px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:6px 0}
+.tag{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:999px;font-size:.76rem;color:var(--muted);vertical-align:middle}
+.tag.ok{color:#8fd6a8;border-color:#2c4a36;background:#101a14}
+.muted{color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:#14181d;border-radius:8px;padding:10px 12px;font-size:.94rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.actions a,.actions button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none;font:inherit;font-size:.94rem;cursor:pointer}
+.actions a:hover{border-color:var(--accent)}
+[hidden]{display:none!important}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
+@media (max-width:560px){.wrap{padding:16px 14px 64px}}
+</style>
+<script defer src="site-chrome.js?v=1"></script>
+<script defer src="vendor/cytoscape.min.js"></script>
+<script defer src="relations.js?v=1"></script>
+</head>
+<body>
+<header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:1120px">
+<div class="sc-inner">
+<a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
+<nav class="sc-nav" aria-label="주 메뉴"><a href="index.html">오늘</a><a href="market-summary.html">시장</a><a href="market-detail.html#view/explore/picks">종목</a><a href="reports/index.html">리서치</a><a href="market-detail.html#view/verify/scorecard">검증</a><a href="market-detail.html#view/my/watch">내 보드</a></nav>
+<div class="sc-tools"><button class="sc-search-btn" type="button" aria-expanded="false" aria-controls="sc-search-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sc-search-word">검색</span></button><span class="sc-basis" title="데이터 기준일"><span class="sc-basis-k">기준</span> <strong data-sc-date>확인 중</strong></span></div>
+</div>
+<div class="sc-panel" id="sc-search-panel" hidden>
+<div class="sc-form" role="search"><input class="sc-input" type="search" name="q" placeholder="종목명·종목코드·초성 검색" aria-label="통합 검색" autocomplete="off"></div>
+<p class="sc-status" data-sc-status aria-live="polite"></p>
+<ul class="sc-results" data-sc-results></ul>
+</div>
+</header>
+<div class="wrap rel-wrap">
+
+<p class="rel-kicker">3단계 · 첫 시안</p>
+<h1>반도체 기업은 서로 무엇을 주고받나</h1>
+<p class="lead rel-lead">ASML·TSMC·NVIDIA·삼성전자·SK하이닉스·한미반도체 등 10개 기업의 <b>수주·공급·지분 관계 14건</b>을 그렸습니다. 추정으로 선을 긋지 않았습니다. 모든 선은 전자공시·연차보고서·공식 보도자료에서 직접 확인한 것만 있고, 선을 누르면 근거 문구와 원문 링크가 열립니다.</p>
+
+<div class="rel-stats" id="rel-stats" aria-label="관계도 요약"></div>
+
+<section class="rel-map" aria-labelledby="rel-map-title">
+<h2 id="rel-map-title" class="muted" style="margin:0;padding:14px 14px 0;font-size:.86rem;font-weight:700;letter-spacing:.04em">관계도 — 선을 누르면 근거가 열립니다</h2>
+<div class="rel-toolbar">
+<div class="rel-filters" id="rel-filters" role="group" aria-label="관계 유형 필터"></div>
+<button class="rel-fit" id="rel-fit" type="button">화면 맞추기</button>
+<p class="rel-hint" id="rel-hint"></p>
+</div>
+<div class="rel-body">
+<div id="rel-graph" role="img" aria-label="반도체 기업 10곳의 납품·공급, 발주·계약, 투자·지분 관계 14건을 그린 관계도. 같은 내용은 아래 표에 있습니다."></div>
+<aside class="rel-panel" id="rel-panel" aria-live="polite" aria-label="관계 상세"></aside>
+</div>
+<p class="rel-fallback" id="rel-fallback" hidden></p>
+</section>
+
+<section class="rel-section" aria-labelledby="rel-table-title">
+<h2 id="rel-table-title">같은 내용을 표로</h2>
+<p class="muted" style="font-size:.9rem">그림을 못 보는 환경에서도 내용과 출처를 확인할 수 있게 같은 원장을 표로 펼쳤습니다. 금액이 적힌 두 건은 공시된 계약금액이고, 나머지는 금액이 공개되지 않았습니다.</p>
+<div class="rel-table-wrap">
+<table class="rel-table">
+<caption class="muted" style="text-align:left;padding:10px 8px;font-size:.84rem">반도체 기업 관계 원장 — 1차 자료 확인본</caption>
+<thead><tr><th scope="col">유형</th><th scope="col">방향</th><th scope="col">품목 · 내용</th><th scope="col">기간</th><th scope="col">금액</th><th scope="col">출처</th><th scope="col">그래프</th></tr></thead>
+<tbody id="rel-table-body"></tbody>
+</table>
+</div>
+</section>
+
+<section class="rel-section" aria-labelledby="rel-method-title">
+<h2 id="rel-method-title">어떻게 확인했나 <span class="tag ok">1차 자료만</span></h2>
+<div class="panel">
+<ul class="rel-notes">
+<li><b>넣은 것</b> — 금융감독원 DART 전자공시, 미국 SEC 10-K·20-F, 각 사 공식 뉴스룸·투자자 보도자료. 원문 링크를 관계마다 1개 이상 달았습니다.</li>
+<li><b>금액</b> — 공시·보도자료에 적힌 값만 적었습니다. 적혀 있지 않으면 '금액 비공개 / 공시 기준'입니다. 비중·매출 추정치는 넣지 않았습니다.</li>
+<li><b>방향</b> — 납품·공급은 공급자 → 수요자, 발주·계약은 발주자 → 수주자, 투자·지분은 투자자 → 피투자자로 통일했습니다.</li>
+<li><b>지분</b> — 2012년 ASML 고객 공동투자 프로그램(CCIP) 계약 시점 기준입니다. TSMC는 2015년, 삼성전자는 2016년 절반에 이어 2023년 4분기에 남은 지분을 모두 팔았습니다(삼성전자 감사보고서, 연합뉴스 2024-02-21 보도). 인텔의 이후 보유 변동은 확인하지 못했습니다.</li>
+<li><b>간접 표시</b> — ASML → SK하이닉스 1건은 공급사 이름을 직접 밝힌 단일 자료가 없어, SK하이닉스의 'EUV 장비 도입' 발표와 ASML의 'EUV 장비 세계 유일 제조사' 기재를 결합했습니다. 화면에 <span class="ev-indirect">간접</span>으로 표시합니다.</li>
+<li><b>하지 않은 것</b> — 개인정보(계좌·잔고·보유종목), 내부 계산식, 출처 없는 전망. 관계의 강도나 매출 비중을 뜻하지 않습니다.</li>
+</ul>
+</div>
+</section>
+
+<section class="rel-section" aria-labelledby="rel-open-title">
+<h2 id="rel-open-title">확인되지 않은 후보</h2>
+<p class="muted" style="font-size:.9rem">뉴스에서 자주 묶이지만, 1차 자료가 관계를 확정해 주지 않아 지도에 넣지 않은 것들입니다.</p>
+<div class="panel"><ul class="rel-notes" id="rel-unverified"></ul></div>
+</section>
+
+<div class="actions">
+<a href="data/company-relations.json">관계 원장(JSON) 보기</a>
+<a href="notes.html">공지 · 개발 노트</a>
+<a href="vision.html">왜 이렇게 만드는지</a>
+</div>
+
+<footer>
+<nav aria-label="사이트 안내"><a href="vision.html">만드는 이유</a><a href="notes.html">공지·개발 노트</a><a href="community.html">커뮤니티</a><a href="ask.html">AI에게 묻기</a><a href="guide.html">보는 법</a><a href="market-briefing.html">마감 시황</a></nav>
+투자 권유가 아닙니다. 관계의 유무와 주가 방향은 다릅니다. 모든 근거는 원문 링크에서 직접 확인하세요.
+</footer>
+</div>
+
+</body>
+</html>
