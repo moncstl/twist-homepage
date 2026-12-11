@@ -1,0 +1,462 @@
+
+<div data-theme="{{theme}}" data-density="{{density}}" style="min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo',system-ui,sans-serif;font-size:14px;line-height:1.45;letter-spacing:-0.005em;transition:background .3s ease,color .3s ease">
+
+<div style="position:relative;border-bottom:1px solid var(--ln);background:var(--pn);transition:background .3s ease">
+  <header class="radar-header" style="max-width:1440px;margin:0 auto;padding:10px 20px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <a href="index.html" aria-label="세상을비틀다 시장 홈" style="display:flex;align-items:center;gap:9px">
+      <span style="width:30px;height:30px;border-radius:9px;background:var(--sel);color:var(--onsel);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M4.5 14.5c4-.5 5.5-5 7.5-5s3.5 4.5 7.5 4"></path></svg></span>
+      <span style="display:flex;flex-direction:column;line-height:1.1"><span style="font-size:15px;font-weight:800;letter-spacing:-.03em">세상을비틀다</span><span class="m" style="font-size:9.5px;letter-spacing:.18em;color:var(--i3)">MARKET RADAR</span></span>
+    </a>
+    <nav class="radar-primary" aria-label="주요 메뉴" style="display:flex;gap:2px;margin-left:8px">
+      <sc-for list="{{navTabs}}" as="t">
+        <button onClick="{{t.pick}}" aria-current="{{t.cur}}" class="hv" style="position:relative;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:{{t.fw}};color:{{t.col}}">{{t.label}}<sc-if value="{{t.badge}}"><span class="m" style="margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--sel);color:var(--onsel);font-size:10.5px">{{t.badgeN}}</span></sc-if><span style="position:absolute;left:10px;right:10px;bottom:-11px;height:2px;border-radius:1px;background:{{t.bar}}"></span></button>
+      </sc-for>
+    </nav>
+    <a class="radar-tree-jump hv" href="#home-tree">전체 메뉴</a>
+    <div class="radar-spacer" style="flex:1 1 8px"></div>
+    <button class="hv radar-search" onClick="{{openPalette}}" aria-label="검색 열기" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;border-radius:9px;border:1px solid var(--ln);min-width:220px;color:var(--i3);font-size:13px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex:1;text-align:left">종목·업종·일정 검색</span>
+    </button>
+    <button class="hv" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" aria-label="데이터 기준 시점과 점검 항목" style="display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:var(--wnf)"></span><span class="m v3-snapshot" title="{{ui.snapshot}}">분석 {{ui.shortSnapshot}}</span><span style="color:var(--i3)">· 점검 {{checkN}}</span></button>
+    <div role="group" aria-label="행 간격" style="display:flex;padding:2px;border-radius:9px;border:1px solid var(--ln)">
+      <sc-for list="{{densBtns}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{t.bg}};color:{{t.col}};transition:background .2s,color .2s">{{t.label}}</button></sc-for>
+    </div>
+    <div role="group" aria-label="테마" style="display:flex;padding:2px;border-radius:9px;border:1px solid var(--ln)">
+      <button aria-pressed="{{thL.on}}" onClick="{{thL.pick}}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{thL.bg}};color:{{thL.col}};transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>라이트</button>
+      <button aria-pressed="{{thG.on}}" onClick="{{thG.pick}}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{thG.bg}};color:{{thG.col}};transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"></path></svg>그레이</button>
+      <button aria-pressed="{{thD.on}}" onClick="{{thD.pick}}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:650;background:{{thD.bg}};color:{{thD.col}};transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>다크</button>
+    </div>
+    <sc-language></sc-language>
+  </header>
+  <sc-if value="{{dataOpen}}">
+    <div role="dialog" aria-label="데이터 기준 시점과 점검 항목" style="position:absolute;right:20px;top:56px;z-index:40;width:min(460px,calc(100vw - 40px));max-height:min(620px,80vh);overflow:auto;background:var(--pn);border:1px solid var(--ln2);border-radius:14px;padding:12px 16px;box-sizing:border-box;box-shadow:0 24px 48px -16px rgba(0,0,0,.35);animation:in .2s ease both">
+      <div style="display:flex;justify-content:space-between;align-items:center"><p style="margin:0;font-size:13.5px;font-weight:750">원 데이터 점검 {{checkN}}건 · 화면 처리 방식</p><button onClick="{{toggleData}}" aria-label="닫기" class="hv" style="width:32px;height:32px;border-radius:8px;display:grid;place-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <sc-for list="{{dataItems}}" as="x"><div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:12.5px"><span style="align-self:start;justify-self:start;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:750;background:{{x.bg}};color:{{x.c}}">{{x.st}}</span><span><span style="font-weight:650">{{x.k}}</span><span style="display:block;color:var(--i2)">{{x.v}}</span></span></div></sc-for>
+    </div>
+  </sc-if>
+</div>
+
+<section id="top" aria-label="주요 시세" style="max-width:1440px;margin:0 auto;padding:12px 20px 0;box-sizing:border-box">
+<nav id="home-tree" class="radar-tree" aria-label="전체 메뉴">
+  <div><strong>시장</strong><a href="market-briefing.html">시황 분석</a><a href="#idx">지수 흐름</a><a href="#sector">섹터 흐름</a><a href="#flow">투자자 수급</a><a href="market-detail.html#view/explore/flow">수급·공매도 상세</a><a href="market-detail.html#view/market/global">글로벌 시장·유동성</a></div>
+  <div><strong>종목·ETF</strong><button onClick="{{openPalette}}">종목·ETF 검색</button><a href="#top5">관찰 종목</a><a href="market-detail.html#view/explore/themes">테마 레이더</a><a href="etf-filings.html">ETF 편입 공시</a><a href="market-detail.html#view/market/sources">기업 공시·뉴스</a></div>
+  <div><strong>경제 일정</strong><a href="#public-us-calendar">발표 달력</a><a href="reports/market-qa.html">경제지표 가이드</a></div>
+  <div><strong>리포트·영상</strong><a href="reports/index.html">우리 리포트</a><a href="glossary/index.html">그림 용어집</a><a href="market-detail.html#view/verify/content">영상 허브</a><a href="source-guide.html">데이터 출처</a><a href="market-detail.html#view/home">시장 홈</a></div>
+</nav>
+  <div class="radar-quotes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px">
+    <sc-for list="{{quotes}}" as="q">
+      <div class="radar-quote-cell" style="display:grid;min-width:0">
+      <button onClick="{{q.pick}}" class="pn hv" aria-pressed="{{q.on}}" style="text-align:left;padding:10px 12px;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:3px 8px;align-items:baseline;border-color:{{q.bd}}">
+        <span style="grid-column:1 / 3;display:flex;justify-content:space-between;gap:6px"><span class="lb" style="min-width:0;white-space:nowrap">{{q.k}}</span><span class="m v3-quote-time" title="{{q.fullAt}}" style="font-size:10.5px;color:var(--i3)">{{q.at}}</span></span>
+        <span class="n" style="font-size:20px;font-weight:650;letter-spacing:-.02em;white-space:nowrap">{{q.v}}</span>
+        <span class="n" style="font-size:13px;font-weight:700;color:{{q.col}};white-space:normal;overflow-wrap:anywhere;text-align:right">{{q.d}}</span>
+        <span class="n" style="grid-column:1 / 3;font-size:11.5px;color:var(--i2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{q.cmp}}</span>
+      </button>
+      <sc-if value="{{q.entity}}"><div class="entity-actions"><a class="entity-action" href="{{q.entity.href}}" aria-label="{{q.entity.aria}}">{{q.entity.text}}</a></div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section aria-label="오늘의 결론" style="max-width:1440px;margin:0 auto;padding:8px 20px 0;box-sizing:border-box">
+  <div class="pn" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));overflow:hidden">
+    <sc-for list="{{concl}}" as="c">
+      <button onClick="{{c.go}}" class="hv" style="display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;text-align:left;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:0 -1px -1px 0">
+        <span style="width:38px;height:38px;border-radius:10px;background:{{c.bg}};color:{{c.fg}};display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg></span>
+        <span style="min-width:0"><span class="lb">{{c.k}}</span><span class="n" style="display:block;font-size:16px;font-weight:750;letter-spacing:-.02em">{{c.v}}</span><span class="n" style="display:block;font-size:12.5px;color:var(--i2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.s}}</span></span>
+      </button>
+    </sc-for>
+  </div>
+</section>
+
+<main style="max-width:1440px;margin:0 auto;padding:8px 20px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+    <section id="idx" class="pn" aria-labelledby="h1" style="flex:8 1 640px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h1" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">01</span>지수 · 2주 흐름과 콜·풋 판정</h2>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div role="group" aria-label="지수" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{idxTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 12px;border-radius:6px;font-size:12.5px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
+          <button aria-pressed="{{rail}}" onClick="{{toggleRail}}" style="display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);font-size:12.5px;font-weight:600;color:var(--i2)"><span style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--i2);display:grid;place-items:center;background:{{railBg}};color:var(--onsel)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>판정 레일</button>
+          <span class="m lb">{{ui.snapshot}}</span>
+        </div>
+      </div>
+<div class="db-index-direction" ref="{{mountIndexDirection}}"><p>확정 지수 자료 확인 중</p></div>
+<sc-if value="{{externalIndex}}"><div class="v3-public-index-provider" style="padding:10px var(--hp,14px);min-width:0"><p class="v3-status" style="margin:5px 0 8px">국내 지수 시세: <sc-for list="{{idxProviders}}" as="provider"><a href="{{provider.url}}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-right:10px;text-decoration:underline">{{provider.name}}</a></sc-for></p><div role="group" aria-label="글로벌 참고 차트" style="padding-top:8px;border-top:1px solid var(--ln)"><p style="margin:1px 0 6px;font-size:12px;font-weight:700;color:var(--i2)">글로벌 참고 차트 · 미국 지수 CFD·달러/엔</p><div ref="{{mountMarketChart}}" data-v3-public-chart="true"></div></div><p class="v3-status" style="margin:4px 0 0">선택한 경우에만 TradingView 외부 위젯을 불러오며, 지연될 수 있습니다. 미국 대형주 지수 CFD는 현물 지수 종가와 다릅니다. <a href="https://www.tradingview.com/symbols/SP-SPX/" target="_blank" rel="noopener noreferrer">S&amp;P 500 현물</a> · <a href="https://www.tradingview.com/symbols/CME_MINI-ES1!/" target="_blank" rel="noopener noreferrer">S&amp;P 500 선물</a> · <a href="https://www.tradingview.com/symbols/CBOE-VIX/" target="_blank" rel="noopener noreferrer">VIX</a> · <a href="https://www.tradingview.com/markets/" target="_blank" rel="noopener noreferrer">위젯이 안 보이면 외부에서 보기</a></p></div></sc-if>
+<sc-if value="{{hasIndexSeries}}">
+      <div style="display:flex;flex-wrap:wrap;gap:14px 32px;padding:14px var(--hp) 0;align-items:flex-start;justify-content:space-between">
+        <div>
+          <p style="margin:0;font-size:13px;font-weight:700">{{ixName}} <span class="m" style="font-weight:500;color:var(--i3)">{{ixEn}}</span></p>
+          <p style="margin:2px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="n" style="font-size:48px;line-height:1.05;font-weight:300;letter-spacing:-.04em">{{ixV1}}<span style="color:var(--i3)">{{ixV2}}</span></span><span class="n" style="font-size:15px;font-weight:700;color:{{ixCol}};padding:3px 9px;border-radius:7px;background:{{ixBg}}">{{ixD}}</span></p>
+        </div>
+        <div class="n" style="display:grid;grid-template-columns:auto auto auto;column-gap:18px;row-gap:5px;font-size:13px;align-items:baseline;padding-top:2px">
+          <span class="lb">비교 기준</span><span class="lb" style="text-align:right">기준값</span><span class="lb" style="text-align:right">현재 대비</span>
+          <sc-for list="{{ixCmp}}" as="r"><span style="color:var(--i2)">{{r.k}}</span><span style="text-align:right">{{r.b}}</span><span style="text-align:right;font-weight:700;color:{{r.col}}">{{r.d}}</span></sc-for>
+        </div>
+      </div>
+      <div style="position:relative;margin:16px 64px 0 var(--hp);flex:1 1 220px;min-height:220px">
+        <sc-for list="{{ticks}}" as="g"><span style="position:absolute;left:0;right:0;top:{{g.t}}%;height:1px;background:var(--ln)"></span><span class="n" style="position:absolute;right:-58px;top:calc({{g.t}}% - 9px);font-size:11.5px;color:var(--i3)">{{g.v}}</span></sc-for>
+        <sc-if value="{{showBand}}"><span style="position:absolute;left:0;right:0;top:{{bandT}}%;height:{{bandH}}%;background:var(--wnb);border-top:1px dashed var(--wnf);border-bottom:1px dashed var(--wnf)"></span><span class="n" style="position:absolute;left:6px;top:calc({{bandT}}% + 3px);font-size:11px;font-weight:650;color:var(--wn)">{{ui.scenarioBand}}</span></sc-if>
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{{chartAria}}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+          <path d="{{solid}}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round"></path>
+          <path d="{{gapPath}}" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--i3);stroke-width:2;stroke-dasharray:4 5;stroke-linejoin:round"></path>
+        </svg>
+        <span class="n" style="position:absolute;left:{{lowL}}%;top:calc({{lowT}}% + 8px);transform:translateX(-50%);font-size:11.5px;font-weight:650;color:var(--dn);white-space:nowrap">{{lowTxt}}</span>
+        <span style="position:absolute;left:{{derL}}%;top:{{derT}}%;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:2px solid var(--i2);background:var(--pn);transform:translate(-50%,-50%)"></span>
+        <span style="position:absolute;left:{{lastL}}%;top:{{lastT}}%;width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--pn)"></span>
+        <div onMouseMove="{{onMove}}" onMouseLeave="{{onLeave}}" style="position:absolute;inset:-8px 0;cursor:crosshair;z-index:3"></div>
+        <sc-if value="{{tipOn}}">
+          <span style="position:absolute;top:-6px;bottom:-6px;left:{{tipL}}%;width:1px;background:var(--ln2);pointer-events:none"></span>
+          <span style="position:absolute;left:{{tipL}}%;top:{{tipT}}%;width:11px;height:11px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--pn);pointer-events:none"></span>
+          <div class="n" style="position:absolute;top:0;{{tipPos}};width:240px;padding:10px 12px;border-radius:10px;background:var(--pn);border:1px solid var(--ln2);box-shadow:0 16px 32px -12px rgba(0,0,0,.35);pointer-events:none;z-index:4;font-size:12.5px">
+            <p class="m" style="margin:0;font-size:11px;color:var(--i3)">{{tipD}}</p>
+            <p style="margin:1px 0 0;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:20px;font-weight:600">{{tipClose}}</span><span style="font-weight:700;color:{{tipCol}}">{{tipChg}}</span></p>
+            <p style="margin:2px 0 0;display:flex;justify-content:space-between;color:var(--i2)"><span>2주 저점 대비</span><span style="font-weight:650">{{tipVsLow}}</span></p>
+            <sc-if value="{{tipHasV}}"><div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--ln)"><p style="margin:0;display:flex;align-items:center;gap:7px;font-weight:700"><span style="display:block;flex:none;{{tipMk}}"></span>{{tipV}}</p><p style="margin:3px 0 0;color:var(--i2)">{{tipS}}</p></div></sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <div style="position:relative;margin:8px 64px 0 var(--hp);height:40px">
+        <sc-for list="{{railMarks}}" as="r">
+          <button aria-label="{{r.aria}}" onMouseEnter="{{r.enter}}" onFocus="{{r.enter}}" onMouseLeave="{{r.leave}}" onBlur="{{r.leave}}" style="position:absolute;left:{{r.l}}%;top:0;width:24px;height:22px;transform:translateX(-50%);display:grid;place-items:center;opacity:{{r.op}};transition:opacity .25s"><span style="display:block;{{r.mk}}"></span></button>
+          <span class="m" style="position:absolute;left:{{r.l}}%;top:24px;transform:translateX({{r.tx}});font-size:10.5px;color:{{r.dc}};white-space:nowrap;pointer-events:none">{{r.d}}</span>
+        </sc-for>
+        <sc-if value="{{noRail}}"><span style="position:absolute;left:0;right:0;top:3px;text-align:center;font-size:11.5px;color:var(--i3)">코스닥은 콜·풋 판정 대상이 아닙니다 · 날짜축만 표시</span></sc-if>
+      </div>
+      <p style="margin:8px 0 0;padding:8px var(--hp);border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--i3)"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:-1px;margin-right:5px"></span>적중</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);vertical-align:-1px;margin-right:5px"></span>부분</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--i3);vertical-align:-1px;margin-right:5px"></span>빗나감</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px dashed var(--wn);vertical-align:-1px;margin-right:5px"></span>전환</span><span><span style="display:inline-block;width:9px;height:2px;background:var(--i3);vertical-align:3px;margin-right:5px"></span>중립</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:2px solid var(--i2);vertical-align:-1px;margin-right:5px"></span>공개 자료에 없는 날짜는 채우지 않음</span></p>
+</sc-if>
+    </section>
+
+    <section id="dir" class="pn" aria-labelledby="h2" style="flex:4 1 380px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h2" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">02</span>방향 · 롱숏 국면</h2>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--up)"><span style="width:22px;height:22px;border-radius:6px;background:var(--upb);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></span>롱 우위(약)</span>
+      </div>
+      <div style="padding:12px var(--hp)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="n" style="font-size:40px;line-height:1;font-weight:300;letter-spacing:-.03em"><span style="color:var(--up)">{{ui.long}}</span><span style="color:var(--i3)"> : </span><span style="color:var(--dn)">{{ui.short}}</span></span><span class="n lb">이벤트 {{ui.directionCount}} · {{ui.directionAt}}</span></div>
+        <div style="position:relative;margin-top:12px">
+          <div style="display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px"><span style="width:{{ui.long}}%;background:var(--up)"></span><span style="width:{{ui.short}}%;background:var(--dn)"></span></div>
+          <span style="position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)"></span>
+        </div>
+        <p class="n" style="margin:8px 0 0;font-size:12.5px;color:var(--i2)">{{ui.previous}}</p>
+      </div>
+      <div style="padding:10px var(--hp) 12px;border-top:1px solid var(--ln)">
+        <p style="margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lb">국면 기록 · 다음 거래일 코스피로 채점</span><span class="n" style="font-size:12px;font-weight:700">{{ui.gaugeScore}}</span></p>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+          <sc-for list="{{gauge}}" as="g">
+            <div role="group" aria-label="{{g.aria}}" style="display:flex;flex-direction:column;gap:4px;padding:7px 6px;border-radius:8px;background:{{g.bg}};border:1px solid {{g.bd}};min-width:0">
+              <span class="m" style="font-size:11px;font-weight:600;line-height:1.25">{{g.d}}<span style="display:block;font-size:10px;font-weight:400;color:var(--i3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{g.w}}</span></span>
+              <span style="display:flex;height:6px;border-radius:2px;overflow:hidden;gap:1px"><span style="width:{{g.l}}%;background:var(--up)"></span><span style="width:{{g.s}}%;background:var(--dn)"></span></span>
+              <span class="n" style="font-size:12px;font-weight:700">{{g.l}}:{{g.s}}</span>
+              <span style="display:flex;align-items:center;gap:4px;min-width:0"><span style="width:16px;height:16px;border-radius:4px;background:{{g.ib}};color:{{g.ic}};display:grid;place-items:center;flex:none"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"></path></svg></span><span class="n" style="font-size:10.5px;font-weight:650;color:{{g.oc}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{g.out}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--i2)">개별 공개 기록 기준 · 미채점 제외</p>
+      </div>
+      <div role="table" aria-label="국면을 만든 지표" style="border-top:1px solid var(--ln)">
+        <div role="row" class="lb" style="display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 54px 22px;gap:8px;padding:6px var(--hp)"><span role="columnheader">국면을 만든 지표</span><span role="columnheader" style="text-align:right">실제</span><span role="columnheader" style="text-align:right">예상</span><span role="columnheader" style="text-align:right">차이</span><span role="columnheader"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">방향</span></span></div>
+        <sc-for list="{{drivers}}" as="r"><div role="row" class="n" style="display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 54px 22px;gap:8px;align-items:center;padding:var(--rp) var(--hp);border-top:1px solid var(--ln);font-size:12.5px"><span role="cell" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}} <span style="color:var(--wn);font-size:10.5px">{{r.imp}}</span></span><span role="cell" style="text-align:right;font-weight:700">{{r.a}}</span><span role="cell" style="text-align:right;color:var(--i2)">{{r.e}}</span><span role="cell" style="text-align:right;font-weight:700">{{r.d}}</span><span role="cell" aria-label="롱" style="width:20px;height:20px;border-radius:5px;background:var(--upb);color:var(--up);display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></span></div></sc-for>
+      </div>
+      <p style="margin:auto 0 0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:12px;color:var(--i2);line-height:1.6">{{ui.sectorDirection}}</p>
+    </section>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+    <section id="risk" class="pn" aria-labelledby="h3" style="flex:1 1 380px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h3" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">03</span>위험 지표</h2>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700"><span style="width:22px;height:22px;border-radius:6px;background:var(--nb);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>{{ui.riskTitle}} · 각 기준 대비</span>
+      </div>
+      <p class="lb" style="margin:0;padding:6px var(--hp) 2px;display:flex;gap:14px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:-1px;margin-right:5px"></span>현재</span><span><span style="display:inline-block;width:2px;height:10px;background:var(--i3);vertical-align:-1px;margin-right:5px"></span>비교 기준</span></p>
+      <sc-for list="{{risk}}" as="r">
+        <div style="padding:var(--rp) var(--hp);border-top:1px solid var(--ln)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:13px;font-weight:650">{{r.k}} <span class="m" style="font-size:10.5px;font-weight:400;color:var(--i3)">{{r.at}}</span></span><span class="n" style="font-size:16px;font-weight:700">{{r.v}}</span></div>
+          <div style="position:relative;height:6px;border-radius:3px;background:var(--wl);margin:8px 0 6px"><span style="position:absolute;top:-4px;bottom:-4px;left:{{r.refP}}%;width:2px;background:var(--i3)"></span><span class="bar" style="position:absolute;top:50%;left:{{r.valP}}%;width:10px;height:10px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--pn)"></span></div>
+          <div class="n" style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--i2)"><span>{{r.cmp}}</span><span style="font-weight:700;color:{{r.dc}}">{{r.d}} · {{r.verdict}}</span></div>
+        </div>
+      </sc-for>
+      <p class="n" style="margin:auto 0 0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:11.5px;line-height:1.55;color:var(--i2)">{{ui.riskNote}}</p>
+    </section>
+
+    <section id="flow" class="pn" aria-labelledby="h4" style="flex:1 1 380px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h4" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">04</span>수급 · {{ui.flowAt}} 투자자별 순매수</h2>
+        <div role="group" aria-label="시장" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{flowTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
+      </div>
+      <p class="lb" style="margin:0;padding:6px var(--hp) 2px;display:flex;flex-wrap:wrap;gap:4px 14px"><span><span style="display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--i2);vertical-align:0;margin-right:5px"></span>{{ui.flowAt}}</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink);vertical-align:0;margin-right:5px"></span>직전 거래일</span><span><span style="display:inline-block;width:0;height:10px;border-left:2px dashed var(--ink);vertical-align:-1px;margin-right:5px"></span>20일 평균</span></p>
+      <sc-for list="{{flowRows}}" as="r">
+        <div style="padding:var(--rp) var(--hp);border-top:1px solid var(--ln)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13px;font-weight:700">{{r.k}} <span style="font-size:11.5px;font-weight:500;color:var(--i3)">{{r.ph}}</span></span><span class="n" style="font-size:15px;font-weight:700;color:{{r.c}}">{{r.v}}</span></div>
+          <div style="position:relative;height:14px;margin:8px 0 6px;background:var(--wl);border-radius:3px">
+            <span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ln2)"></span>
+            <span class="bar" style="position:absolute;top:3px;bottom:3px;{{r.side}};width:{{r.w}}%;border-radius:2px;background:{{r.c}}"></span>
+            <sc-if value="{{r.hasAvg}}"><span class="bar" style="position:absolute;top:-3px;bottom:-3px;left:{{r.avgP}}%;border-left:2px dashed var(--ink)"></span></sc-if>
+            <sc-if value="{{r.hasPrev}}"><span class="bar" style="position:absolute;top:50%;left:{{r.prevP}}%;width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink);background:var(--pn);transform:translate(-50%,-50%)"></span></sc-if>
+          </div>
+          <div class="n" style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--i2)"><span>직전 {{r.p}}</span><span>20일 평균 {{r.a}}</span><span style="font-weight:700;color:{{r.dc}}">직전 대비 {{r.dd}}</span></div>
+        </div>
+      </sc-for>
+      <div style="padding:var(--rp) var(--hp);border-top:1px solid var(--ln)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13px;font-weight:700">상승 종목 비율</span><span class="n" style="font-size:15px;font-weight:700">{{brV}}</span></div>
+        <div style="position:relative;height:10px;margin:8px 0 6px;background:var(--wl);border-radius:3px"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{brW}}%;border-radius:3px;background:var(--up)"></span><span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)"></span></div>
+        <div class="n" style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--i2)"><span>{{brN}}</span><span style="font-weight:700;color:var(--up)">기준 50% 대비 {{brD}}</span></div>
+      </div>
+      <p class="n" style="margin:auto 0 0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:12px;color:var(--i2)">{{flowSum}}</p>
+    </section>
+
+    <section id="events" class="pn" aria-labelledby="h5" style="flex:1 1 380px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h5" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">05</span>다음 변수 · 경제 일정</h2>
+        <span class="m lb">발표 시각 KST</span>
+      </div>
+      <sc-for list="{{evs}}" as="e">
+        <div style="display:grid;grid-template-columns:62px minmax(0,1fr) 86px 40px;gap:10px;align-items:center;padding:var(--rp) var(--hp);border-bottom:1px solid var(--ln);background:{{e.bg0}}">
+          <span class="n" style="font-size:12px;line-height:1.35"><span style="display:block;font-weight:650">{{e.d}}</span><span class="m" style="color:var(--i3)">{{e.t}}</span></span>
+          <span style="min-width:0;display:flex;flex-direction:column;gap:4px">
+            <span style="display:flex;align-items:center;gap:6px;min-width:0"><sc-if value="{{e.next}}"><span style="display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px 1px 4px;border-radius:6px;background:var(--wnb);color:var(--wn);font-size:10.5px;font-weight:750"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"></path></svg>다음</span></sc-if><span style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.name}}</span><span style="font-size:10.5px;color:var(--wn);white-space:nowrap">{{e.imp}}</span></span>
+            <sc-if value="{{e.hasCons}}"><span style="display:block;position:relative;height:6px;border-radius:3px;background:var(--wl)"><span style="position:absolute;top:0;bottom:0;left:{{e.cl}}%;width:{{e.cw}}%;border-radius:3px;background:var(--ln2)"></span><sc-if value="{{e.hasMid}}"><span style="position:absolute;top:-3px;bottom:-3px;left:{{e.cc}}%;width:2px;background:var(--ink)"></span></sc-if></span></sc-if>
+            <sc-if value="{{e.hasNote}}"><span class="n" style="font-size:11.5px;color:var(--i2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.note}}</span></sc-if>
+          </span>
+          <span class="m" style="text-align:right;font-size:12px;font-weight:{{e.rw}};color:{{e.rc}};white-space:nowrap">{{e.rel}}</span>
+          <button onClick="{{e.toggle}}" aria-label="{{e.aria}}" aria-pressed="{{e.added}}" style="width:40px;height:40px;border-radius:9px;border:1px solid {{e.bd}};background:{{e.bg}};color:{{e.fg}};display:grid;place-items:center;transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.icon}}"></path></svg></button>
+        </div>
+      </sc-for>
+      <p style="margin:auto 0 0;padding:9px var(--hp);font-size:11.5px;color:var(--i3)">막대 = 예상 범위 · 세로선 = 컨센서스 · 모래시계 = 다음 발표 · + 는 내 보드 일정에 담기</p>
+    </section>
+  </div>
+
+  <section id="story" class="pn" aria-labelledby="h9" style="flex:8 1 640px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h9" style="margin:0;font-size:14px;font-weight:750">시장 해설 · {{ui.storyCount}}건</h2>
+        <span class="lb">{{ui.storyAt}} · 누르면 근거 보기</span>
+      </div>
+      <sc-for list="{{stories}}" as="r">
+        <div style="border-bottom:1px solid var(--ln)">
+          <button class="hv" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="display:grid;grid-template-columns:34px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;padding:12px var(--hp);text-align:left">
+            <span style="width:34px;height:34px;border-radius:9px;background:var(--nb);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+            <span style="min-width:0"><span style="display:flex;gap:8px;align-items:baseline;min-width:0"><span class="lb">{{r.kind}}</span><span style="font-size:14.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.title}}</span></span><span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><sc-for list="{{r.chips}}" as="c"><span class="n" style="padding:3px 8px;border-radius:6px;background:var(--wl);font-size:12px"><span style="color:var(--i2)">{{c.k}}</span> <b style="color:{{c.col}}">{{c.v}}</b><span style="color:var(--i3)">{{c.vs}}</span></span></sc-for></span></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="color:var(--i3);transform:{{r.chev}};transition:transform .25s"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{r.open}}">
+            <ol style="list-style:none;margin:0;padding:0 var(--hp) 14px 62px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px;animation:in .25s ease both">
+              <sc-for list="{{r.nodes}}" as="nd"><li style="padding:8px 10px;border-radius:8px;border:1px {{nd.bs}} {{nd.bc}};font-size:12.5px;line-height:1.5"><span style="display:flex;justify-content:space-between" class="lb"><span>{{nd.k}}</span><span style="color:{{nd.tc}}">{{nd.tag}}</span></span>{{nd.txt}}</li></sc-for>
+            </ol>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+<section id="sector" class="pn" aria-labelledby="h7" style="flex:6 1 560px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h7" style="margin:0;font-size:14px;font-weight:750">섹터 흐름</h2>
+        <div style="display:flex;gap:10px;align-items:center"><span class="lb">{{secAt}}</span><div role="tablist" aria-label="섹터 보기" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{secTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div></div>
+      </div>
+      <div style="overflow-x:auto"><div style="min-width:620px">
+      <div class="lb" style="display:grid;grid-template-columns:minmax(0,1.3fr) 64px 72px minmax(0,1.4fr) 56px 112px;gap:10px;padding:7px var(--hp)"><span>업종 · 대장주</span><span style="text-align:right">등락</span><span style="text-align:right">시장 대비</span><span>거래대금 · 평소 대비</span><span style="text-align:right">상승 비율</span><span>상태</span></div>
+      <sc-for list="{{secRows}}" as="r">
+        <div style="display:grid;grid-template-columns:minmax(0,1.3fr) 64px 72px minmax(0,1.4fr) 56px 112px;gap:10px;align-items:center;padding:var(--rp) var(--hp);border-top:1px solid var(--ln)">
+          <span style="min-width:0"><span style="display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><sc-if value="{{r.sectorHref}}"><a href="{{r.sectorHref}}" aria-label="{{r.entity.aria}}">{{r.name}}</a></sc-if><sc-if value="{{r.noSectorHref}}">{{r.name}}</sc-if></span><span class="n" style="display:block;font-size:11.5px;color:var(--i3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.sub}}</span><sc-if value="{{r.entity}}"><a class="entity-action" href="{{r.entity.href}}" aria-label="{{r.entity.aria}}">{{r.entity.text}}</a></sc-if></span>
+          <span class="n" style="text-align:right;font-size:13px;font-weight:700;color:var(--up)">{{r.pctT}}</span>
+          <span class="n" style="text-align:right;font-size:12.5px;font-weight:700;color:{{r.vsCol}}">{{r.vsT}}</span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="position:relative;flex:1;height:10px;border-radius:3px;background:var(--wl)"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{r.xW}}%;border-radius:3px;background:{{r.xC}}"></span><span style="position:absolute;left:{{r.baseP}}%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></span></span><span class="n" style="font-size:12.5px;font-weight:700;width:42px;text-align:right">{{r.xT}}</span></span>
+          <span class="n" style="text-align:right;font-size:12.5px;color:var(--i2)">{{r.brT}}</span>
+          <span style="display:flex;align-items:center;gap:6px;min-width:0"><span style="width:22px;height:22px;border-radius:6px;background:{{r.aBg}};color:{{r.aFg}};display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.aIcon}}"></path></svg></span><span style="font-size:12px;font-weight:700;color:{{r.aCol}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.st}}</span></span>
+        </div>
+      </sc-for>
+      </div></div>
+      <p style="margin:auto 0 0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:11.5px;line-height:1.55;color:var(--i3)">{{secNote}}</p>
+    </section>
+<section id="top5" class="pn" aria-labelledby="h6">
+    <div class="hd">
+      <h2 id="h6" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">06</span>관찰 종목 TOP 5 · 코스피100</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="lb">{{ui.picksAt}} 산출 · 규칙 계산값 · 매수 권유 아님</span>
+        <div role="group" aria-label="정렬" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{sortTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <div class="radar-ranking" style="min-width:1080px">
+        <div class="lb radar-ranking-head" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;padding-right:var(--hp)">
+          <div style="display:grid;grid-template-columns:24px minmax(0,1.05fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 96px 86px 136px;column-gap:14px;align-items:end;padding:8px 0 8px var(--hp)">
+            <span>#</span><span>종목</span><span style="text-align:right">현재가 · 등락</span><span>가격 위치 · 손절 ─ 진입대 ─ 목표</span><span style="text-align:center">현재가 → 손절 ↔ 현재가 → 목표</span><span style="text-align:right">손익비 · 현재가</span><span style="text-align:right">1차 진입가까지</span><span>액션</span>
+          </div>
+          <span></span>
+        </div>
+        <sc-for list="{{rows}}" as="r">
+          <div style="border-top:1px solid var(--ln);background:{{r.rowBg}}">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;padding-right:var(--hp)">
+              <button class="hv radar-ranking-row" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="display:grid;grid-template-columns:24px minmax(0,1.05fr) 112px minmax(0,1.5fr) minmax(0,1.35fr) 96px 86px 136px;column-gap:14px;align-items:center;padding:var(--rp) 0 var(--rp) var(--hp);text-align:left;width:100%">
+                <span class="n" style="font-size:12px;color:var(--i3)">{{r.rank}}</span>
+                <span style="min-width:0"><span style="display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:750"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex:none;color:var(--i3);transform:{{r.chev}};transition:transform .25s"><path d="m6 9 6 6 6-6"></path></svg></span><span class="m" style="font-size:10.5px;color:var(--i3)">{{r.sec}} · {{r.code}} · 점수 {{r.score}}</span></span>
+                <span class="n" style="text-align:right"><span style="display:block;font-size:14.5px;font-weight:650">{{r.pxT}}</span><span style="font-size:12px;font-weight:700;color:{{r.chgCol}}">{{r.chgT}}</span></span>
+                <span style="display:flex;flex-direction:column;gap:5px">
+                  <span style="display:block;position:relative;height:8px;border-radius:4px;background:var(--wl)"><span class="bar" style="position:absolute;top:0;bottom:0;left:{{r.e2p}}%;width:{{r.ezw}}%;border-radius:3px;background:var(--ln2)"></span><span class="bar" style="position:absolute;top:-4px;bottom:-4px;left:{{r.pxp}}%;width:2px;background:var(--ink)"></span></span>
+                  <span class="n" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--i3)"><span>{{r.stT}}</span><span>{{r.eT}}</span><span>{{r.tgT}}</span></span>
+                </span>
+                <span class="n" style="display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 46px;align-items:center;gap:4px;font-size:12px;font-weight:700">
+                  <span style="text-align:right;color:var(--dn)">{{r.dnT}}</span>
+                  <span style="display:block;height:10px;position:relative"><span class="bar" style="position:absolute;right:0;top:0;bottom:0;width:{{r.dnW}}%;border-radius:2px 0 0 2px;background:var(--dn)"></span></span>
+                  <span style="display:block;height:10px;position:relative;border-left:1px solid var(--ink)"><span class="bar" style="position:absolute;left:0;top:0;bottom:0;width:{{r.upW}}%;border-radius:0 2px 2px 0;background:var(--up)"></span></span>
+                  <span style="color:var(--up)">{{r.upT}}</span>
+                </span>
+                <span class="n" style="text-align:right"><span style="display:block;font-size:15px;font-weight:750;color:{{r.nowCol}}">{{r.nowT}}</span><span style="font-size:11px;color:var(--i3)">진입 시 <b style="color:{{r.rrCol}}">{{r.rrT}}</b></span></span>
+                <span class="n" style="text-align:right;font-size:12.5px;font-weight:650;color:var(--i2)">{{r.toE}}</span>
+                <span style="display:flex;align-items:center;gap:7px"><span style="width:26px;height:26px;border-radius:7px;background:{{r.aBg}};color:{{r.aFg}};display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.aIcon}}"></path></svg></span><span style="font-size:12.5px;font-weight:700;color:{{r.aCol}};white-space:nowrap">{{r.grade}}</span></span>
+              </button>
+              <button onClick="{{r.star}}" aria-label="{{r.starAria}}" aria-pressed="{{r.starred}}" style="width:40px;height:40px;border-radius:9px;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="fill:{{r.starFill}};stroke:{{r.starStroke}};transition:fill .2s"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
+            </div>
+            <sc-if value="{{r.entity}}"><div class="entity-actions"><a class="entity-action" href="{{r.entity.href}}" aria-label="{{r.entity.aria}}">{{r.entity.text}}</a></div></sc-if>
+            <sc-if value="{{r.hasStockLinks}}"><nav class="v3-public-stock-links" aria-label="{{r.name}} 외부 시세" style="display:flex;flex-wrap:wrap;gap:6px;padding:0 var(--hp) 10px 54px"><sc-for list="{{r.stockLinks}}" as="source"><a class="v3-chart-link" style="margin:0" href="{{source.url}}" target="_blank" rel="noopener noreferrer">{{source.name}}</a></sc-for></nav></sc-if>
+            <sc-if value="{{r.open}}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px;padding:2px var(--hp) 14px 54px;animation:in .25s ease both">
+                <div style="padding:10px 12px;border-radius:10px;background:var(--wl)"><p class="lb" style="margin:0 0 6px">진입 계획 · 현재가 대비</p><sc-for list="{{r.plan}}" as="x"><p class="n" style="margin:0 0 4px;display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--i2)">{{x.k}}</span><span><b>{{x.v}}</b> <span style="font-weight:700;color:{{x.dc}}">{{x.d}}</span></span></p></sc-for></div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--wl)"><p class="lb" style="margin:0 0 6px">근거</p><sc-for list="{{r.rs}}" as="x"><p style="margin:0 0 5px;font-size:12.5px;line-height:1.5">{{x}}</p></sc-for></div>
+                <div style="padding:10px 12px;border-radius:10px;background:var(--wl)"><p class="lb" style="margin:0 0 6px">지표</p><sc-for list="{{r.ind}}" as="x"><p class="n" style="margin:0 0 4px;display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--i2)">{{x.k}}</span><b>{{x.v}}</b></p></sc-for></div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <p style="margin:0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:11.5px;color:var(--i3)">손익비 · 현재가 = 현재가에서 목표까지 ÷ 손절까지 · 진입 시 = 1차 진입가 기준(원 데이터) · 5종목 모두 1차 진입가보다 위에 있어, 지금 사면 계획보다 손익비가 낮아집니다</p>
+  </section>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+
+    <section id="relay" class="pn" aria-labelledby="h10" style="flex:4 1 380px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h10" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">10</span>글로벌 릴레이 · {{ui.relayAt}}</h2>
+        <span style="font-size:12.5px;font-weight:700;color:var(--wn)">{{ui.relayState}}</span>
+      </div>
+      <sc-for list="{{relay}}" as="r">
+        <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:var(--rp) var(--hp);border-bottom:1px solid var(--ln)">
+          <span><span style="display:block;font-size:13px;font-weight:700">{{r.k}}</span><span style="font-size:11px;color:var(--i3)">{{r.st}}</span></span>
+          <span style="display:block;position:relative;height:10px;background:var(--wl);border-radius:3px"><span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ln2)"></span><span style="position:absolute;top:0;bottom:0;{{r.side}};width:{{r.w}}%;border-radius:2px;background:{{r.c}}"></span></span>
+          <span class="n" style="text-align:right;font-size:13px;font-weight:700;color:{{r.c}}">{{r.v}}</span>
+        </div>
+      </sc-for>
+      <div style="padding:12px var(--hp);display:flex;flex-direction:column;gap:10px;margin-top:auto;border-top:1px solid var(--ln)">
+        <p style="margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:13.5px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">11</span>익일 예측 · {{ui.voteName}}</span><span class="n lb">{{ui.votePrice}}</span></p>
+        <p style="margin:0;font-size:13px;color:var(--i2)">{{ui.voteQuestion}}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button onClick="{{voteLong}}" aria-pressed="{{lOn}}" style="display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:9px;border:1px solid {{lBd}};background:{{lBg}};color:{{lCol}};font-size:14px;font-weight:800;transition:background .2s,color .2s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>롱 · 오른다</button>
+          <button onClick="{{voteShort}}" aria-pressed="{{sOn}}" style="display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:9px;border:1px solid {{sBd}};background:{{sBg}};color:{{sCol}};font-size:14px;font-weight:800;transition:background .2s,color .2s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"></path></svg>숏 · 내린다</button>
+        </div>
+        <p class="n" style="margin:0;font-size:12px;color:var(--i2)">{{voteNote}}</p>
+      </div>
+    </section>
+  </div>
+<sc-if value="{{verifyVisible}}"><section id="verify" class="pn" aria-labelledby="h8" style="flex:6 1 560px;display:flex;flex-direction:column">
+      <div class="hd">
+        <h2 id="h8" style="margin:0;font-size:14px;font-weight:750">검증 · 성적표</h2>
+        <div role="tablist" aria-label="성적표 종류" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{scoreTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
+      </div>
+      <sc-if value="{{isPicks}}">
+        <div style="animation:in .25s ease both">
+          <div class="n" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)">
+            <div style="padding:10px var(--hp)"><span class="lb">방향 적중</span><span style="display:block;font-size:22px;font-weight:650">{{ui.hitRate}}</span><span style="font-size:11.5px;color:var(--i2)">{{ui.hitNote}}</span></div>
+            <div style="padding:10px var(--hp);border-left:1px solid var(--ln)"><span class="lb">평균 수익 vs 코스피</span><span style="display:block;font-size:22px;font-weight:650;color:var(--up)">{{ui.avgReturn}}</span><span style="font-size:11.5px;color:var(--i2)">코스피 {{ui.bench}}</span></div>
+            <div style="padding:10px var(--hp);border-left:1px solid var(--ln)"><span class="lb">초과 수익</span><span style="display:block;font-size:22px;font-weight:650">{{ui.excess}}</span><span style="font-size:11.5px;color:var(--i2)">{{ui.picksScoreAt}}</span></div>
+            <div style="padding:10px var(--hp);border-left:1px solid var(--ln)"><span class="lb">손익비</span><span style="display:block;font-size:22px;font-weight:650">{{ui.riskReward}}</span><span style="font-size:11.5px;color:var(--i2)">{{ui.rrNote}}</span></div>
+          </div>
+          <div style="padding:12px var(--hp) 4px">
+            <p class="lb" style="margin:0 0 8px;display:flex;gap:14px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink);vertical-align:-1px;margin-right:5px"></span>전략 평균</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ln2);vertical-align:-1px;margin-right:5px"></span>코스피 같은 날</span></p>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch">
+              <sc-for list="{{days}}" as="x">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                  <div style="position:relative;width:100%;height:130px">
+                    <span style="position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ln2)"></span>
+                    <span class="bar" style="position:absolute;left:calc(50% - 21px);width:18px;{{x.aPos}};border-radius:2px;background:var(--ink)"></span>
+                    <span class="bar" style="position:absolute;left:calc(50% + 3px);width:18px;{{x.bPos}};border-radius:2px;background:var(--ln2)"></span>
+                  </div>
+                  <span class="n" style="font-size:11.5px;font-weight:700;color:{{x.ac}}">{{x.aT}}</span>
+                  <span class="n" style="font-size:11px;color:var(--i3)">{{x.bT}}</span>
+                  <span class="m" style="font-size:11px;color:var(--i2)">{{x.d}} {{x.hitT}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <p style="margin:0;padding:9px var(--hp);border-top:1px solid var(--ln);font-size:11.5px;color:var(--i3)">{{ui.hitNote}}</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{isMacro}}">
+        <div style="animation:in .25s ease both">
+          <p class="n" style="margin:0;padding:10px var(--hp);display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--ln)"><span style="font-size:22px;font-weight:650">{{ui.macroCount}}</span><span style="font-size:12.5px;color:var(--i2)">발표값이 예상 범위 안</span></p>
+          <sc-for list="{{macroRows}}" as="x">
+            <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 96px;gap:12px;align-items:center;padding:var(--rp) var(--hp);border-bottom:1px solid var(--ln)">
+              <span><span style="display:block;font-size:13px;font-weight:650">{{x.n}}</span><span class="m" style="font-size:10.5px;color:var(--i3)">{{x.d}} · 예상 {{x.rt}}</span></span>
+              <span style="display:block;position:relative;height:8px;border-radius:4px;background:var(--wl)"><span style="position:absolute;top:0;bottom:0;left:{{x.bl}}%;width:{{x.bw}}%;border-radius:4px;background:var(--ln2)"></span><span style="position:absolute;top:50%;left:{{x.ap}}%;width:11px;height:11px;border-radius:50%;background:{{x.dotBg}};border:2px solid var(--ink);box-sizing:border-box;transform:translate(-50%,-50%)"></span></span>
+              <span class="n" style="text-align:right;font-size:12.5px"><b>{{x.at}}</b> <span style="font-weight:700;color:{{x.mCol}}">{{x.mark}}</span></span>
+            </div>
+          </sc-for>
+          <p style="margin:0;padding:9px var(--hp);font-size:11.5px;color:var(--i3)">막대 = 예상 범위 · 점 = 실제 발표값 (채운 점 = 범위 안)</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{isCalls}}">
+        <div style="animation:in .25s ease both">
+          <p class="n" style="margin:0;padding:10px var(--hp);display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--ln)"><span style="font-size:22px;font-weight:650">{{ui.callCount}}</span><span style="font-size:12.5px;color:var(--i2)">공개 판정 기록 기준</span></p>
+          <sc-for list="{{callRows}}" as="x">
+            <div class="n" style="display:grid;grid-template-columns:52px 16px minmax(0,1fr) auto;gap:10px;align-items:center;padding:var(--rp) var(--hp);border-bottom:1px solid var(--ln);font-size:12.5px"><span class="m" style="color:var(--i2)">{{x.d}}</span><span style="display:block;{{x.mk}}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{x.v}}</span><span style="font-weight:700;color:{{x.cc}}">{{x.c}}</span></div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section></sc-if>
+</main>
+
+<footer style="border-top:1px solid var(--ln);background:var(--pn);transition:background .3s ease">
+  <div style="max-width:1440px;margin:0 auto;padding:18px 20px 28px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 32px">
+    <div>
+      <p class="lb" style="margin:0 0 6px">12 영상 · 분석 (최근 6)</p>
+      <sc-for list="{{hub}}" as="v"><a href="{{v.href}}" class="hv" style="display:grid;grid-template-columns:50px minmax(0,1fr) 42px;gap:8px;padding:5px 4px;border-radius:6px;font-size:12.5px"><span class="m" style="color:var(--i3)">{{v.k}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{v.t}}</span><span class="m" style="color:var(--i3);text-align:right">{{v.d}}</span></a></sc-for>
+    </div>
+    <div>
+      <p class="lb" style="margin:0 0 6px">투자 유의</p>
+      <p style="margin:0;font-size:12.5px;line-height:1.7;color:var(--i2)">모든 수치와 시나리오는 공개 정보를 정리한 정보·해설이며 특정 종목의 매수·매도를 권유하지 않습니다. 가격·지표는 기준 시점 이후 달라질 수 있고, 과거 적중이 미래 수익을 보장하지 않습니다. 개인 계좌 정보는 다루지 않습니다.</p>
+      <p class="m" style="margin:10px 0 0;font-size:11px;color:var(--i3)">© 2026 세상을비틀다 · MARKET RADAR · 트레이딩 데스크 시안</p>
+    </div>
+    <div>
+      <p class="lb" style="margin:0 0 6px">데이터 기준 시점</p>
+      <div class="n" style="display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:4px;font-size:12.5px"><span style="color:var(--i2)">국내 지수</span><span>{{ui.snapshot}}</span><span style="color:var(--i2)">롱·숏 국면</span><span>{{ui.directionAt}}</span><span style="color:var(--i2)">관찰 TOP 5</span><span>{{ui.picksAt}}</span><span style="color:var(--i2)">VIX</span><span>{{ui.vixAt}}</span><span style="color:var(--i2)">섹터 · 수급</span><span>{{ui.flowAt}}</span><span style="color:var(--i2)">빚투 · 하이일드</span><span>{{ui.creditAt}}</span></div>
+    </div>
+  </div>
+</footer>
+
+<sc-if value="{{palette}}">
+  <div style="position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 0">
+    <button aria-label="검색 닫기" onClick="{{closePalette}}" style="position:absolute;inset:0;background:var(--scrim);cursor:default;animation:fade .2s ease both"></button>
+    <div role="dialog" aria-label="검색" style="position:relative;width:min(600px,100%);border-radius:14px;background:var(--pn);border:1px solid var(--ln2);box-shadow:0 30px 70px -20px rgba(0,0,0,.45);overflow:hidden;animation:in .2s ease both">
+      <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색어</span><input ref="{{setInput}}" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onKey}}" placeholder="종목 · 업종 · 테마 · 일정 — 예: 반도체, HD현대, ISM" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--ink)"></label><button class="radar-close-search hv" onClick="{{closePalette}}" aria-label="검색 창 닫기">닫기</button>
+      <div style="max-height:min(420px,60vh);overflow:auto;padding:6px">
+        <sc-for list="{{results}}" as="x">
+          <sc-if value="{{x.head}}"><p class="lb" style="margin:8px 10px 3px">{{x.g}}</p></sc-if>
+          <sc-if value="{{x.entity}}"><div class="entity-actions"><span>{{x.label}} · {{x.sub}}</span><a class="entity-action" href="{{x.entity.href}}" aria-label="{{x.entity.aria}}">{{x.entity.text}}</a></div></sc-if>
+          <sc-if value="{{x.local}}"><button class="hv" onClick="{{x.pick}}" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;text-align:left"><span style="font-size:14px;font-weight:650">{{x.label}}</span><span class="n" style="font-size:12px;font-weight:650;color:{{x.subCol}}">{{x.sub}}</span></button></sc-if>
+        </sc-for>
+        <sc-if value="{{noResults}}"><p style="margin:0;padding:18px 10px;color:var(--i2);font-size:13.5px">‘{{q}}’와 맞는 항목이 없습니다.</p></sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{boardOpen}}">
+  <div style="position:fixed;inset:0;z-index:55">
+    <button aria-label="내 보드 닫기" onClick="{{closeBoard}}" style="position:absolute;inset:0;background:var(--scrim);cursor:default;animation:fade .2s ease both"></button>
+    <aside aria-label="내 보드" style="position:absolute;top:10px;right:10px;bottom:10px;width:min(380px,calc(100vw - 20px));background:var(--pn);border:1px solid var(--ln2);border-radius:14px;padding:16px;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:14px;animation:slide .3s cubic-bezier(.2,.9,.3,1) both">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:18px;font-weight:800">내 보드</h2><button onClick="{{closeBoard}}" aria-label="닫기" class="hv" style="width:40px;height:40px;border-radius:9px;border:1px solid var(--ln);display:grid;place-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <p style="margin:0;font-size:12px;color:var(--i2)">이 브라우저에만 저장 · 계좌 정보는 다루지 않습니다</p>
+      <sc-if value="{{boardEmpty}}"><p style="margin:0;padding:18px;border-radius:10px;border:1px dashed var(--ln2);text-align:center;font-size:13px;color:var(--i2);line-height:1.6">TOP 5의 별, 경제 일정의 +, 예측 투표가 여기에 모입니다.</p></sc-if>
+      <sc-if value="{{hasStars}}"><div><p class="lb" style="margin:0 0 4px">관심 종목 · 현재가 기준</p><sc-for list="{{boardStars}}" as="x"><div class="n" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);font-size:13px"><span><b>{{x.name}}</b> <span style="color:var(--i3)">{{x.sec}}</span></span><span>{{x.px}} <b style="color:{{x.cc}}">{{x.chg}}</b></span><span style="color:var(--i2)">{{x.rr}}</span></div></sc-for></div></sc-if>
+      <sc-if value="{{hasEvs}}"><div><p class="lb" style="margin:0 0 4px">내 일정</p><sc-for list="{{boardEvs}}" as="x"><div class="n" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln);font-size:13px"><span><b>{{x.name}}</b> <span style="color:var(--i3)">{{x.when}}</span></span><span class="m" style="color:var(--wn);font-weight:700">{{x.rel}}</span></div></sc-for></div></sc-if>
+      <sc-if value="{{voted}}"><p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--wl);font-size:13px"><b>예측</b> {{ui.voteName}} · {{myVote}}</p></sc-if>
+    </aside>
+  </div>
+</sc-if>
+
+<sc-if value="{{toastOn}}">
+  <div role="status" style="position:fixed;left:0;right:0;bottom:24px;z-index:70;display:flex;justify-content:center;pointer-events:none"><span style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:var(--sel);color:var(--onsel);font-size:13px;font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);animation:in .25s ease both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{toastMsg}}</span></div>
+</sc-if>
+</div>

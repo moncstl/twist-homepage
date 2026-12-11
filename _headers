@@ -1,0 +1,20 @@
+# Cloudflare Pages 응답 헤더 — 상업용(공개) 산출물
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  ! Server
+  ! X-Powered-By
+  ! X-AspNet-Version
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/chart-layers/*
+  Cache-Control: public, max-age=3600
+
+/data/*
+  Cache-Control: public, max-age=600

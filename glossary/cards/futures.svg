@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">선물 · 월물</title><desc id="desc">같은 지수를 따르는 12월물과 3월물 계약이 서로 다른 만기 달에 정산되는 그림.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">선물 · 월물</text>
+<text x="102" y="158" fill="#31547a" font-size="26" font-weight="700" text-anchor="middle">같은 지수</text>
+<circle cx="100" cy="204" r="11" fill="#31547a"/>
+<path d="M110 204 L216 204" stroke="#31547a" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M216 204 L216 288" stroke="#31547a" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M219 204 L443 204" stroke="#087d6b" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M443 204 L429 212" stroke="#087d6b" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M443 204 L429 196" stroke="#087d6b" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M219 288 L530 288" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M530 288 L516 296" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M530 288 L516 280" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<rect x="455" y="170" width="197" height="65" rx="14" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<text x="553" y="214" fill="#087d6b" font-size="33" font-weight="700" text-anchor="middle">12월물</text>
+<rect x="543" y="255" width="197" height="65" rx="14" fill="#e8eff7" stroke="#d3dfe8" stroke-width="2"/>
+<text x="640" y="300" fill="#31547a" font-size="33" font-weight="700" text-anchor="middle">3월물</text>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">같은 지수라도 만기 달이 다르면 다른 계약입니다.</text>
+</svg>

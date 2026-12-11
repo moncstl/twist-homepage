@@ -1,0 +1,45 @@
+{
+  "schema": "company-relations-disclosure-candidates/v1",
+  "generated_at": "2026-12-11T21:55:09+09:00",
+  "ledger": {
+    "path": "data/company-relations.json",
+    "checked_on": "2026-12-11",
+    "as_of": "2026-12-11"
+  },
+  "window": {
+    "from": "2026-12-11",
+    "to": "2026-12-11"
+  },
+  "sources": {
+    "sec": {
+      "status": "ok",
+      "issuers": {
+        "asml": "0000937966",
+        "tsmc": "0001046179",
+        "nvidia": "0001045810",
+        "amd": "0000002488",
+        "broadcom": "0001730168",
+        "micron": "0000723125",
+        "intel": "0000050863"
+      },
+      "errors": []
+    },
+    "dart": {
+      "status": "unavailable",
+      "issuers": {
+        "samsung": "00126380",
+        "skhynix": "00164779",
+        "hanmi": "00161383"
+      },
+      "note": "DART_API_KEY 없음 — 한국 공시(삼성전자·SK하이닉스·한미반도체)는 조회하지 못했습니다."
+    }
+  },
+  "candidates": [],
+  "no_signal": [],
+  "counts": {
+    "candidates": 0,
+    "candidate_companies": [],
+    "no_signal": 0,
+    "already_in_ledger": 0
+  }
+}

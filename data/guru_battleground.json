@@ -1,0 +1,108 @@
+{
+  "updated_at": "2026-12-02 17:30:00 KST",
+  "ai_model": {
+    "name": "세상을비틀다 AI 롱숏 엔진",
+    "ytd_return_pct": 34.8,
+    "win_rate_pct": 78.4,
+    "profit_factor": 2.15,
+    "current_stance": "롱 우세 (58:42)"
+  },
+  "gurus": [
+    {
+      "rank": 1,
+      "name": "르네상스 테크놀로지 (짐 사이먼스)",
+      "fund": "메달리온 펀드",
+      "type": "퀀트",
+      "cik": "0001037389",
+      "aum_usd_b": 130.5,
+      "ytd_return_pct": 39.2,
+      "top_holdings": ["NVDA", "PLTR", "AAPL"],
+      "vs_ai": "AI 근소 열세 (-4.4%p)",
+      "badge": "퀀트 1위"
+    },
+    {
+      "rank": 2,
+      "name": "버크셔 해서웨이 (워런 버핏)",
+      "fund": "Berkshire Hathaway",
+      "type": "가치투자",
+      "cik": "0001067983",
+      "aum_usd_b": 310.2,
+      "ytd_return_pct": 28.5,
+      "top_holdings": ["AAPL", "AXP", "BAC"],
+      "vs_ai": "AI 우세 (+6.3%p)",
+      "badge": "가치 1위"
+    },
+    {
+      "rank": 3,
+      "name": "시타델 (켄 그리핀)",
+      "fund": "Citadel Advisors",
+      "type": "멀티스트래티지",
+      "cik": "0001423053",
+      "aum_usd_b": 65.0,
+      "ytd_return_pct": 31.4,
+      "top_holdings": ["MSFT", "AMZN", "GOOGL"],
+      "vs_ai": "AI 우세 (+3.4%p)",
+      "badge": "헤지 1위"
+    },
+    {
+      "rank": 4,
+      "name": "브리지워터 (레이 달리오)",
+      "fund": "Pure Alpha / All Weather",
+      "type": "글로벌 매크로",
+      "cik": "0001350694",
+      "aum_usd_b": 124.0,
+      "ytd_return_pct": 22.1,
+      "top_holdings": ["IVV", "IEMG", "GOOGL"],
+      "vs_ai": "AI 우세 (+12.7%p)",
+      "badge": "매크로 1위"
+    },
+    {
+      "rank": 5,
+      "name": "아팔루사 (데이비드 테퍼)",
+      "fund": "Appaloosa Management",
+      "type": "이벤트 드리븐",
+      "cik": "0001006438",
+      "aum_usd_b": 18.2,
+      "ytd_return_pct": 33.7,
+      "top_holdings": ["BABA", "PDD", "BIDU"],
+      "vs_ai": "AI 우세 (+1.1%p)",
+      "badge": "차이나 베팅"
+    },
+    {
+      "rank": 6,
+      "name": "퍼싱 스퀘어 (빌 애크먼)",
+      "fund": "Pershing Square Capital",
+      "type": "행동주의",
+      "cik": "0001336528",
+      "aum_usd_b": 14.5,
+      "ytd_return_pct": 26.9,
+      "top_holdings": ["HLT", "QSR", "CMG"],
+      "vs_ai": "AI 우세 (+7.9%p)",
+      "badge": "집중 투자"
+    },
+    {
+      "rank": 7,
+      "name": "국민연금기금 (NPS)",
+      "fund": "National Pension Service",
+      "type": "국부/연기금",
+      "cik": "0001649339",
+      "aum_usd_b": 850.0,
+      "ytd_return_pct": 19.8,
+      "top_holdings": ["삼성전자", "SK하이닉스", "MSFT"],
+      "vs_ai": "AI 우세 (+15.0%p)",
+      "badge": "연기금 1위"
+    },
+    {
+      "rank": 8,
+      "name": "투시그마 (Two Sigma)",
+      "fund": "Compass / Spectrum",
+      "type": "AI/머신러닝",
+      "cik": "0001179392",
+      "aum_usd_b": 60.0,
+      "ytd_return_pct": 35.1,
+      "top_holdings": ["NVDA", "META", "AMZN"],
+      "vs_ai": "AI 근소 열세 (-0.3%p)",
+      "badge": "AI 퀀트"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+/* 세상을비틀다 · 공개 페이지 공통 머리글 (2026-12-10, hp-common-header)
+ *
+ * 규격: work/HANDOFF_site_chrome.md
+ *   로고(모바일은 심볼만) → 주 메뉴 6개(오늘·시장·종목·리서치·검증·내 보드) → 통합 검색 → 전역 기준 시각
+ *   메뉴 순서는 고정이고, 모든 공개 페이지가 같은 순서·같은 목적지를 쓴다.
+ *   기준 시각은 data/search.json 의 as_of 한 값만 쓴다(페이지마다 다른 시각 금지).
+ *
+ * 적용:
+ *   <header class="site-chrome" data-sc-root="">  …  </header>
+ *   <link rel="stylesheet" href="site-chrome.css?v=1">
+ *   <script defer src="site-chrome.js?v=1"></script>   (head 마지막)
+ *
+ * 페이지 고유 CSS(요소 선택자 header·nav·a)와 충돌하지 않도록 .site-chrome 하위 선택자로만 칠한다.
+ */
+
+.site-chrome{
+  --sc-ink:#16202b;
+  --sc-muted:#4b5866;
+  --sc-line:#cbd5e1;
+  --sc-paper:#ffffff;
+  --sc-chip:#eef2f7;
+  --sc-accent:#10527f;
+  --sc-max:1120px;
+  position:relative;
+  z-index:40;
+  margin:0;
+  padding:0;
+  background:var(--sc-paper);
+  border:0;
+  border-bottom:1px solid var(--sc-line);
+  color:var(--sc-ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,"Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:normal;
+  text-align:left;
+  text-transform:none;
+}
+/* 어두운 페이지(차트·뉴스·히트맵·보는 법·리서치 원문)는 같은 구조의 어두운 판을 쓴다. */
+.site-chrome.sc-dark{
+  --sc-ink:#e9edf2;
+  --sc-muted:#9aa5b1;
+  --sc-line:#2b323c;
+  --sc-paper:#151a20;
+  --sc-chip:#212832;
+  --sc-accent:#8cbaff;
+}
+.site-chrome,
+.site-chrome *{box-sizing:border-box}
+
+.site-chrome .sc-inner{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  max-width:var(--sc-max);
+  margin:0 auto;
+  padding:0 16px;
+  min-height:58px;
+}
+
+.site-chrome .sc-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+  min-height:44px;
+  padding:0 4px 0 0;
+  color:var(--sc-ink);
+  font-size:16px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  text-decoration:none;
+}
+.site-chrome .sc-brand:hover{color:var(--sc-ink)}
+.site-chrome .sc-mark{width:20px;height:20px;flex:none;color:var(--sc-accent)}
+.site-chrome .sc-word{white-space:nowrap}
+
+.site-chrome .sc-nav{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  flex:1 1 auto;
+  flex-wrap:nowrap;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  white-space:nowrap;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.site-chrome .sc-nav::-webkit-scrollbar{display:none;height:0}
+.site-chrome .sc-nav a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:999px;
+  background:transparent;
+  color:var(--sc-muted);
+  font:inherit;
+  font-size:15px;
+  font-weight:700;
+  text-decoration:none;
+  text-underline-offset:0;
+}
+.site-chrome .sc-nav a:hover{background:var(--sc-chip);color:var(--sc-ink)}
+.site-chrome .sc-nav a:focus-visible{outline:3px solid var(--sc-accent);outline-offset:2px}
+.site-chrome .sc-nav a[aria-current="page"]{background:var(--sc-ink);color:var(--sc-paper);text-decoration:none}
+
+.site-chrome .sc-tools{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+  margin-left:auto;
+}
+.site-chrome .sc-search-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:44px;
+  min-height:44px;
+  padding:0 12px;
+  border:1px solid var(--sc-line);
+  border-radius:999px;
+  background:transparent;
+  color:var(--sc-ink);
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.site-chrome .sc-search-btn:hover{background:var(--sc-chip)}
+.site-chrome .sc-search-btn:focus-visible{outline:3px solid var(--sc-accent);outline-offset:2px}
+.site-chrome .sc-search-btn svg{width:16px;height:16px;flex:none}
+.site-chrome .sc-search-btn[aria-expanded="true"]{background:var(--sc-chip);border-color:var(--sc-accent)}
+
+.site-chrome .sc-basis{
+  display:inline-flex;
+  align-items:baseline;
+  gap:5px;
+  padding:6px 10px;
+  border-radius:999px;
+  background:var(--sc-chip);
+  color:var(--sc-muted);
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.site-chrome .sc-basis strong{color:var(--sc-ink);font-weight:800;font-variant-numeric:tabular-nums}
+.site-chrome .sc-basis-k{font-weight:700}
+
+/* 통합 검색 — 버튼을 누르면 머리글 아래로 열린다. */
+.site-chrome .sc-panel{
+  width:100%;
+  max-width:var(--sc-max);
+  margin:0 auto;
+  padding:0 16px 14px;
+  border-top:1px solid var(--sc-line);
+}
+.site-chrome .sc-panel[hidden]{display:none}
+.site-chrome .sc-form{margin:0;padding:12px 0 0}
+.site-chrome .sc-input{
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:0 14px;
+  border:1px solid var(--sc-line);
+  border-radius:10px;
+  background:var(--sc-paper);
+  color:var(--sc-ink);
+  font:inherit;
+  font-size:16px;
+}
+.site-chrome .sc-input:focus-visible{outline:3px solid var(--sc-accent);outline-offset:1px}
+.site-chrome .sc-status{margin:8px 2px 0;color:var(--sc-muted);font-size:13px}
+.site-chrome .sc-results{
+  list-style:none;
+  display:grid;
+  gap:2px;
+  max-height:min(60vh,420px);
+  margin:6px 0 0;
+  padding:0;
+  overflow:auto;
+}
+.site-chrome .sc-results li{margin:0;padding:0;list-style:none}
+.site-chrome .sc-results a{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 10px;
+  border-radius:8px;
+  color:var(--sc-ink);
+  font-weight:650;
+  text-decoration:none;
+}
+.site-chrome .sc-results a:hover,
+.site-chrome .sc-results a:focus-visible{background:var(--sc-chip)}
+.site-chrome .sc-code{color:var(--sc-muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.site-chrome .sc-market{margin-left:auto;color:var(--sc-muted);font-size:12px;font-weight:600}
+
+@media (max-width:720px){
+  .site-chrome .sc-inner{gap:8px;min-height:52px;padding:0 12px 4px;flex-wrap:wrap}
+  /* 모바일은 로고 심볼만 */
+  .site-chrome .sc-word{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* 좁은 화면은 로고·검색·기준 / 메뉴 두 줄로 나눠 6개 메뉴가 다 보이게 한다. */
+  .site-chrome .sc-nav{order:3;flex:1 0 100%;min-width:0;margin:0 0 6px}
+  .site-chrome .sc-nav a{padding:0 10px;font-size:14px}
+  .site-chrome .sc-search-btn{padding:0;width:44px}
+  .site-chrome .sc-search-word{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .site-chrome .sc-basis{padding:5px 9px;font-size:12px}
+  .site-chrome .sc-panel{padding:0 12px 12px}
+  .site-chrome .sc-form{padding-top:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .site-chrome *{transition:none!important}
+}

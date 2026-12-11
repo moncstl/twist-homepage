@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko" data-theme="dark" data-build="public">
+<head>
+<meta name="twist-build" content="public">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI에게 묻기 — 세상을비틀다</title>
+<meta name="description" content="공개 데이터만 보고 답하는 AI 질문 창. 대기열 서버 연결 전 화면입니다.">
+<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--accent:#7fb2ff;--up:#ff928e;--down:#8fb8ff;--warn:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:26px 0 8px;line-height:1.35}
+.lead{color:var(--muted);margin:0 0 26px}
+h2{font-size:1.2rem;margin:36px 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 0}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:6px 0}
+.tag{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:999px;font-size:.76rem;color:var(--muted);vertical-align:middle}
+.tag.now{color:var(--warn);border-color:#5a4520;background:#1d1810}
+.tag.ok{color:#8fd6a8;border-color:#2c4a36;background:#101a14}
+.muted{color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:#14181d;border-radius:8px;padding:10px 12px;font-size:.94rem}
+.entry{border-left:2px solid var(--line);padding:0 0 0 16px;margin:0 0 22px}
+.entry time{display:block;color:var(--muted);font-size:.85rem;letter-spacing:.02em}
+.entry h3{margin:2px 0 6px;font-size:1.02rem}
+.entry ul{margin:6px 0 0;padding-left:20px}
+.entry li{margin:4px 0;font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.actions a,.actions button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none;font:inherit;font-size:.94rem;cursor:pointer}
+.actions button:disabled{opacity:.45;cursor:default}
+.actions a:hover{border-color:var(--accent)}
+[hidden]{display:none!important}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
+#ai-desk{margin:8px 0 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#ai-desk h2{margin:0 0 4px;font-size:1.05rem}
+#ai-desk .ai-sub{margin:0 0 12px;color:var(--muted);font-size:.86rem}
+#ai-desk .ai-row{display:flex;gap:8px}
+#ai-desk input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+#ai-desk button{padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;white-space:nowrap}
+#ai-desk button:disabled{opacity:.45;cursor:default}
+#ai-desk .ai-examples{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#ai-desk .ai-examples button{padding:6px 10px;font-size:.8rem;border-radius:999px}
+#ai-desk .ai-status{margin:12px 0 0;color:var(--warn);font-size:.86rem}
+#ai-desk .ai-answer{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);white-space:pre-wrap;line-height:1.6;font-size:.92rem}
+#ai-desk .ai-foot{margin:10px 0 0;color:var(--muted);font-size:.78rem}
+@media (max-width:560px){#ai-desk .ai-row{flex-direction:column}.wrap{padding:16px 14px 64px}}
+</style>
+<link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
+</head>
+<body>
+<header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:900px">
+<div class="sc-inner">
+<a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
+<nav class="sc-nav" aria-label="주 메뉴"><a href="index.html">오늘</a><a href="market-summary.html">시장</a><a href="market-detail.html#view/explore/picks">종목</a><a href="reports/index.html">리서치</a><a href="market-detail.html#view/verify/scorecard">검증</a><a href="market-detail.html#view/my/watch">내 보드</a></nav>
+<div class="sc-tools"><button class="sc-search-btn" type="button" aria-expanded="false" aria-controls="sc-search-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sc-search-word">검색</span></button><span class="sc-basis" title="데이터 기준일"><span class="sc-basis-k">기준</span> <strong data-sc-date>확인 중</strong></span></div>
+</div>
+<div class="sc-panel" id="sc-search-panel" hidden>
+<div class="sc-form" role="search"><input class="sc-input" type="search" name="q" placeholder="종목명·종목코드·초성 검색" aria-label="통합 검색" autocomplete="off"></div>
+<p class="sc-status" data-sc-status aria-live="polite"></p>
+<ul class="sc-results" data-sc-results></ul>
+</div>
+</header>
+<div class="wrap">
+
+<h1>AI에게 묻기</h1>
+<p class="lead">공개 데이터만 보고 답하는 자리입니다. 계좌·개인정보는 묻지 않고, 질문 원문은 30일 뒤 지웁니다.</p>
+
+<div class="note"><b>대기열 서버 미연결</b> — 질문을 받아 두고 집의 로컬 AI가 답하는 구조입니다. 화면과 연동 규격은 완성됐고, Worker 배포만 남았습니다. 그때까지 질문 버튼은 잠겨 있습니다.</div>
+
+<section id="ai-desk" aria-labelledby="ai-desk-title">
+<h2 id="ai-desk-title">🤖 AI 펀드매니저</h2>
+<p class="ai-sub">공개 데이터만 보고 답합니다. 계좌·개인정보는 묻지 않습니다. 답변은 보통 십 초에서 육십 초 걸립니다.</p>
+<div class="ai-row">
+<input id="ai-q" type="text" maxlength="300" placeholder="예: 오늘 반도체가 왜 약했어?" aria-label="AI에게 질문">
+<button id="ai-send" type="button">질문</button>
+</div>
+<div class="ai-examples" id="ai-examples">
+<button type="button">오늘 시장에서 가장 위험한 신호는?</button>
+<button type="button">금리 발표 앞두고 뭘 봐야 해?</button>
+<button type="button">반도체 수급이 괜찮아?</button>
+</div>
+<p class="ai-status" id="ai-status" role="status" aria-live="polite"></p>
+<div class="ai-answer" id="ai-answer" hidden></div>
+<p class="ai-foot">정보 제공용이며 투자 판단은 본인 책임입니다. 질문 원문은 삼십 일 뒤 삭제됩니다.</p>
+</section>
+
+<h2 id="rules">규칙</h2>
+<div class="panel">
+<ul class="plain">
+<li>질문은 2~300자, 익명 ID당 30초에 1회.</li>
+<li>주민번호·전화번호·계좌번호 형태는 서버에서 거부합니다.</li>
+<li>집의 AI가 꺼져 있으면 질문은 대기 상태로 남고, 90초 뒤 안내를 보여 줍니다.</li>
+<li>답변에는 사용한 모델 이름이 함께 기록됩니다.</li>
+</ul>
+</div>
+
+<h2 id="status">연결 상태</h2>
+<div class="panel">
+<table>
+<tbody>
+<tr><th>화면(입력·대기·답변)</th><td><span class="tag ok">완성</span></td></tr>
+<tr><th>연동 규격(ask · claim · complete · answer)</th><td><span class="tag ok">완성</span></td></tr>
+<tr><th>Worker + D1 배포</th><td><span class="tag now">대기</span> Cloudflare 계정 토큰 필요</td></tr>
+<tr><th>집 로컬 AI 폴러</th><td><span class="tag now">대기</span> Worker 주소 발급 후 실행</td></tr>
+</tbody>
+</table>
+</div>
+
+<script>window.AI_QUEUE_URL = window.AI_QUEUE_URL || '';</script>
+<script>
+(function () {
+  var API = window.AI_QUEUE_URL || '';
+  var input = document.getElementById('ai-q');
+  var send = document.getElementById('ai-send');
+  var status = document.getElementById('ai-status');
+  var answer = document.getElementById('ai-answer');
+  var examples = document.getElementById('ai-examples');
+  if (!API) {
+    status.textContent = 'AI 대기열이 아직 연결되지 않았습니다. (Worker 주소 발급 후 열립니다)';
+    send.disabled = true;
+    return;
+  }
+  function anonId() {
+    var k = 'twist_anon_id';
+    var v = localStorage.getItem(k);
+    if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem(k, v); }
+    return v;
+  }
+  function setStatus(t) { status.textContent = t; }
+  function poll(id) {
+    var started = Date.now();
+    var timer = setInterval(function () {
+      fetch(API + '/api/answer?id=' + encodeURIComponent(id), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) throw new Error(j.message || '오류');
+          if (j.status === 'done' || j.status === 'error') {
+            clearInterval(timer);
+            setStatus(j.status === 'done' ? '답변 도착' : '답변 실패');
+            answer.hidden = false; answer.textContent = j.answer || '답변이 비어 있습니다.';
+            send.disabled = false;
+          } else if (Date.now() - started > 90000) {
+            clearInterval(timer); setStatus('로컬 AI가 응답하지 않습니다. 잠시 뒤 다시 질문해 주세요.'); send.disabled = false;
+          }
+        })
+        .catch(function () { if (Date.now() - started > 90000) { clearInterval(timer); setStatus('연결이 지연되고 있습니다.'); send.disabled = false; } });
+    }, 2000);
+  }
+  function ask() {
+    var q = (input.value || '').trim();
+    if (q.length < 2) { setStatus('질문을 두 글자 이상 적어 주세요.'); return; }
+    send.disabled = true; answer.hidden = true; answer.textContent = '';
+    setStatus('질문을 보냈습니다. 답을 기다리는 중…');
+    fetch(API + '/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: q, anon: anonId() }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.message || '질문을 보내지 못했습니다.'); poll(j.id); })
+      .catch(function (e) { send.disabled = false; setStatus(e.message || '질문을 보내지 못했습니다.'); });
+  }
+  send.addEventListener('click', ask);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(); });
+  examples.addEventListener('click', function (e) {
+    if (e.target && e.target.tagName === 'BUTTON') { input.value = e.target.textContent; input.focus(); }
+  });
+})();
+</script>
+<div class="actions"><a href="community.html">커뮤니티 둘러보기</a></div>
+
+<footer>
+<nav aria-label="사이트 안내"><a href="vision.html">만드는 이유</a><a href="community.html">커뮤니티</a><a href="ask.html">AI에게 묻기</a><a href="guide.html">보는 법</a><a href="market-briefing.html">마감 시황</a></nav>
+투자 권유가 아닙니다. 모든 수치는 기준 시각과 함께 보세요.
+</footer>
+</div>
+
+</body>
+</html>

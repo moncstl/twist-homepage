@@ -1,0 +1,12 @@
+/* Mobile-only enhancements; do not change desktop chart geometry. */
+.m3-chart-step{display:none}
+@media(max-width:600px){
+  #v3Compare.m3-chart-mounted .v3-compare-current{display:none}
+  #v3Compare.m3-chart-mounted .m3-chart-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:6px 0}
+  #v3Compare .m3-step-btn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--surface);font:700 22px/1 system-ui;cursor:pointer}
+  #v3Compare .m3-step-btn:disabled{opacity:.45;cursor:default}
+  #v3Compare .m3-step-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  #v3Compare .m3-chart-step output{min-width:0;text-align:center;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums;font-weight:700}
+  #v3Compare.m3-chart-mounted .v3-trend-plot{touch-action:pan-y;cursor:crosshair}
+  #tradeDesk :is(.td-tabs button,.td-save-event,.td-mobile-preview),.td-dialog .td-head button{min-height:44px}
+}

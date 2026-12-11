@@ -1,0 +1,46 @@
+#site-development-notice {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 26rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 1rem;
+  background: #fff;
+  color: #162033;
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 16px 48px rgb(15 23 42 / .28);
+}
+#site-development-notice::backdrop { background: rgb(15 23 42 / .56); }
+#site-development-notice h2 { margin: 0 0 .65rem; font-size: 1.3rem; line-height: 1.35; }
+#site-development-notice p { margin: 0 0 1.15rem; color: #344054; line-height: 1.6; }
+#site-development-notice form { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin: 0; }
+#site-development-notice button {
+  min-height: 44px;
+  padding: .6rem .95rem;
+  border: 0;
+  border-radius: .6rem;
+  background: #173a70;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#site-development-notice button:focus-visible { outline: 2px solid #173a70; outline-offset: 3px; }
+#site-development-notice .sdn-small { margin: .8rem 0 0; color: #667085; font-size: .78rem; }
+
+/* 모바일: 하단 시트 형태 — 버튼은 세로로 쌓는다. */
+@media (max-width: 560px) {
+  #site-development-notice {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85%;
+    margin: 0;
+    border-radius: 1rem 1rem 0 0;
+    border-bottom: 0;
+    padding: 1.15rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  }
+  #site-development-notice form { flex-direction: column-reverse; align-items: stretch; }
+  #site-development-notice button { width: 100%; }
+}

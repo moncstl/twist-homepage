@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="title desc"><title id="title">계약자산</title><desc id="desc">일부 일을 수행하고도 조건을 충족하기 전에는 청구권이 조건부이며 돈을 받은 것은 아니라는 흐름도.</desc>
+<style>text{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="798" height="428" rx="25" fill="#f5f8fb" stroke="#d3dfe8" stroke-width="2"/>
+<text x="43" y="44" fill="#48596a" font-size="24" font-weight="700" text-anchor="start">세상을 비틀다  /  그림 설명집</text>
+<text x="42" y="101" fill="#12283a" font-size="47" font-weight="700" text-anchor="start">계약자산</text>
+<rect x="42" y="176" width="195" height="132" rx="17" fill="#ffffff" stroke="#d3dfe8" stroke-width="2"/>
+<text x="139" y="223" fill="#31547a" font-size="28" font-weight="700" text-anchor="middle">1. 일 수행</text>
+<text x="139" y="276" fill="#31547a" font-size="36" font-weight="700" text-anchor="middle">납품·작업</text>
+<rect x="302" y="176" width="195" height="132" rx="17" fill="#fff0e8" stroke="#d3dfe8" stroke-width="2"/>
+<text x="399" y="223" fill="#a54822" font-size="28" font-weight="700" text-anchor="middle">2. 조건 남음</text>
+<text x="399" y="276" fill="#a54822" font-size="36" font-weight="700" text-anchor="middle">계약자산</text>
+<rect x="562" y="176" width="195" height="132" rx="17" fill="#e4f3ee" stroke="#d3dfe8" stroke-width="2"/>
+<text x="659" y="223" fill="#087d6b" font-size="28" font-weight="700" text-anchor="middle">3. 청구 가능</text>
+<text x="659" y="276" fill="#087d6b" font-size="36" font-weight="700" text-anchor="middle">매출채권</text>
+<path d="M247 241 L290 241" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M290 241 L276 249" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M290 241 L276 233" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M509 241 L550 241" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M550 241 L536 249" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M550 241 L536 233" stroke="#31547a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M42 352 L758 352" stroke="#d3dfe8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="43" y="394" fill="#48596a" font-size="26" font-weight="500" text-anchor="start">청구할 수 있게 되는 날과 돈 받는 날도 다릅니다.</text>
+</svg>

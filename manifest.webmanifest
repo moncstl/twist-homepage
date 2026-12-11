@@ -1,0 +1,35 @@
+{
+  "name": "세상을비틀다 — 코스피 롱숏 · 관찰 구간 TOP 5",
+  "short_name": "세상을비틀다",
+  "description": "코스피 롱·숏 2주 시나리오, 관찰 구간 TOP 5, 섹터 자금이동을 매일 갱신하는 공개 투자 터미널",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./market-detail.html#view/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F4F6",
+  "theme_color": "#F3F4F6",
+  "categories": [
+    "finance",
+    "news"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

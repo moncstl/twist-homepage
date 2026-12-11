@@ -1,0 +1,374 @@
+{
+  "schema": "company-relations/v1",
+  "title": "반도체 기업 수주·공급·지분 관계도",
+  "as_of": "2026-12-11",
+  "checked_on": "2026-12-11",
+  "summary": "ASML·TSMC·NVIDIA·삼성전자·SK하이닉스·한미반도체 등 10개 기업, 확인된 관계 14건. 모든 관계는 1차 자료(전자공시·연차보고서·공식 보도자료)에서 직접 확인한 것만 실었습니다.",
+  "rules": [
+    "금액은 공시·보도자료에 적힌 값만 적었습니다. 적혀 있지 않으면 '금액 비공개/공시 기준 없음'입니다.",
+    "관계 방향은 '누가 누구에게'로 통일했습니다. 납품·공급은 공급자 → 수요자, 발주·계약은 발주자 → 수주자, 투자·지분은 투자자 → 피투자자입니다.",
+    "개인정보(계좌·잔고·보유종목)와 내부 계산식은 이 원장에 넣지 않습니다.",
+    "추정·전망으로 채운 관계는 넣지 않았습니다. 확인되지 않은 후보는 페이지 아래 '확인되지 않은 후보'에 따로 적었습니다."
+  ],
+  "types": {
+    "supply": { "label": "납품·공급", "color": "#5ec2e8", "desc": "공급자가 수요자에게 제품·서비스를 납품" },
+    "order": { "label": "발주·계약", "color": "#f0b45e", "desc": "발주자가 수주자에게 주문·계약" },
+    "equity": { "label": "투자·지분", "color": "#b48cf2", "desc": "투자자가 피투자자 지분을 취득" }
+  },
+  "nodes": [
+    { "id": "asml", "name": "ASML", "name_en": "ASML Holding N.V.", "ticker": "ASML", "country": "네덜란드", "role": "EUV 노광장비", "note": "EUV 노광장비 세계 유일 제조사(ASML 연차보고서 2025)" },
+    { "id": "tsmc", "name": "TSMC", "name_en": "Taiwan Semiconductor Manufacturing Co., Ltd.", "ticker": "2330.TW · TSM", "country": "대만", "role": "파운드리", "note": "세계 최대 반도체 위탁생산(파운드리)" },
+    { "id": "nvidia", "name": "NVIDIA", "name_en": "NVIDIA Corporation", "ticker": "NVDA", "country": "미국", "role": "AI 가속기(GPU) 설계", "note": "설계 전문(fabless) — 생산은 외부 파운드리·메모리사에 위탁" },
+    { "id": "samsung", "name": "삼성전자", "name_en": "Samsung Electronics Co., Ltd.", "ticker": "005930", "country": "한국", "role": "메모리 · 파운드리", "note": "DS부문에서 DRAM·NAND와 파운드리 사업" },
+    { "id": "skhynix", "name": "SK하이닉스", "name_en": "SK hynix Inc.", "ticker": "000660", "country": "한국", "role": "DRAM · HBM", "note": "HBM을 세계 최초로 양산한 메모리사" },
+    { "id": "hanmi", "name": "한미반도체", "name_en": "Hanmi Semiconductor Co., Ltd.", "ticker": "042700", "country": "한국", "role": "후공정 장비(TC본더)", "note": "HBM 적층용 TC본더를 SK하이닉스·마이크론에 공급" },
+    { "id": "micron", "name": "마이크론", "name_en": "Micron Technology, Inc.", "ticker": "MU", "country": "미국", "role": "DRAM · HBM · NAND", "note": "HBM3E를 NVIDIA H200에 공급" },
+    { "id": "amd", "name": "AMD", "name_en": "Advanced Micro Devices, Inc.", "ticker": "AMD", "country": "미국", "role": "CPU · GPU 설계", "note": "7nm 이하 CPU·GPU 웨이퍼를 TSMC에 전량 위탁" },
+    { "id": "broadcom", "name": "브로드컴", "name_en": "Broadcom Inc.", "ticker": "AVGO", "country": "미국", "role": "네트워크 · AI ASIC", "note": "위탁생산 웨이퍼의 약 95%를 TSMC에서 조달(FY2025)" },
+    { "id": "intel", "name": "인텔", "name_en": "Intel Corporation", "ticker": "INTC", "country": "미국", "role": "CPU · 파운드리", "note": "2012년 ASML 고객 공동투자 프로그램 최대 참여사" }
+  ],
+  "edges": [
+    {
+      "id": "supply-asml-tsmc",
+      "type": "supply",
+      "from": "asml",
+      "to": "tsmc",
+      "item": "EUV·High NA EUV 노광장비",
+      "detail": "TSMC가 ASML의 High NA EUV 장비를 첨단 노드 양산에 쓰기로 했고, 12인치 포토마스크 전환 공동 이니셔티브도 함께 발표했습니다.",
+      "period": "2010년 첫 EUV 시스템 인도 ~ · High NA는 2030년 양산 적용 예정",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "TSMC intends to use ASML's High NA technology in high-volume manufacturing for advanced nodes starting in 2030.",
+      "source": {
+        "publisher": "ASML · TSMC 공동 보도자료",
+        "title": "ASML and TSMC Announce Initiative to Pioneer Industry Transition to Large-Format Photomasks for High NA EUV",
+        "date": "2026-09-08",
+        "url": "https://pr.tsmc.com/english/news/3338"
+      },
+      "extra_sources": [
+        {
+          "publisher": "TSMC",
+          "title": "TSMC to Take Delivery of an ASML EUV Lithography System",
+          "date": "2010-02-22",
+          "url": "https://pr.tsmc.com/english/news/1604"
+        }
+      ]
+    },
+    {
+      "id": "supply-asml-samsung",
+      "type": "supply",
+      "from": "asml",
+      "to": "samsung",
+      "item": "EUV 노광장비 · 공동 개발(7nm, V1 라인)",
+      "detail": "삼성전자가 7nm EUV 공정과 전용 라인(V1)을 상용화하는 과정에서 ASML이 장비를 공급하고 공정 개발을 함께 했습니다.",
+      "period": "2017년 로드맵 발표 ~ 2020년 V1 라인 양산",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "It is our great pleasure to collaborate with Samsung and other leading chip makers on this fundamental shift in semiconductor process manufacturing. — ASML 피터 젠킨스 부사장",
+      "source": {
+        "publisher": "삼성전자 뉴스룸",
+        "title": "Samsung Electronics Starts Production of EUV-based 7nm LPP Process",
+        "date": "2018-10-17",
+        "url": "https://news.samsung.com/global/samsung-electronics-starts-production-of-euv-based-7nm-lpp-process"
+      },
+      "extra_sources": [
+        {
+          "publisher": "삼성전자 뉴스룸",
+          "title": "Samsung Set to Lead the Future of Foundry with Comprehensive Process Roadmap Down to 4nm",
+          "date": "2017-05-24",
+          "url": "https://news.samsung.com/global/samsung-set-to-lead-the-future-of-foundry-with-comprehensive-process-roadmap-down-to-4nm"
+        }
+      ]
+    },
+    {
+      "id": "supply-asml-skhynix",
+      "type": "supply",
+      "from": "asml",
+      "to": "skhynix",
+      "item": "EUV 노광장비",
+      "detail": "SK하이닉스가 1anm D램 양산에 EUV 장비를 처음 적용했습니다. SK하이닉스 자료에는 공급사 이름이 없고, ASML이 EUV 장비 세계 유일 제조사라는 사실을 ASML 연차보고서로 확인해 연결했습니다.",
+      "period": "2021-07 1anm 양산 적용 ~ (이후 1b·1c로 확대)",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "combined",
+      "quote": "This is the first time that SK hynix adopted the EUV equipment for mass production. / ASML is currently the world's only manufacturer of EUV lithography systems.",
+      "source": {
+        "publisher": "SK하이닉스 뉴스룸",
+        "title": "SK hynix Starts Mass Production of 1anm DRAM Using EUV Equipment",
+        "date": "2021-07-12",
+        "url": "https://news.skhynix.com/en/sk-hynix-starts-mass-production-of-1anm-dram-using-euv-equipment/"
+      },
+      "extra_sources": [
+        {
+          "publisher": "ASML 연차보고서 2025 (Form 20-F)",
+          "title": "ASML Annual Report 2025 — EUV 제품 설명",
+          "date": "2026-02-25",
+          "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+        }
+      ]
+    },
+    {
+      "id": "supply-skhynix-nvidia",
+      "type": "supply",
+      "from": "skhynix",
+      "to": "nvidia",
+      "item": "HBM · DRAM 메모리",
+      "detail": "NVIDIA가 연차보고서에서 메모리 구매처로 SK하이닉스·마이크론·삼성을 명시했습니다. SK하이닉스는 HBM3E를 세계 최초로 양산해 공급하고 있습니다.",
+      "period": "2026-01-25 종료 회계연도 기준 계속",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "We purchase memory from SK Hynix Inc., Micron Technology, Inc., and Samsung.",
+      "source": {
+        "publisher": "NVIDIA (SEC EDGAR)",
+        "title": "Form 10-K — fiscal year ended January 25, 2026",
+        "date": "2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+      },
+      "extra_sources": [
+        {
+          "publisher": "SK하이닉스 뉴스룸",
+          "title": "SK hynix Begins Volume Production of Industry's First HBM3E",
+          "date": "2024-03-19",
+          "url": "https://news.skhynix.com/en/sk-hynix-begins-volume-production-of-industry-first-hbm3e/"
+        }
+      ]
+    },
+    {
+      "id": "supply-micron-nvidia",
+      "type": "supply",
+      "from": "micron",
+      "to": "nvidia",
+      "item": "HBM3E 24GB 8단",
+      "detail": "마이크론이 HBM3E 24GB 8단 양산을 시작하며, 이 제품이 NVIDIA H200 Tensor Core GPU에 들어간다고 공식 발표했습니다.",
+      "period": "2024-02 양산 발표 ~ 2024년 2분기 H200 출하",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "Micron's 24GB 8H HBM3E will be part of NVIDIA H200 Tensor Core GPUs, which will begin shipping in the second calendar quarter of 2024.",
+      "source": {
+        "publisher": "Micron Investor Relations",
+        "title": "Micron Commences Volume Production of Industry-Leading HBM3E Solution to Accelerate the Growth of AI",
+        "date": "2024-02-26",
+        "url": "https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "supply-samsung-nvidia",
+      "type": "supply",
+      "from": "samsung",
+      "to": "nvidia",
+      "item": "파운드리 웨이퍼 · 메모리",
+      "detail": "NVIDIA 연차보고서가 웨이퍼 생산 파운드리로 TSMC와 삼성을, 메모리 구매처로 SK하이닉스·마이크론·삼성을 함께 적고 있습니다. 제품별 물량·비중은 공개되지 않았습니다.",
+      "period": "2026-01-25 종료 회계연도 기준 계속",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Limited, or TSMC, and Samsung Electronics Co., Ltd., or Samsung, to produce our semiconductor wafers. … We purchase memory from SK Hynix Inc., Micron Technology, Inc., and Samsung.",
+      "source": {
+        "publisher": "NVIDIA (SEC EDGAR)",
+        "title": "Form 10-K — fiscal year ended January 25, 2026",
+        "date": "2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "order-nvidia-tsmc",
+      "type": "order",
+      "from": "nvidia",
+      "to": "tsmc",
+      "item": "파운드리 웨이퍼 · CoWoS 패키징",
+      "detail": "NVIDIA가 웨이퍼 생산을 TSMC에 위탁하고, 패키징에 CoWoS 기술을 쓴다고 연차보고서에 적었습니다. CoWoS는 TSMC의 2.5D/3D 패키징 기술입니다.",
+      "period": "2026-01-25 종료 회계연도 기준 계속",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Limited, or TSMC … to produce our semiconductor wafers. … We utilize CoWoS technology for semiconductor packaging.",
+      "source": {
+        "publisher": "NVIDIA (SEC EDGAR)",
+        "title": "Form 10-K — fiscal year ended January 25, 2026",
+        "date": "2026-02-25",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "order-amd-tsmc",
+      "type": "order",
+      "from": "amd",
+      "to": "tsmc",
+      "item": "7nm 이하 CPU·GPU 웨이퍼 전량",
+      "detail": "AMD가 7nm 이하 마이크로프로세서·GPU 웨이퍼 전량을 TSMC에 맡긴다고 연차보고서에 적었습니다. 7nm 초과 제품은 주로 글로벌파운드리스입니다.",
+      "period": "2025-12-27 종료 회계연도 기준 계속",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "We rely on Taiwan Semiconductor Manufacturing Company Limited (TSMC) for the production of all wafers for microprocessor and GPU products at 7 nanometer (nm) or smaller nodes.",
+      "source": {
+        "publisher": "AMD (SEC EDGAR)",
+        "title": "Form 10-K — fiscal year ended December 27, 2025",
+        "date": "2026-02-04",
+        "url": "https://www.sec.gov/Archives/edgar/data/2488/0000002488-26-000018.txt"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "order-broadcom-tsmc",
+      "type": "order",
+      "from": "broadcom",
+      "to": "tsmc",
+      "item": "웨이퍼 파운드리(위탁생산 물량의 약 95%)",
+      "detail": "브로드컴이 2025 회계연도에 위탁생산업체가 만든 웨이퍼의 약 95%를 TSMC에서 조달했다고 연차보고서에 적었습니다.",
+      "period": "2025-11-02 종료 회계연도",
+      "amount": null,
+      "amount_note": "금액 비공개 / 공시 기준 없음",
+      "evidence": "direct",
+      "quote": "During fiscal year 2025, approximately 95% of the wafers manufactured by our CMs were produced by TSMC.",
+      "source": {
+        "publisher": "Broadcom (SEC EDGAR)",
+        "title": "Form 10-K — fiscal year ended November 2, 2025",
+        "date": "2025-12-18",
+        "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "order-skhynix-hanmi",
+      "type": "order",
+      "from": "skhynix",
+      "to": "hanmi",
+      "item": "HBM4 제조용 'TC BONDER 4.5 GRIFFIN' 장비",
+      "detail": "한미반도체가 SK하이닉스와 맺은 단일판매·공급계약. 계약상대는 'SK하이닉스(SK Hynix Inc.)', 공급지역은 한국, 수주일은 발주서(P/O) 수령일입니다.",
+      "period": "2026-06-08 ~ 2026-09-02 (납기)",
+      "amount": "442억 원 (VAT 별도 · 최근 매출액의 7.66%)",
+      "amount_note": "공시된 계약금액",
+      "evidence": "direct",
+      "quote": "체결계약명: HBM4 제조용 'TC BONDER 4.5 GRIFFIN' 장비 수주 / 계약금액(원): 44,200,000,000 / 계약상대: SK하이닉스(SK Hynix Inc.)",
+      "source": {
+        "publisher": "금융감독원 DART",
+        "title": "한미반도체 — 단일판매·공급계약체결 (2026.06.08)",
+        "date": "2026-06-08",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260608800436"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "order-micron-hanmi",
+      "type": "order",
+      "from": "micron",
+      "to": "hanmi",
+      "item": "HBM 제조용 'DUAL TC BONDER TIGER' 장비",
+      "detail": "한미반도체가 마이크론과 맺은 단일판매·공급계약. 계약상대는 'MICRON', 공급지역은 대만입니다.",
+      "period": "2024-04-10 ~ 2024-07-08 (납기)",
+      "amount": "226억 원 (225억 9,139만 2천 원 · USD 1,668만 · 최근 매출액의 14.21%)",
+      "amount_note": "공시된 계약금액",
+      "evidence": "direct",
+      "quote": "체결계약명: HBM 제조용 'DUAL TC BONDER TIGER' 장비 수주 / 계약금액(원): 22,591,392,000 / 계약상대: MICRON",
+      "source": {
+        "publisher": "금융감독원 DART",
+        "title": "한미반도체 — 단일판매·공급계약체결 (2024.04.11)",
+        "date": "2024-04-11",
+        "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240411800031"
+      },
+      "extra_sources": []
+    },
+    {
+      "id": "equity-samsung-asml",
+      "type": "equity",
+      "from": "samsung",
+      "to": "asml",
+      "item": "지분 3% + 차세대 노광 R&D 펀딩",
+      "detail": "ASML 고객 공동투자 프로그램(CCIP)으로 삼성전자가 3% 지분과 5년 R&D 펀딩을 약정했습니다. 2016년 절반을, 2023년 4분기에 남은 지분을 매각했습니다.",
+      "period": "2012-08-27 취득 → 2016년 절반 매각(삼성전자 발표) → 2023년 4분기 전량 매각(삼성전자 감사보고서, 연합뉴스 2024-02-21 보도)",
+      "amount": "€5억 300만 (3% 지분) + R&D €2억 7,600만 (2013~2017)",
+      "amount_note": "공시·보도자료에 적힌 금액",
+      "evidence": "direct",
+      "quote": "Samsung has also committed to invest EUR 503 million in a 3 percent ASML equity stake under the same general terms as the other program participants.",
+      "source": {
+        "publisher": "ASML (SEC EDGAR 보도자료)",
+        "title": "Samsung joins ASML's Customer Co-Investment Program for Innovation, completing the program",
+        "date": "2012-08-27",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000119312512370598/d402810dex991.htm"
+      },
+      "extra_sources": [
+        {
+          "publisher": "삼성전자 뉴스룸",
+          "title": "삼성전자, 핵심사업 집중 위해 투자자산 효율화 (ASML 지분 절반 매각)",
+          "date": "2016-09-18",
+          "url": "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%ED%95%B5%EC%8B%AC%EC%82%AC%EC%97%85-%EC%A7%91%EC%A4%91-%EC%9C%84%ED%95%B4-%ED%88%AC%EC%9E%90%EC%9E%90%EC%82%B0-%ED%9A%A8%EC%9C%A8%ED%99%94"
+        },
+        {
+          "publisher": "연합뉴스 (삼성전자 감사보고서 인용)",
+          "title": "삼성전자, ASML 보유 지분 전량 매각…투자 재원 확보 차원",
+          "date": "2024-02-21",
+          "url": "https://www.yna.co.kr/view/AKR20240221114800003"
+        }
+      ]
+    },
+    {
+      "id": "equity-tsmc-asml",
+      "type": "equity",
+      "from": "tsmc",
+      "to": "asml",
+      "item": "지분 5% + 차세대 노광 R&D 펀딩",
+      "detail": "TSMC가 CCIP에 참여해 5% 지분을 취득하고 5년 R&D 펀딩을 약정했습니다. ASML 연차보고서에서 지분 전량 매각이 확인됩니다.",
+      "period": "2012-08-05 계약 → 2015년 전량 매각(ASML 2015 Form 20-F)",
+      "amount": "€8억 3,800만 (5% 지분) + R&D €2억 7,600만 (2013~2017)",
+      "amount_note": "공시·보도자료에 적힌 금액",
+      "evidence": "direct",
+      "quote": "TSMC has joined ASML Holding N.V. Customer Co-Investment Program … as well as EUR 838 million in a 5 percent ASML equity stake.",
+      "source": {
+        "publisher": "TSMC",
+        "title": "TSMC and ASML Reach Agreement to Develop Next Generation Lithography Technologies as an Extension of Long-Term Partnership",
+        "date": "2012-08-05",
+        "url": "https://pr.tsmc.com/english/news/1734"
+      },
+      "extra_sources": [
+        {
+          "publisher": "ASML (SEC EDGAR) 2015 Form 20-F",
+          "title": "Customer Co-Investment Program 주석 — TSMC 지분 전량 매각",
+          "date": "2016-02",
+          "url": "https://www.sec.gov/Archives/edgar/data/937966/000093796616000017/R36.htm"
+        }
+      ]
+    },
+    {
+      "id": "equity-intel-asml",
+      "type": "equity",
+      "from": "intel",
+      "to": "asml",
+      "item": "지분 15% + 차세대 노광 R&D 펀딩",
+      "detail": "인텔이 CCIP 최대 참여사로 지분 15%를 취득하고 R&D 펀딩을 약정했습니다. 이후 보유 변동은 이 원출처로 확인하지 못했습니다.",
+      "period": "2012-07-09 계약 · R&D 펀딩 2013~2017",
+      "amount": "€25억 1,300만 (15% 지분) + R&D €8억 2,900만",
+      "amount_note": "공시·보도자료에 적힌 금액",
+      "evidence": "direct",
+      "quote": "Intel to also initially purchase 10 percent of pre-transaction issued shares of ASML for €1.7 billion … The total equity investment will be €2.5 billion.",
+      "source": {
+        "publisher": "Intel",
+        "title": "Intel and ASML Reach Agreements to Accelerate Key Next-Generation Semiconductor Manufacturing Technologies",
+        "date": "2012-07-09",
+        "url": "https://www.intc.com/news-events/press-releases/detail/559/intel-and-asml-reach-agreements-to-accelerate-key"
+      },
+      "extra_sources": []
+    }
+  ],
+  "unverified": [
+    {
+      "candidate": "삼성전자 → NVIDIA HBM 공급",
+      "why": "NVIDIA 10-K는 삼성을 메모리 구매처로 적고 있지만, HBM 품목·물량은 밝히지 않습니다. 'HBM 공급'으로 단정할 1차 자료를 찾지 못했습니다."
+    },
+    {
+      "candidate": "인텔 → ASML 지분 현재 보유 여부",
+      "why": "2012년 취득은 확인되지만 이후 매각·보유 변동을 밝힌 1차 자료를 확인하지 못했습니다."
+    },
+    {
+      "candidate": "ASML → SK하이닉스 공급사 명기",
+      "why": "SK하이닉스 자료에 ASML 이름이 없어, 'EUV 장비 도입'과 'ASML이 유일 제조사'라는 1차 자료 2건을 결합해 표시했습니다(간접)."
+    }
+  ]
+}

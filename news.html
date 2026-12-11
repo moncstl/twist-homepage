@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko" data-theme="dark" data-build="public">
+<head>
+<meta name="twist-build" content="public">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뉴스 데스크 — 종목·섹터 라벨</title>
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2b323c;--text:#e9edf2;--muted:#9aa5b1;--up:#ff928e;--down:#8fb8ff;--accent:#7fb2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:1.2rem;margin:0}
+.topnav{display:flex;gap:12px;font-size:.88rem;flex-wrap:wrap}
+.topnav a{color:var(--accent);text-decoration:none}
+.rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;font-size:.8rem;color:var(--muted);margin:8px 0 14px}
+.rule b{color:var(--text);font-weight:700}
+.rule span{white-space:nowrap}
+.report-hero{display:block;text-decoration:none;color:var(--text);border:1px solid #3a4654;background:linear-gradient(135deg,#17212e,#14181e);border-radius:12px;padding:13px 15px;margin:0 0 14px}
+.report-hero small{display:block;color:#b58cff;font-size:.73rem;margin-bottom:3px}
+.report-hero strong{display:block;font-size:1.02rem;line-height:1.45}
+.report-hero span{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input[type=search]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:min(360px,100%)}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font:inherit;font-size:.82rem;color:var(--text);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:#7fb2ff88;background:#7fb2ff16}
+.feed{display:grid;gap:8px}
+.news-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px}
+.news-meta{display:flex;gap:9px;align-items:baseline;color:var(--muted);font-size:.75rem;margin-bottom:3px}
+.news-meta time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.news-title{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-weight:650;line-height:1.45;padding:0;margin:0 0 7px;cursor:pointer}
+.news-title:hover{color:#cfe2ff}
+.news-sum{color:#b9c3ce;font-size:.83rem;line-height:1.5;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:.73rem;text-decoration:none;border:1px solid #3a434f;background:#1c222a;color:var(--text);line-height:1.5}
+.tag.stock{border-color:#7fb2ff66;color:#bfd7ff}
+.tag.sector{border-color:#4fc3f766;color:#a8e4f8}
+.tag.broker{border-color:#b58cff66;color:#d8c5ff}
+.more{display:block;margin:14px auto 4px;padding:9px 16px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.note{color:var(--muted);font-size:.8rem;margin:10px 2px}
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-back{position:absolute;inset:0;background:#000a;backdrop-filter:blur(3px)}
+.modal-card{position:relative;width:min(560px,100%);max-height:82vh;overflow:auto;background:#14181e;border:1px solid #39424e;border-radius:14px;padding:18px 18px 16px;box-shadow:0 20px 60px #000b}
+.modal-x{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--muted);font-size:1.4rem;cursor:pointer;padding:4px 8px}
+.modal-kicker{color:var(--muted);font-size:.75rem;margin-bottom:4px}
+.modal-card h2{font-size:1.03rem;line-height:1.45;margin:0 24px 10px 0}
+.modal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.modal-body{white-space:pre-wrap;color:#c9d2dc;font-size:.84rem;line-height:1.6;margin:0 0 12px}
+.modal-links{display:flex;flex-wrap:wrap;gap:8px}
+.modal-links a,.modal-links button{display:inline-flex;align-items:center;border:1px solid #3a434f;border-radius:8px;padding:7px 10px;font-size:.8rem;color:var(--text);text-decoration:none;background:#1c222a;cursor:pointer}
+.modal-links a.primary{border-color:#7fb2ff88;background:#7fb2ff16}
+@media(max-width:640px){.wrap{padding:14px}.news-card{padding:11px 12px}.news-title{font-size:.95rem}}
+</style>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script></head>
+<body>
+<header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:980px">
+<div class="sc-inner">
+<a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
+<nav class="sc-nav" aria-label="주 메뉴"><a href="index.html">오늘</a><a href="market-summary.html">시장</a><a href="market-detail.html#view/explore/picks">종목</a><a href="reports/index.html">리서치</a><a href="market-detail.html#view/verify/scorecard">검증</a><a href="market-detail.html#view/my/watch">내 보드</a></nav>
+<div class="sc-tools"><button class="sc-search-btn" type="button" aria-expanded="false" aria-controls="sc-search-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sc-search-word">검색</span></button><span class="sc-basis" title="데이터 기준일"><span class="sc-basis-k">기준</span> <strong data-sc-date>확인 중</strong></span></div>
+</div>
+<div class="sc-panel" id="sc-search-panel" hidden>
+<div class="sc-form" role="search"><input class="sc-input" type="search" name="q" placeholder="종목명·종목코드·초성 검색" aria-label="통합 검색" autocomplete="off"></div>
+<p class="sc-status" data-sc-status aria-live="polite"></p>
+<ul class="sc-results" data-sc-results></ul>
+</div>
+</header>
+<div class="wrap">
+<header>
+  <h1>뉴스 데스크</h1>
+  <div class="topnav"><a href="chart.html">우리 차트</a><a href="heatmap.html">히트맵</a><a href="guide.html">보는 법</a></div>
+</header>
+
+<div class="rule">
+  <b>읽는 규칙</b>
+  <span>종목·섹터 라벨 = 정식 페이지 이동</span>
+  <span>· 제목 = 요약 팝업</span>
+  <span>· 원문 = 새 탭</span>
+</div>
+
+<a class="report-hero" href="reports/2026-12-10-fomc-after.html"><small>픽클 리서치 · 2026-12-10</small><strong>금리 인상은 끝, 인하는 멀다</strong><span>12월 FOMC 이후 3개월 전망 — 지수는 숨 고르기, 돈은 AI 인프라로</span></a>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="종목·섹터·제목으로 찾기" aria-label="뉴스 검색">
+  <button class="chip" type="button" data-filter="all" aria-pressed="true">전체</button>
+  <button class="chip" type="button" data-filter="stock" aria-pressed="false">종목 라벨</button>
+  <button class="chip" type="button" data-filter="sector" aria-pressed="false">섹터 라벨</button>
+</div>
+
+<div class="feed" id="feed"></div>
+<button class="more" id="more" type="button" hidden>더 보기</button>
+<p class="note">출처: 우리 DB · 네이버증권 등 · 라벨은 원문에 붙은 종목·섹터 태그를 그대로 씁니다.</p>
+</div>
+
+<div id="entityModal" class="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="emTitle">
+    <button class="modal-x" type="button" data-close aria-label="닫기">×</button>
+    <div class="modal-kicker" id="emKicker"></div>
+    <h2 id="emTitle"></h2>
+    <div class="modal-tags" id="emTags"></div>
+    <p class="modal-body" id="emBody"></p>
+    <div class="modal-links" id="emLinks"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var all = [], shown = 0, PAGE = 40, filter = 'all', q = '', sectorSet = {};
+  var feed = document.getElementById('feed'), more = document.getElementById('more');
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function stockTag(t) { return '<a class="tag stock" href="chart.html?code=' + encodeURIComponent(t.c) + '">' + esc(t.n) + '</a>'; }
+  function sectorTag(s) { var href = sectorSet[s] ? 'heatmap.html?sector=' + encodeURIComponent(s) : 'news.html?q=' + encodeURIComponent(s); return '<a class="tag sector" href="' + href + '">' + esc(s) + '</a>'; }
+  function tagsOf(n) { return (n.tk || []).map(stockTag).join('') + (n.sc || []).map(sectorTag).join(''); }
+  function modal(n) {
+    document.getElementById('emKicker').textContent = n.d + ' · ' + (n.src || '뉴스');
+    document.getElementById('emTitle').textContent = n.t;
+    document.getElementById('emTags').innerHTML = tagsOf(n);
+    document.getElementById('emBody').textContent = n.s || '요약이 없습니다. 원문에서 확인해 주세요.';
+    var links = '';
+    if (n.u) links += '<a class="primary" href="' + esc(n.u) + '" target="_blank" rel="noopener">원문 열기</a>';
+    if (n.tk && n.tk.length) links += '<a href="chart.html?code=' + encodeURIComponent(n.tk[0].c) + '">' + esc(n.tk[0].n) + ' 차트로</a>';
+    if (n.sc && n.sc.length) links += '<a href="heatmap.html?sector=' + encodeURIComponent(n.sc[0]) + '">' + esc(n.sc[0]) + ' 히트맵</a>';
+    document.getElementById('emLinks').innerHTML = links || '<button type="button" data-close>닫기</button>';
+    document.getElementById('entityModal').hidden = false;
+  }
+  function closeModal() { document.getElementById('entityModal').hidden = true; }
+
+  function filtered() {
+    var needle = q.trim().toLowerCase();
+    return all.filter(function (n) {
+      if (filter === 'stock' && !(n.tk && n.tk.length)) return false;
+      if (filter === 'sector' && !(n.sc && n.sc.length)) return false;
+      if (!needle) return true;
+      var hay = [n.t, n.s, n.src].concat((n.tk || []).map(function (t) { return t.n; })).concat(n.sc || []).join(' ').toLowerCase();
+      return hay.indexOf(needle) >= 0;
+    });
+  }
+  function render(reset) {
+    var list = filtered();
+    if (reset) { feed.innerHTML = ''; shown = 0; }
+    var next = list.slice(shown, shown + PAGE);
+    feed.insertAdjacentHTML('beforeend', next.map(function (n, i) {
+      var idx = all.indexOf(n);
+      return '<article class="news-card"><div class="news-meta"><time>' + esc(n.d) + '</time><span>' + esc(n.src) + '</span></div>' +
+        '<button class="news-title" type="button" data-n="' + idx + '">' + esc(n.t) + '</button>' +
+        (n.s ? '<p class="news-sum">' + esc(n.s) + '</p>' : '') +
+        '<div class="tags">' + tagsOf(n) + '</div></article>';
+    }).join(''));
+    shown += next.length;
+    more.hidden = shown >= list.length;
+  }
+
+  document.getElementById('q').addEventListener('input', function () { q = this.value; render(true); });
+  var initialQ = new URLSearchParams(location.search).get('q');
+  if (initialQ) { q = initialQ; document.getElementById('q').value = initialQ; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (b) {
+    b.addEventListener('click', function () {
+      filter = b.dataset.filter;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      render(true);
+    });
+  });
+  more.addEventListener('click', function () { render(false); });
+  feed.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]');
+    if (b) modal(all[Number(b.dataset.n)]);
+  });
+  document.getElementById('entityModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  Promise.all([
+    fetch('data/daily/news_feed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+    fetch('data/daily/sector_names.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+  ]).then(function (res) {
+    all = res[0] || [];
+    (res[1] || []).forEach(function (n) { sectorSet[n] = true; });
+    render(true);
+  }).catch(function () {
+    feed.innerHTML = '<p class="note">뉴스 데이터를 불러오지 못했습니다.</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+/* 세상을비틀다 · 반도체 기업 관계도 (relations.html)
+ * Cytoscape.js 그래프 + 원장(data/company-relations.json)만 읽는다.
+ * 값은 페이지에 박지 않는다 — 개수·기준일도 원장에서 계산한다.
+ */
+
+.rel-wrap{max-width:1120px}
+.rel-kicker{margin:22px 0 6px;color:var(--muted);font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rel-wrap h1{margin:0 0 10px}
+.rel-lead{max-width:78ch}
+.rel-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 22px}
+.rel-stat{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px}
+.rel-stat b{display:block;font-size:1.45rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.rel-stat span{display:block;margin-top:2px;color:var(--muted);font-size:.8rem}
+
+.rel-map{border:1px solid var(--line);border-radius:16px;background:#12161c;overflow:hidden}
+.rel-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-bottom:1px solid var(--line);background:#151a20}
+.rel-filters{display:flex;flex-wrap:wrap;gap:6px}
+.rel-filters button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.rel-filters button:hover{background:#1d242c}
+/* 키보드 초점 — 필터·맞춤·패널 안 링크·버튼까지 한 번에(마우스 클릭에는 안 그린다) */
+.rel-wrap :where(a,button,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rel-filters button[aria-pressed="true"]{background:#eef2f7;border-color:#eef2f7;color:#16202b}
+.rel-filters .n{font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.rel-filters button[aria-pressed="true"] .n{color:#44515f}
+.rel-filters .sw{width:9px;height:9px;border-radius:50%;flex:none}
+.rel-fit{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;margin-left:auto}
+.rel-fit:hover{color:var(--text);border-color:var(--accent)}
+.rel-hint{margin:0;color:var(--muted);font-size:.82rem}
+.rel-hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.76rem;background:#0f1216;color:var(--text)}
+
+.rel-body{display:grid;grid-template-columns:minmax(0,1fr) 348px;align-items:stretch}
+#rel-graph{min-height:540px;height:min(66vh,620px);min-width:0;background:radial-gradient(circle at 50% 40%,#18202a 0%,#12161c 70%)}
+.rel-panel{border-left:1px solid var(--line);padding:16px 16px 20px;overflow:auto;max-height:min(66vh,620px);background:#141920}
+.rel-panel h2{margin:0 0 10px;font-size:1rem}
+.rel-panel .rp-empty{margin:0;color:var(--muted);font-size:.9rem;line-height:1.65}
+.rel-panel .rp-empty ul{margin:10px 0 0;padding-left:18px}
+.rel-panel .rp-empty li{margin:5px 0}
+.rp-type{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:800;color:#0f1216;background:#9aa5b1}
+.rp-flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 14px;font-size:1.02rem;font-weight:800;line-height:1.35}
+.rp-flow .arrow{color:var(--muted);font-weight:700}
+.rp-flow small{display:block;color:var(--muted);font-size:.74rem;font-weight:600}
+.rp-dl{margin:0;display:grid;gap:10px}
+.rp-dl dt{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.02em}
+.rp-dl dd{margin:2px 0 0;font-size:.92rem;line-height:1.6}
+.rp-amount{color:#ffd9a0;font-weight:700}
+.rp-quote{margin:0;padding:10px 12px;border-left:3px solid var(--line);background:#0f1216;border-radius:6px;color:#cfd8e3;font-size:.86rem;line-height:1.6}
+.rp-src{margin:0;font-size:.86rem;line-height:1.55}
+.rp-src a{display:inline-block;margin-top:4px;font-weight:700;word-break:break-all}
+.rp-extra{margin:10px 0 0;padding-left:16px;font-size:.8rem;color:var(--muted)}
+.rp-extra li{margin:4px 0;word-break:break-all}
+.rp-evidence{margin:12px 0 0;font-size:.78rem;color:var(--muted)}
+.rp-evidence b{color:#8fd6a8;font-weight:700}
+.rp-evidence b.warn{color:var(--warn)}
+.rp-node-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.rp-node-list button{width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#0f1216;color:var(--text);font:inherit;font-size:.84rem;cursor:pointer}
+.rp-node-list button:hover{border-color:var(--accent)}
+.rp-close{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;padding:4px 9px;cursor:pointer}
+
+.rel-fallback{margin:0;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--warn);font-size:.86rem}
+
+.rel-section{margin-top:34px}
+.rel-section h2{font-size:1.15rem}
+.rel-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.rel-table{margin:0;font-size:.88rem;min-width:820px}
+table.rel-table th{position:sticky;top:0;background:#1a2028;z-index:1}
+table.rel-table td{padding:9px 8px}
+table.rel-table tr[data-edge]{cursor:pointer}
+table.rel-table tr[data-edge]:hover td{background:#1c242d}
+table.rel-table .t{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700}
+table.rel-table .t i{width:8px;height:8px;border-radius:50%;display:inline-block}
+table.rel-table .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.rel-table a{word-break:break-all}
+
+.rel-notes{margin:12px 0 0;padding-left:20px}
+.rel-notes li{margin:7px 0;font-size:.92rem}
+.rel-notes .ev-indirect{color:var(--warn);font-weight:700}
+
+@media (max-width:900px){
+  /* minmax(0,1fr): 캔버스가 px 폭을 들고 있어도 화면 폭에 맞춰 줄어들게 한다(회전 시 잘림 방지) */
+  .rel-body{grid-template-columns:minmax(0,1fr)}
+  #rel-graph{height:min(58vh,520px);min-height:440px}
+  .rel-panel{border-left:0;border-top:1px solid var(--line);max-height:none}
+  .rel-fit{margin-left:0}
+  .rel-wrap{padding-left:14px;padding-right:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .rel-filters button{transition:background .12s ease,border-color .12s ease}
+}

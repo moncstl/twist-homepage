@@ -1,0 +1,64 @@
+:root{color-scheme:light;--ink:#17202b;--quiet:#475569;--line:#cbd5e1;--link:#07538a;--paper:#fff;--bg:#f3f4f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}a{color:var(--link);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--link);outline-offset:4px}header{background:var(--paper);border-bottom:1px solid var(--line)}header nav,main,footer{max-width:960px;margin:auto;padding:15px clamp(16px,4vw,32px)}nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}nav a{display:inline-flex;align-items:center;min-height:44px}.brand{font-weight:820;color:var(--ink)}nav [aria-current=page]{font-weight:700;color:var(--ink);text-decoration:none}main{padding-top:clamp(24px,6vw,54px)}h1,h2,h3{line-height:1.26;letter-spacing:-.03em}h1{font-size:clamp(1.95rem,4vw,3.1rem);margin:.28em 0}h2{font-size:1.45rem;margin:1.4em 0 .45em}h3{font-size:1.23rem;margin:.3em 0}.kicker,.fine{color:var(--quiet);font-size:.91rem}.kicker{font-weight:750}p{margin:.55em 0 1em}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,30px)}article.panel{max-width:78ch}.cardlink{display:inline-flex;align-items:center;min-height:44px;font-weight:760}.facts{margin:0;padding-left:1.3em}.facts li{margin-bottom:.52em}.note{border-left:3px solid var(--line);padding-left:13px;color:var(--quiet)}footer{color:var(--quiet);font-size:.9rem}.hero{max-width:70ch}.hero p{color:var(--quiet)}@media(max-width:620px){.cards{grid-template-columns:1fr}body{font-size:15px}}
+
+/* Shared chart scale, intentionally independent of each report's range. */
+.return-figure{margin:1.2rem 0;padding:clamp(12px,3vw,20px);border:1px solid var(--line);border-radius:14px;background:#f8fafc;color:var(--ink)}
+.return-figure figcaption{font-size:1rem;font-weight:770;line-height:1.45}
+.return-chart{--loss:#963740;--gain:#126657;--grid:#d9e1ea;--zero:#526071;display:grid;gap:12px;margin:1rem 0 .8rem}
+.return-row{display:grid;grid-template-columns:minmax(88px,1.3fr) minmax(76px,2.8fr) minmax(60px,.72fr);align-items:center;gap:8px}
+.return-label{font-size:.83rem;line-height:1.25;font-weight:700;word-break:normal}
+.return-value{font-size:.84rem;font-variant-numeric:tabular-nums;font-weight:750;text-align:right;white-space:nowrap}
+.return-value.loss{color:var(--loss)}.return-value.gain{color:var(--gain)}
+.return-track{position:relative;display:block;height:20px;border:1px solid var(--grid);background:repeating-linear-gradient(to right,#fff 0, #fff calc(25% - 1px),var(--grid) calc(25% - 1px),var(--grid) 25%);border-radius:4px}
+.return-track::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--zero);pointer-events:none}
+.return-bar{position:absolute;top:4px;bottom:4px;width:var(--extent);border-radius:2px}
+.return-bar.loss{right:50%;background:var(--loss)}.return-bar.gain{left:50%;background:var(--gain)}
+.return-axis{display:flex;justify-content:space-between;gap:0;font-size:clamp(.63rem,1.8vw,.75rem);font-variant-numeric:tabular-nums;color:var(--quiet);white-space:nowrap}
+.return-axis span{min-width:0}
+.return-table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:.87rem;margin-top:.6rem}
+.return-table caption{text-align:left;color:var(--quiet);font-size:.85rem;margin-bottom:.25rem}
+.return-table th,.return-table td{padding:.32rem .3rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.return-table th:first-child{width:64%;font-weight:650}
+.return-table thead th:last-child,.return-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.return-method{font-size:.88rem;color:var(--quiet);margin:.75rem 0 0}
+@media(max-width:380px){.return-row{gap:5px;grid-template-columns:minmax(69px,1.1fr) minmax(60px,2fr) minmax(58px,.72fr)}.return-label{font-size:.8rem}}
+
+.evidence-svg{display:block;width:100%;height:auto;margin:.5rem 0}
+.evidence-svg .chart-grid{stroke:var(--grid,#d9e1ea);stroke-width:1}
+.evidence-svg .chart-label{fill:#3c4859;font:11px system-ui,sans-serif}
+.evidence-svg .lig-series,.evidence-svg .etf-series{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.evidence-svg .lig-series{stroke:#963740}.evidence-svg .etf-series{stroke:#155f91;stroke-dasharray:5 4}
+.evidence-svg .lig-dot{fill:#963740}.evidence-svg .etf-dot{fill:#155f91}
+.figure-key{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.85rem;color:var(--quiet);padding:0;margin:.1rem 0 .3rem;list-style:none}
+.figure-key span{display:inline-block;width:20px;vertical-align:middle;margin-right:5px;border-top:3px solid #963740}
+.figure-key .fund{border-top:3px dashed #155f91}
+.history-table th:first-child{width:35%}
+.history-table td{text-align:right;font-variant-numeric:tabular-nums}
+.history-table thead th:not(:first-child){text-align:right}
+.evidence-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:.7rem 0}.evidence-cards div{padding:10px;background:white;border:1px solid var(--line);border-radius:9px}.evidence-cards dt{font-weight:680;font-size:.85rem;color:var(--quiet)}.evidence-cards dd{margin:.3rem 0 0;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}.evidence-cards small{display:block;font-size:.79rem;font-weight:500;color:var(--quiet)}
+.event-timeline{padding-left:.9rem;list-style:none;margin:1rem .4rem;border-left:2px solid #155f91}.event-timeline li{padding:0 0 .7rem .35rem}.event-timeline li:last-child{padding-bottom:0}.event-timeline time{font-variant-numeric:tabular-nums;font-weight:760;color:var(--link)}.event-timeline p{margin:0;font-size:.85rem;color:var(--quiet)}
+.finance-track{display:block;height:13px;border-radius:3px;background:#e8eef4;min-width:0}.finance-bar{display:block;height:100%;width:var(--extent);border-radius:3px;background:#155f91}
+.term-list dt{font-weight:780;margin-top:.7em}.term-list dd{margin:.12em 0 .5em;color:var(--quiet)}
+@media(max-width:390px){.evidence-cards{grid-template-columns:1fr}}
+
+/* In-text glossary cards: editorial controls never replace the plain-language glossary. */
+.term-help{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none;font-size:.83rem;font-weight:780;color:var(--link);border-radius:10px}
+.term-help>img{display:block;width:20px;height:20px;border-radius:50%}
+.term-help:hover>img,.term-help:focus-visible>img{outline:2px solid #174e72}
+.term-dialog{width:min(calc(100vw - 24px),626px);max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 14px 58px #1019294d;overflow:auto}
+.term-dialog::backdrop{background:#10192999}
+.term-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(12px,4vw,22px);border-bottom:1px solid var(--line)}
+.term-dialog-head h2{margin:0;font-size:clamp(1.1rem,4.6vw,1.55rem)}
+.term-dialog-close{font:inherit;font-weight:710;min-height:44px;min-width:54px;padding:0 9px;flex:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--bg);cursor:pointer}
+.term-dialog-close:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.term-dialog-body{padding:12px clamp(12px,4vw,22px) 0}
+.term-dialog-description{font-size:.98rem;margin:0 0 .7rem}
+.term-dialog-image,.glossary-image{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px;background:#f8fafc}
+.term-dialog-image[hidden]{display:none}
+.term-dialog-footer{padding:0 clamp(12px,4vw,22px);margin:0 0 8px}
+.term-dialog-footer a{display:inline-flex;align-items:center;min-height:44px}
+.glossary-nav{display:flex;flex-wrap:wrap;gap:4px 14px;margin:.5em 0 1.5em;padding:0;list-style:none}
+.glossary-nav a{display:inline-flex;align-items:center;min-height:44px}
+.glossary-card{scroll-margin-top:16px;margin-bottom:16px}
+.glossary-card:target{border-color:var(--link);outline:2px solid #07538a55}
+.glossary-card h2{margin:.15em 0 .5em}
