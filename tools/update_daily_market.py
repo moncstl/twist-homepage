@@ -4,6 +4,10 @@
 chart.html 이 읽는 `data/daily/{ticker}.json`(시가·고가·저가·종가·거래량)과
 `data/daily/indices.json`(KOSPI·KOSDAQ)을 **기존 스키마 그대로** 최신 거래일까지 잇는다.
 
+마지막에 `tools/update_home_snapshot.py` 를 불러 홈 상단 띠 `data/home-market-snapshot.json`
+(한국장 마감 기준일·투자자 수급 강도·원·달러/미 10년/나스닥 미니 미니 추이)도 같은 거래일로 맞춘다.
+`--no-snapshot` 으로 끄고, `--check` 에서는 쓰기가 없으므로 건너뛴다.
+
 원칙
   - 이미 들어 있는 봉은 절대 고치지 않는다(앞부분은 손대지 않고 뒤에만 덧붙인다).
   - 국내 종목(6자리 코드)은 네이버 금융 일별 시세(siseJson)로, 해외 종목은 Yahoo Finance
@@ -16,6 +20,7 @@ chart.html 이 읽는 `data/daily/{ticker}.json`(시가·고가·저가·종가�
     python3 tools/update_daily_market.py                  # 전체 종목·지수 최신화
     python3 tools/update_daily_market.py 005930 NVDA       # 지정 종목만
     python3 tools/update_daily_market.py --as-of 2026-12-11  # 기준일 지정(기본: 오늘 KST)
+    python3 tools/update_daily_market.py --no-snapshot        # 상단 띠 스냅샷은 건너뛴다
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -169,6 +175,7 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="쓰기 없이 반영 예정만 출력")
     ap.add_argument("--as-of", default=None, help="기준일 YYYY-MM-DD (기본: 오늘 KST)")
     ap.add_argument("--no-index", action="store_true", help="지수는 건너뛴다")
+    ap.add_argument("--no-snapshot", action="store_true", help="홈 상단 띠 스냅샷(home-market-snapshot.json)은 건너뛴다")
     args = ap.parse_args(argv)
 
     today = datetime.strptime(args.as_of, "%Y-%m-%d").replace(tzinfo=KST) if args.as_of \
@@ -245,6 +252,18 @@ def main(argv=None) -> int:
             changed += 1
         else:
             print(f"indices: 이미 최신 ({last})")
+
+    # ---------------- 홈 상단 띠 스냅샷 ----------------
+    # 일봉·지수와 같은 거래일 기준으로 상단 띠(종가·수급·거시 미니 추이)도 함께 맞춘다.
+    # 값은 전부 공식 원천 실측치이고, 규칙·검증은 tools/update_home_snapshot.py 가 갖는다.
+    if not args.no_snapshot and not args.check:
+        snapshot = Path(__file__).with_name("update_home_snapshot.py")
+        proc = subprocess.run([sys.executable, str(snapshot), "--db", str(WORK_DB)],
+                              capture_output=True, text=True)
+        print(proc.stdout.rstrip())
+        if proc.returncode:
+            print("  ! 스냅샷 갱신 실패:", proc.stderr.strip(), file=sys.stderr)
+            failures.append("home-market-snapshot.json 갱신 실패")
 
     if failures:
         print("\n실패:", *failures, sep="\n  - ")
