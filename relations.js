@@ -236,7 +236,7 @@
           target: e.to,
           type: e.type,
           color: t.color,
-          elabel: `${nameOf(e.from)} → ${nameOf(e.to)} · ${e.item}`,
+          elabel: `${t.label}` + (e.amount ? ' · ' + e.amount.split(' ')[0] : ''),
         },
       });
     });
@@ -519,7 +519,7 @@
     function applyFilter(type) {
       activeType = type;
       filterButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.type === type ? 'true' : 'false'));
-      clearSelection(true);
+      clearSelection();
       if (type === 'all') {
         showAll();
       } else {
