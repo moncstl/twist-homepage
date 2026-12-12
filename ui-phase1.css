@@ -1,0 +1,175 @@
+/* 시장 레이더 UI·UX 1단계(높음 #1~#7) — 2026-12-12
+ *
+ * 1) 첫 화면: 헤더 바로 아래 코스피 헤드라인. 언어·테마·촘촘 보기는 설정(⚙)으로.
+ * 2) 메뉴: 상단·서랍·하단 탭·푸터가 site-menu.js 의 한 목록을 읽는다(활성 표시 1개).
+ * 4) 기준일 배지: 카드 우상단 같은 자리, 3거래일 이상 지나면 주황 "N일 전".
+ * 5) 하위 화면: PC=사이드바만, 모바일=하위 탭만. 반복 안내 상자는 본문 끝으로 1회.
+ * 6) 모바일: 섹션을 숨기지 않고 "요약 1줄 + 펼치기"로. 하단 탭 5개·활성 표시.
+ * 7) 빈 값: 사유·마지막 값 표시, 빈 열은 숨김.
+ */
+
+/* ── #1 첫 화면 ─────────────────────────────────────────── */
+/* 히어로 첫 요소가 헤드라인: 위 여백을 줄이고 안내문은 배지로 접는다 */
+#top .wrap > h1:first-of-type{margin-top:2px}
+#top .hero-pills{margin-bottom:8px}
+#top .market-landing-nav{display:none}          /* 시장 홈/시장 요약은 메뉴·설정으로 옮겼다 */
+
+/* 한 줄 데이터 배지(클릭하면 원문 펼침) */
+#domestic-data-notice.data-badge{display:block;box-sizing:border-box;margin:0 0 10px;padding:0;
+  border:0;background:none;font-size:.875rem;line-height:1.45}
+#domestic-data-notice.data-badge>summary{display:inline-flex;align-items:center;gap:6px;min-height:28px;
+  padding:3px 10px;border:1px solid var(--line,#d6d9df);border-radius:999px;background:var(--surface,#fbfbfc);
+  color:var(--muted,#555b66);font-size:12px;font-weight:750;cursor:pointer;list-style:none}
+#domestic-data-notice.data-badge>summary::-webkit-details-marker{display:none}
+#domestic-data-notice.data-badge>summary::before{content:'';width:7px;height:7px;border-radius:50%;
+  background:#b26b06;flex:none}
+#domestic-data-notice.data-badge>summary::after{content:'▾';font-size:10px;opacity:.7}
+#domestic-data-notice.data-badge[open]>summary::after{content:'▴'}
+#domestic-data-notice.data-badge>summary:hover{border-color:var(--accent-2,#3b5bdb);color:var(--text,#18181b)}
+.data-badge-body{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#d6d9df);border-left:3px solid #b26b06;
+  border-radius:10px;background:var(--surface,#fbfbfc);color:var(--muted,#414750);font-size:12.5px;line-height:1.6}
+.data-badge-body p{margin:0 0 6px}
+.data-badge-body p:last-child{margin-bottom:0}
+.data-badge-body strong{color:var(--text,#18181b)}
+html[lang|="en"] .data-badge-body [lang="ko"]{display:none}
+html[lang="ko"] .data-badge-body [lang="en"]{display:none}
+
+/* 설정(⚙) — 상단 아이콘은 설정 시트를 연다 */
+#settingsTopBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* 설정 시트 안의 새 행(언어·행 간격) */
+.all-settings .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;padding:6px 0;border-top:1px dashed var(--line-soft,#e6e8ec);font-size:13px}
+.all-settings .set-row:first-of-type{border-top:0}
+.all-settings .set-row .seg button[aria-pressed="true"]{font-weight:800}
+
+/* ── #2 메뉴(단일 정의) ─────────────────────────────────── */
+/* 상단 메뉴: 현재 화면 하나만 강조 */
+.td-top-nav a[aria-current]{background:var(--surface,#fff);text-decoration:underline;font-weight:800}
+.td-top-nav a{color:var(--text,#18181b);white-space:nowrap}
+
+/* 서랍 메뉴 */
+.sidenav .tree-parent-link{display:block;flex:1;min-width:0;color:inherit;text-decoration:none}
+.sidenav .tree-row{display:flex;align-items:center;gap:6px}
+.sidenav .active-branch>.tree-row .tree-parent-text strong{color:var(--accent-2,#3b5bdb)}
+.sidenav .tree-leaf[aria-current="page"]{font-weight:800;color:var(--accent-2,#3b5bdb)}
+.sidenav .tree-leaf{display:block;padding:6px 8px 6px 34px;border-radius:7px;text-decoration:none;color:inherit;font-size:12.5px}
+.sidenav .tree-leaf:focus{outline:2px solid var(--accent-2,#3b5bdb);outline-offset:1px}
+
+/* 하단 탭: 5개, 현재 탭 색·굵기 표시 */
+@media (max-width:760px){
+  .tabbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .tabbar .tb{min-width:0;width:auto;padding:4px 2px;font-size:11.5px;gap:1px}
+  .tabbar .tb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tabbar .tb[aria-current="page"]{color:var(--accent-2,#3b5bdb);font-weight:800}
+  .tabbar .tb[aria-current="page"] svg{stroke-width:2.1}
+}
+
+/* 푸터 바로가기 */
+.foot-col .foot-menu{display:flex;flex-direction:column;gap:5px}
+.foot-col .foot-menu a{color:inherit;text-decoration:none;font-size:12.5px}
+.foot-col .foot-menu a:hover{text-decoration:underline}
+
+/* ── #4 기준일 배지 ─────────────────────────────────────── */
+.card, .td-panel{position:relative}
+.basis-chip{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:1px 7px;
+  border:1px solid var(--line,#dfe2e7);border-radius:999px;background:var(--surface,#f7f8fa);
+  color:var(--muted,#5b616c);font-size:11px;font-weight:750;white-space:nowrap;line-height:1.6;flex:0 0 auto}
+.basis-chip.stale{color:#8a4b00;background:#fff1dc;border-color:#e0a76a}
+.basis-chip[title]{cursor:help}
+.td-head .basis-chip{margin-left:auto;margin-right:6px}
+.td-head{flex-wrap:nowrap}
+.sec-head .basis-chip, .card-head .basis-chip{margin-left:auto}
+.hero-pills .basis-chip{margin-left:0}
+
+/* ── #5 하위 화면 겹침 정리 ─────────────────────────────── */
+/* PC: 사이드바 + 하위 탭 중 하위 탭을 숨긴다(사이드바만). 모바일: 반대 */
+@media (min-width:761px){
+  #screenSiblings{display:none!important}
+}
+@media (max-width:760px){
+  #screenSiblings{display:flex}
+}
+/* 반복 안내 상자는 본문 끝 '함께 볼 자료' 한 곳으로 옮긴다 */
+#main > .reading-path{display:none}
+.reading-path-end{margin:18px 0 8px;padding:12px 14px;border:1px solid var(--line,#dfe2e7);
+  border-radius:12px;background:var(--surface,#fbfbfc);font-size:12.5px;line-height:1.6;
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.reading-path-end strong{font-size:12px;letter-spacing:.02em;color:var(--muted,#5b616c)}
+.reading-path-end a{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--line,#dfe2e7);text-decoration:none;color:var(--accent-2,#3b5bdb);font-weight:700}
+.reading-path-end .reading-path-context{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.reading-path-end .reading-path-context a{color:var(--text,#18181b)}
+
+/* 개발자용 데이터 대조 패널은 '데이터 기준' 안으로 접는다 */
+.market-context-wrap{margin:10px 0 0;border:1px solid var(--line,#dfe2e7);border-radius:12px;
+  background:var(--surface,#fbfbfc)}
+.market-context-wrap>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;
+  min-height:38px;padding:6px 12px;font-size:12.5px;font-weight:800;color:var(--muted,#5b616c)}
+.market-context-wrap>summary::-webkit-details-marker{display:none}
+.market-context-wrap>summary::after{content:'▾';margin-left:auto;font-size:10px;opacity:.75}
+.market-context-wrap[open]>summary::after{content:'▴'}
+.market-context-wrap .market-context{border:0;margin:0;padding:4px 12px 12px;background:none}
+
+/* ── #6 모바일 홈: 숨김 대신 요약 1줄 + 펼치기 ───────────── */
+@media (max-width:600px){
+  .td-panel.mobile-fold{padding-bottom:2px}
+  .td-panel.mobile-fold:not(.is-open)>*:not(.td-head):not(.td-fold-sum){display:none}
+  .td-panel.mobile-fold.is-open>*{display:revert}
+  .td-fold-sum{display:none}
+  .td-panel.mobile-fold>.td-fold-sum{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;
+    margin:4px 0 0;padding:4px 2px;border:0;background:none;color:var(--muted,#5b616c);
+    font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;overflow:hidden}
+  .td-panel.mobile-fold>.td-fold-sum>span{display:block;flex:1 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .td-panel.mobile-fold>.td-fold-sum::after{content:'펼치기 ▾';margin-left:auto;color:var(--accent-2,#3b5bdb);
+    font-weight:750;flex:none}
+  .td-panel.mobile-fold.is-open>.td-fold-sum::after{content:'접기 ▴'}
+  .td-panel.mobile-fold>.td-fold-sum b{color:var(--text,#18181b);font-weight:800}
+
+  /* 종목 상세: 가격·등락 → 관찰 계획 → 연결 관계 순서 */
+  #detailRoot .detail-order-price{order:-30}
+  #detailRoot .detail-order-chart{order:-20}
+  #detailRoot .detail-order-plan{order:-10}
+  #detailRoot .relation-hub{order:90}
+}
+
+/* 상세 화면 하단 탭: 글자 겹침(display:flex) 대신 5열 그리드 */
+body.detail-open .tabbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+
+/* ── #7 빈 값·대체 그림 ─────────────────────────────────── */
+.empty-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0;
+  font-size:12px;color:var(--muted,#5b616c);line-height:1.5}
+.empty-note b{color:var(--text,#18181b);font-weight:800}
+.index-fallback{margin-top:6px}
+.index-fallback svg{display:block;width:100%;height:auto;max-height:240px}
+.index-fallback figcaption{margin-top:4px;font-size:11.5px;color:var(--muted,#5b616c);line-height:1.5}
+.index-fallback .if-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted,#5b616c);margin-top:2px}
+.index-fallback .if-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:2px}
+
+/* 촘촘 보기(설정에서 고름) */
+[data-density="compact"] .td-panel{padding-block:6px}
+[data-density="compact"] .td-row,
+[data-density="compact"] .td-table :is(td,th){padding-block:4px}
+[data-density="compact"] .section.l2.l2-open{padding:14px 0 24px}
+
+/* #3 성적표 머리 숫자 — 홈 08과 검증 화면이 같은 이름·같은 값을 쓴다 */
+.score-headline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.score-headline-cell{padding:10px 12px;border:1px solid var(--line,#dfe2e7);border-radius:12px;
+  background:var(--surface,#fbfbfc);display:flex;flex-direction:column;gap:2px;min-width:0}
+.score-headline-cell span{font-size:11.5px;color:var(--muted,#5b616c);font-weight:700}
+.score-headline-cell b{font-size:19px;font-weight:850;letter-spacing:-.02em}
+.score-headline-cell em{font-style:normal;font-size:11.5px;color:var(--muted,#5b616c);line-height:1.4}
+@media (max-width:600px){.score-headline{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* 설정 시트의 '전체 메뉴' 목록 */
+.all-grid a small{display:block;font-size:10.5px;font-weight:750;color:var(--muted,#5b616c);
+  letter-spacing:.02em;margin-bottom:1px}
+.all-grid a{line-height:1.35}
+
+/* 좁은 화면에서 상단 아이콘 줄이 넘치지 않게 */
+@media (max-width:760px){
+  .top-actions{gap:6px}
+  .top-actions .install-btn,.top-actions .top-extra{display:none}
+}

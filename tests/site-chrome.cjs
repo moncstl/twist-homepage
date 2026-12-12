@@ -70,12 +70,21 @@ assert.ok(!deskTemplate.includes('v3-market-briefing-link'), 'v3-desk.template.h
 assert.ok(!deskTemplate.includes('v3-our-reports-link'), 'v3-desk.template.html: 리서치 탭과 겹치는 링크 제거');
 
 const deskNav = fs.readFileSync('v3-desk.js', 'utf8');
-assert.ok(deskNav.includes("['리서치','reports/index.html',null]"), 'v3-desk.js: 시장 상세 내비 6개 메뉴');
+/* 2026-12-12 UI·UX 1단계 #2: 상단 내비는 v3-desk.js 가 아니라 한 목록(site-menu)이 그린다. */
+assert.ok(!deskNav.includes("desktopNav=el('nav','td-top-nav')"), 'v3-desk.js: 상단 내비를 따로 만들지 않는다');
+const menuSource = fs.readFileSync('ui-phase1.js', 'utf8');
+for (const label of ['오늘', '시장', '종목', '리서치', '검증', '내 보드']) {
+  assert.ok(menuSource.includes("label: '" + label + "'"), 'ui-phase1.js: 메뉴 정의에 ' + label);
+}
+assert.ok(menuSource.includes("href: 'reports/index.html'"), 'ui-phase1.js: 리서치 목적지');
+assert.ok(menuSource.includes("const TABS = ['today', 'market', 'stocks', 'verify', 'my']"), 'ui-phase1.js: 모바일 하단 탭 5개');
 
 const detail = fs.readFileSync('market-detail.html', 'utf8');
-assert.ok(detail.includes('<a href="reports/index.html" class="tb">'), 'market-detail.html: 모바일 탭 리서치');
+assert.ok(detail.includes('class="tabbar"'), 'market-detail.html: 모바일 탭 자리(JS가 한 목록으로 그린다)');
+assert.ok(detail.includes('ui-phase1.js'), 'market-detail.html: 메뉴·기준일 배지 스크립트');
 const css = fs.readFileSync('styles.css', 'utf8');
-assert.equal((css.match(/grid-template-columns:repeat\(6,1fr\)/g) || []).length, 2, 'styles.css: 하단 탭 6칸');
+assert.equal((css.match(/grid-template-columns:repeat\(6,1fr\)/g) || []).length, 0, 'styles.css: 하단 탭 6칸 규칙은 5칸으로 바꾼다');
+assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'), 'styles.css: 하단 탭 5칸');
 
 /* 시장 홈·데스크톱 대시보드는 같은 파일이어야 한다(tests/home-routing.cjs 와 같은 전제). */
 assert.equal(fs.readFileSync('market-summary.html', 'utf8'), fs.readFileSync('desktop-dashboard.html', 'utf8'));

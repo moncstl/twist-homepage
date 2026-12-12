@@ -860,11 +860,12 @@
       h += '<div class="d-kv">'
         + kv('ATR20', a.atr20 != null ? won(a.atr20) + '원' : '—', a.atr_pct != null ? a.atr_pct.toFixed(2) + '%' : '')
         + kv('변동성 국면', a.regime || '—', a.rank20 != null ? '20일 백분위 ' + a.rank20.toFixed(0) : '')
-        /* v5 P0: 손익비를 두 기준으로 계산하므로 기준을 이름 안에 넣는다(카드·상세 동일 규칙). */
+        /* v5 P0: 손익비를 두 기준으로 계산하므로 기준을 이름 안에 넣는다(카드·상세 동일 규칙).
+           UI·UX 1단계 #3(2026-12-12): 이름에 산출일까지 붙여 화면마다 다른 날짜의 값이 섞이지 않게 한다. */
         + kv('ATR 손절밴드', a.stop_band != null ? won(a.stop_band) : '—', a.stop_dist != null ? pct2(a.stop_dist) + ' (1.5×ATR · 변동성 참고폭)' : '')
         + kv('ATR 목표밴드', a.target_band != null ? won(a.target_band) : '—', a.target_dist != null ? pct2(a.target_dist) + ' (2.5×ATR)' : '')
-        + kv('ATR 밴드 기준 손익비', a.rr != null ? a.rr.toFixed(2) : '—', '목표밴드 ÷ 손절밴드')
-        + (d.pick && d.pick.rr != null ? kv('진입가·무효가 기준 손익비', Number(d.pick.rr).toFixed(2), '타점 카드·계산기와 같은 값') : '')
+        + kv('ATR 손익비' + (a.date ? '(' + String(a.date).slice(5).replace('-', '/') + ')' : ''), a.rr != null ? a.rr.toFixed(2) : '—', '목표밴드 ÷ 손절밴드')
+        + (d.pick && d.pick.rr != null ? kv('계획 손익비' + (d.pick.run_at ? '(' + String(d.pick.run_at).slice(5, 10).replace('-', '/') + ' 산출)' : ''), Number(d.pick.rr).toFixed(2), '진입가·무효가 기준 · 타점 카드와 같은 값') : '')
         + kv('산출 근거', a.bars != null ? a.bars + '봉' : '—', a.date || '')
         + '</div>';
     } else {
