@@ -2,6 +2,29 @@
 'use strict';
 const en={
 "오늘":"Today",
+"투명 성적표":"Transparent scorecard",
+"글로벌 시장 릴레이":"Global market relay",
+"2주 시나리오 일정표":"2-week scenario calendar",
+"코스피100 다음 거래일 대비":"KOSPI100 next-day setup",
+"섹터 자금 이동":"Sector money flow",
+"외국인·기관 수급":"Foreign & institutional flows",
+"ETF 양방향 선택":"ETF two-way pick",
+"테마 레이더":"Theme radar",
+"영상·분석 허브":"Video & analysis hub",
+"내 관심종목과 계획":"My watchlist & plan",
+"지수 흐름 비교":"Index comparison",
+"방향":"Direction",
+"지수":"Indices",
+"위험 지표":"Risk gauges",
+"오늘 확인할 것":"Check today",
+"오늘의 한 표":"One call today",
+"내 방향 기록":"My direction log",
+"보는 법":"How to read",
+"계산 방법 보기":"Show how it is calculated",
+"정렬: 거래대금 배수 순":"Sorted by turnover multiple",
+"다시 보지 않기":"Don’t show again",
+"공지 닫기":"Dismiss notice",
+"이 종목에서 이어 보기":"Continue from this stock",
 "주요 메뉴":"Main navigation",
 "하단 메뉴":"Bottom navigation",
 "검색 열기":"Open search",
@@ -50,10 +73,11 @@ function text(s){
  return s.replace(/^ETF 편입 비중 (.+)$/, 'ETF weight $1').replace(/^상관계수 (.+?)(?: · (\d+)개 관측)?$/,(_,r,n)=>'Correlation '+r+(n?' · '+n+' observations':'')).replace(/^(\d{4}-\d{2}-\d{2}) 거래일( 보기)?$/,'Trading day $1');
 }
 const reactHome=!!document.getElementById('v3-root');
-let language='ko';
+ let language='ko';
 try{
  const saved=localStorage.getItem('radar:locale'), explicit=new URL(location.href).searchParams.get('lang');
- language=['en','ko'].includes(explicit)?explicit:(saved||(reactHome?'ko':((navigator.language||'ko').startsWith('ko')?'ko':'en')));
+ /* 2026-12-12 UI·UX 2단계 #14: 기본 언어는 한국어로 고정한다. 저장된 선택(?lang 또는 설정)만 우선한다. */
+ language=['en','ko'].includes(explicit)?explicit:(saved||'ko');
 }catch(e){}
 if(!['en','ko'].includes(language))language='ko';
 document.documentElement.lang=language;
