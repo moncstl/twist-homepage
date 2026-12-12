@@ -82,6 +82,20 @@ assert.ok(menuSource.includes("const TABS = ['today', 'market', 'stocks', 'verif
 const detail = fs.readFileSync('market-detail.html', 'utf8');
 assert.ok(detail.includes('class="tabbar"'), 'market-detail.html: 모바일 탭 자리(JS가 한 목록으로 그린다)');
 assert.ok(detail.includes('ui-phase1.js'), 'market-detail.html: 메뉴·기준일 배지 스크립트');
+/* 2026-12-12 UI·UX 2단계(중간·낮음 #8~#24) */
+assert.ok(detail.includes('ui-phase2.js'), 'market-detail.html: 2단계 UI 마감 스크립트');
+assert.ok(detail.includes('ui-phase2.css'), 'market-detail.html: 2단계 스타일');
+assert.equal((detail.match(/<footer class="footer">/g) || []).length, 1, 'market-detail.html: 푸터는 페이지당 하나');
+assert.ok(!/&#8204;|&#8203;|[\u200b-\u200d]/.test(detail), 'market-detail.html: 숫자 사이 제로폭 문자 없음');
+const phase2 = fs.readFileSync('ui-phase2.js', 'utf8');
+assert.ok(phase2.includes("'#scorecard': '#view/verify/scorecard'"), 'ui-phase2.js: 옛 해시 → #view 경로');
+assert.ok(phase2.includes('calc-details'), 'ui-phase2.js: 성적표 계산 방법 접기');
+const help = fs.readFileSync('section-help.js', 'utf8');
+assert.ok(/querySelectorAll\('h2\.l2-h'\)/.test(help), 'section-help.js: 「?」는 섹션 제목 하나에만');
+assert.ok(!/setInterval\(run/.test(help), 'section-help.js: 반복 재그리기(깜박임) 없음');
+const notice = fs.readFileSync('site-development-notice.js', 'utf8');
+assert.ok(!notice.includes('showModal'), 'site-development-notice.js: 모달 창을 쓰지 않는다(상단 한 줄 공지)');
+assert.ok(notice.includes('다시 보지 않기'), 'site-development-notice.js: 다시 보지 않기 저장');
 const css = fs.readFileSync('styles.css', 'utf8');
 assert.equal((css.match(/grid-template-columns:repeat\(6,1fr\)/g) || []).length, 0, 'styles.css: 하단 탭 6칸 규칙은 5칸으로 바꾼다');
 assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'), 'styles.css: 하단 탭 5칸');
