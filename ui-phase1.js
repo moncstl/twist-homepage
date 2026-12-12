@@ -962,5 +962,5 @@
       t2 = setTimeout(syncPickCards, 120);
     }).observe(picksSec, { childList: true, subtree: true });
   }
-  window.SiteMenu = { MENU, activeKey, apply: applyMenuState };
+  window.SiteMenu = { MENU, activeKey, apply: applyMenuState, ICONS };
 })();

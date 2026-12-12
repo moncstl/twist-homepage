@@ -369,6 +369,19 @@
   border-radius: 0 0 10px 10px;
 }
 
+/* ── #19 섹션 아이콘(선 아이콘) ─────────────────────── */
+.l2-h .sico svg, .sec-head .sico svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -2px;
+}
+.l2-h .sico { display: inline-flex; align-items: center; margin-inline-end: 5px; }
+
 /* ── #17 헤더 장식: BETA는 점 하나로 ─────────────────────── */
 .topbar .beta-dot {
   flex: none;

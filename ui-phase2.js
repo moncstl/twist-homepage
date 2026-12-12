@@ -109,8 +109,32 @@
     $$('.topbar .beta, .topbar .install-btn, .topbar .helpbtn').forEach((n) => n.remove());
   }
 
+  /* #19 섹션 제목 아이콘: 이모지(🏆·🌍·🧲·⭐)와 선 아이콘이 섞여 있던 것을 메뉴와 같은 선 아이콘으로 통일 */
+  const SICO_BY_CHAR = { '🏆': 'verify', '📊': 'verify', '🌍': 'market', '🌏': 'market', '🌎': 'market', '🧲': 'stocks', '⭐': 'my', '📈': 'today', '📉': 'today' };
+  function svgIcon(key) {
+    const paths = window.SiteMenu && window.SiteMenu.ICONS;
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', (paths && paths[key]) || (paths && paths.today) || 'M4 12h16');
+    s.append(p);
+    return s;
+  }
+  function unifySectionIcons() {
+    $$('.sico').forEach((box) => {
+      if (box.querySelector('svg')) return;
+      const key = SICO_BY_CHAR[(box.textContent || '').trim()];
+      if (!key) return;
+      box.replaceChildren(svgIcon(key));
+      box.setAttribute('aria-hidden', 'true');
+    });
+  }
+
   function run() {
     tidyHeader();
+    unifySectionIcons();
     unifyHashLinks();
     foldScoreMethod();
     trimFoldSummary();
