@@ -100,7 +100,14 @@
     ['국내 신용융자 · 5거래일 변화',liq?.date,liq?.credit_5d,'억 원'],
     ['풋·콜 비율',wh.pcr?.as_of,wh.pcr?.value,''],
     ['글로벌 순유동성 · 4주 변화',wh.net?.as_of,wh.net?.chg4w,'십억 달러']
-  ].forEach(([title,at,value,unit])=>{if(Number.isFinite(value))row(risk,title,at,n(value)+(unit?' '+unit:''),'',market);});
+  ].forEach(([title,at,value,unit])=>{
+    if (Number.isFinite(value)) { row(risk,title,at,n(value)+(unit?' '+unit:''),'',market); return; }
+    /* #7: 빈 값은 '—'만 두지 않고 왜 비었는지·언제 것인지를 함께 남긴다 */
+    const reason = (vx && vx.state === '외부 위젯' && title.indexOf('VIX') === 0)
+      ? '외부 위젯 미연결 — 마지막 값 확인 불가'
+      : (at ? '기준 ' + at + ' · 값 미제공' : '공개 스냅샷에 값 없음');
+    row(risk,title,reason,'—','',market);
+  });
   const breadth = (d.internals?.markets || []).filter(m => m.market === 'KOSPI').at(-1);
   if (breadth) row(risk,'코스피 상승 종목 비율',breadth.date,pct(breadth.up_ratio),'',market);
   const f = panel('04','투자자별 순매수','#view/explore/flow',flow.as_of && flow.as_of + ' · 억 원');
@@ -181,12 +188,20 @@
   function paintPicks(items) {
     topItems = items;
     const ordered = [...items].sort((a,b)=>sortBy==='rank'?Number(a.rank)-Number(b.rank):(Number(b[sortBy])||0)-(Number(a[sortBy])||0));
+    /* #3: 같은 숫자는 같은 원본(board.json)·같은 이름으로. 계획 손익비는 산출일을 이름에 붙인다. */
+    const pickBasis = (() => { const raw = (items[0] && (items[0].run_at || items[0].basis)) || d.picks_meta?.as_of || ''; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(raw)); return m ? (+m[2]) + '/' + (+m[3]) : ''; })();
+    const hasPrice = items.some(x => Number.isFinite(Number(x.price)) && Number(x.price) > 0);
     const table = $('table',picks) || el('table','td-table');
     const head=el('thead'), tr=el('tr');
-    ['순위','종목','현재가 · 등락','가격 위치','관찰가 1','관찰가 2','목표','무효','계획 손익비','관심'].forEach(k => {
+    ['순위','종목','현재가 · 등락','가격 위치','관찰가 1','관찰가 2','목표','무효','계획 손익비' + (pickBasis ? '(' + pickBasis + ')' : ''),'관심'].forEach(k => {
       const th=el('th','',k); th.scope='col'; tr.append(th);
     });
-    [tr.children[2],tr.children[3]].forEach(x=>x.classList.add('td-desktop-only'));
+    if (!hasPrice) {
+      /* #7: 열 전체가 빈 표 컬럼(현재가·가격 위치)은 숨긴다 */
+      [tr.children[2],tr.children[3]].forEach(x=>{ x.hidden = true; x.classList.add('td-empty-col'); });
+    } else {
+      [tr.children[2],tr.children[3]].forEach(x=>x.classList.add('td-desktop-only'));
+    }
     head.append(tr);
     const body=el('tbody');
     ordered.forEach(x => {
@@ -197,6 +212,7 @@
       const a=el('td'); a.append(link('#detail/stock/'+code,x.name || code),el('small','td-meta',x.sector)); r.append(a);
       const current=el('td','td-num td-desktop-only');
       current.append(el('b','',n(x.price)),el('small','td-meta '+tone(x.chg),pct(x.chg)));
+      if (!hasPrice) { current.hidden = true; current.classList.add('td-empty-col'); }
       const visual=el('td','td-desktop-only td-plan-visual');
       const lo=Number(x.stop), hi=Number(x.target), px=Number(x.price), e1=Number(x.entry1),e2=Number(x.entry2);
       if ([lo,hi,px,e1,e2].every(x=>Number.isFinite(x)&&x>0) && hi>lo) {
@@ -208,6 +224,7 @@
         const rr=px>lo&&px<hi?(hi-px)/(px-lo):null;
         visual.append(el('small','td-meta','현재가 기준 손익비 '+n(rr)));
       }else visual.append(el('small','td-meta','가격 구간 미확인'));
+      if (!hasPrice) { visual.hidden = true; visual.classList.add('td-empty-col'); }
       r.append(current,visual);
       [x.entry1,x.entry2,x.target,x.stop,x.rr].forEach((v,i) => { const cell=el('td','td-num',n(v == null || v === '' ? null : Number(v))); cell.dataset.label=['관찰가 1','관찰가 2','목표','무효','손익비'][i]; r.append(cell); });
       const action=el('td'), b=el('button','','☆ 관심 등록');
@@ -219,13 +236,15 @@
       const details = el('details','td-pick-detail');
       details.append(el('summary','','근거'));
       if (x.reasons || x.reasons_plan) details.append(el('p','td-meta',x.reasons || x.reasons_plan));
-      if (x.run_at) details.append(el('p','td-meta','관측 기준 '+x.run_at));
+      if (x.run_at) details.append(el('p','td-meta','계획 산출 ' + x.run_at + ' · 진입가·무효가 기준'));
+      if (x.atr && Number.isFinite(x.atr.rr)) details.append(el('p','td-meta','ATR 손익비 ' + n(x.atr.rr) + ' · ' + (x.atr.date || '기준일 미확인') + ' 밴드 기준(다른 계산)'));
       if (x.window) details.append(el('p','td-meta',x.window));
       a.append(details);
       const preview=el('button','td-mobile-preview','종목 요약'); preview.type='button';
       preview.addEventListener('click',()=>showSheet(x.name || code,p=>{
-        [['관찰가 1',x.entry1],['관찰가 2',x.entry2],['목표',x.target],['무효',x.stop],['계획 손익비',x.rr]].forEach(([label,value])=>row(p,label,null,n(value == null ? null : Number(value))));
-        if(x.run_at) p.append(el('p','td-meta','관측 기준 '+x.run_at));
+        [['관찰가 1',x.entry1],['관찰가 2',x.entry2],['목표',x.target],['무효',x.stop],['계획 손익비' + (pickBasis ? '(' + pickBasis + ')' : ''),x.rr]].forEach(([label,value])=>row(p,label,null,n(value == null ? null : Number(value))));
+        if (x.atr && Number.isFinite(x.atr.rr)) row(p,'ATR 손익비(' + (x.atr.date || '기준 미확인') + ')',null,n(x.atr.rr));
+        if(x.run_at) p.append(el('p','td-meta','계획 산출 '+x.run_at));
         if(x.reasons) p.append(el('p','td-meta',x.reasons));
         p.append(link('#detail/stock/'+code,'전체 종목과 차트 →'));
       }));
@@ -233,6 +252,10 @@
     });
     table.replaceChildren(head,body);
     if (!table.isConnected) picks.append(table);
+    if (!hasPrice) {
+      const note = el('p','td-meta td-empty-note','현재가·가격 위치는 이 스냅샷에 시세가 없어 열을 숨겼습니다' + (pickBasis ? ' · 계획 산출 ' + pickBasis : '') + '.');
+      if (!picks.querySelector('.td-empty-note')) picks.append(note);
+    }
   }
   if (list.length) paintPicks(list.slice(0,5));
   else fetch(new URL('data/board.json',document.baseURI)).then(r => { if (!r.ok) throw Error(); return r.json(); }).then(o => {
@@ -245,11 +268,15 @@
     a.slice(0,6).forEach(x => row(p,x.name,x.surge == null ? x.state || x.note : '거래대금 × ' + n(x.surge),pct(x.chg),tone(x.chg),'#view/market/sectors'));
   });
   const v = panel('08','검증 성적표',verify,score.as_of);
+  const pctLabel = (hit, n) => Number.isFinite(hit) && Number.isFinite(n) && n > 0 ? ' (' + Math.round(hit / n * 100) + '%)' : '';
   tabs(v,[['종목 선점','picks'],['매크로','macro'],['콜·풋','gauge']],(p,key) => {
     const a = score[key]; if (!a) return empty(p);
-    if (key==='picks' && a.graded != null) row(p,'검증 완료',null,n(a.graded)+' / '+n(a.n));
+    if (key==='picks' && a.graded != null) row(p,'채점',a.period || null,n(a.graded)+' / '+n(a.n)+' · 대기 '+n(a.pending ?? 0));
     if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),n(a.hit_range)+'건');
-    if (key!=='macro' && a.hit != null) row(p,'적중',null,n(a.hit)+'건');
+    /* #3: 같은 이름·같은 비률을 검증 화면 머리 숫자(#scoreHeadline)와 같이 쓴다 */
+    if (key==='picks' && a.hit != null) row(p,'가상 체결 적중','목표·손절 도달 기준',n(a.hit)+' / '+n(a.n)+pctLabel(a.hit,a.n));
+    else if (key!=='macro' && a.hit != null) row(p,'적중',null,n(a.hit)+'건');
+    if (key==='picks' && a.hit_close != null) row(p,'방향 적중','익일 종가 부호 기준',n(a.hit_close)+' / '+n(a.n)+pctLabel(a.hit_close,a.n));
     if (a.pending != null) row(p,'판정 대기',null,n(a.pending)+'건');
     if (key === 'picks') {
       const days=(a.by_day || []).filter(x=>Number.isFinite(x.avg) && Number.isFinite(x.bench)).slice(-7);
@@ -316,8 +343,9 @@
   if (!contents.length) empty(videos);
   const source = panel('12','데이터 기준과 출처','#view/market/sources',d.meta?.as_of_run);
   adopt(source,'#top .ds-strip');
-  const control = $('#top .v3-desk-controls');
-  if (control) {
+  /* #1: '데이터 기준' 버튼은 첫 화면 컨트롤이 아니라 12번 카드 머리로 옮겼다.
+     촘촘 보기는 설정(⚙) 안으로 옮겼다(ui-phase1.js). */
+  {
     const quality=el('button','td-save-event td-quality','데이터 기준'); quality.type='button';
     quality.addEventListener('click',()=>showSheet('데이터 기준 시점',p=>{
       [
@@ -347,15 +375,8 @@
 
       p.append(link('#view/market/sources','출처 전체 보기 →'));
     }));
-    const density=el('div','td-tabs td-density');
-    const key='radar.v3.density'; let mode='standard';
-    try { mode=localStorage.getItem(key)==='compact'?'compact':'standard'; } catch (_) {}
-    const applyMode=()=>{root.dataset.density=mode;[...density.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.density===mode)));};
-    [['기본','standard'],['촘촘','compact']].forEach(([label,id])=>{
-      const b=el('button','',label);b.type='button';b.dataset.density=id;
-      b.addEventListener('click',()=>{mode=id;try{localStorage.setItem(key,id);}catch(_){} applyMode();});density.append(b);
-    });
-    control.append(quality,density); applyMode();
+    const srcHead = source.querySelector('.td-head');
+    if (srcHead) srcHead.append(quality); else source.prepend(quality);
   }
   row(source,'공개 시장 자료','장중·지연·확정값은 각 기준 시각으로 표시합니다.',null,'','#view/market/sources');
   const quoteGrid = $('#top .v3-market-grid');
@@ -386,19 +407,7 @@
     old.before(band); old.hidden = true;
   }
 
-  const destinations = [[dir,'global'],[risk,'global'],[f,'global'],[sec,'global'],[relay,'global'],[picks,'picks'],[v,'scorecard']];
-  const desktopNav=el('nav','td-top-nav');desktopNav.setAttribute('aria-label','트레이딩 데스크 바로가기');
-  [['오늘','#view/home',null],['시장',market,sec],['종목',stock,picks],['리서치','reports/index.html',null],['검증',verify,v],['내 보드','#view/my/watch',null]].forEach(([title,href,section],index)=>{
-    const a=link(href,title);
-    a.addEventListener('click',e=>{
-      if(!section || document.body.dataset.siteView!=='home' || document.body.classList.contains('detail-open') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return;
-      e.preventDefault();section.scrollIntoView({block:'start'});
-      desktopNav.querySelectorAll('a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location');
-    });
-    if(index===0)a.setAttribute('aria-current','location');
-    desktopNav.append(a);
-  });
-  $('.topbar .brand')?.after(desktopNav);
+  /* #2: 상단 메뉴는 ui-phase1.js 의 한 목록(site-menu)이 그린다. 여기서는 만들지 않는다. */
   if (quoteGrid) [...quoteGrid.querySelectorAll('.stat')].slice(0,2).forEach((q,j)=>{
     const b=el('button','td-index-jump','차트에서 보기');b.type='button';b.addEventListener('click',()=>{
       const key=j?'KOSDAQ':'KOSPI';
@@ -408,18 +417,13 @@
     q.append(b);
   });
   const homeVote = vote.parentElement, boardVote = $('#watch .td-event-board');
-  const homeOrder = [i,events,story,videos,source];
   const order = [...root.children];
   const mobile = matchMedia('(max-width: 600px)');
   const relayout = () => {
-    if (!mobile.matches) { root.append(...order); if(homeVote)homeVote.append(vote); return; }
-    const grouped = new Map();
-    destinations.forEach(([panel,id])=>{if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(panel);});
-    grouped.forEach((panels,id)=>{
-      const target=document.getElementById(id)?.querySelector(':scope > .wrap');
-      if(target)target.prepend(...panels);
-    });
-    root.append(...homeOrder);
+    /* #6: 모바일에서도 홈 섹션 안에 그대로 둔다. 예전에는 display:none 인 다른 화면 섹션으로
+       카드를 옮겨 02·03·04·06·07·08·10 이 통째로 사라졌다. */
+    root.append(...order);
+    if(homeVote)homeVote.append(vote);
     if(boardVote)boardVote.before(vote);
   };
   mobile.addEventListener('change',relayout); relayout();

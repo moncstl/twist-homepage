@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="market-context.css?v=20261207-market-context">
 <link rel="stylesheet" href="v3-desk.css?v=2">
 <link rel="stylesheet" href="v3-mobile.css?v=1">
+<link rel="stylesheet" href="ui-phase1.css?v=1">
 <style id="domestic-data-notice-style">
 #domestic-data-notice{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 1rem;padding:.6rem .8rem;border:1px solid var(--line,#71717a);border-inline-start:4px solid #b26b06;border-radius:.45rem;background:var(--surface,#f7f5ed);color:var(--text,#18181b);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
 #domestic-data-notice strong{font-weight:750}
@@ -96,26 +97,24 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 
 <section class="hero" id="top" data-tab="home" data-site-view="home">
   <div class="hero-bg" aria-hidden="true"></div>
+  <!-- #1: 시장 홈/시장 요약 전환은 상단·서랍 메뉴가 맡는다. 이 마크업은 경로 보존용으로 남기고 화면에서는 숨긴다(ui-phase1.css). -->
   <nav class="market-landing-nav" aria-label="시장 화면 전환"><strong aria-current="page">시장 홈</strong><a href="market-summary.html">시장 요약</a></nav>
   <div class="wrap">
-    <aside id="domestic-data-notice" aria-label="데이터 업데이트 안내 / Data update">
-      <strong lang="ko">지수 12월 11일 · 전 종목 일봉 12월 9일까지</strong>
-      <span lang="ko">지수는 12월 11일 정규장 마감 확정치, 투자자별 수급은 12월 10일 확정치입니다. 12월 10~11일 KRX 전 종목 일봉은 아직 공개되지 않아 히트맵은 12월 9일 기준이며, 시간외 시세는 정규장 종가로 표시하지 않습니다.</span>
-      <strong lang="en">Index through December 11, all-stock daily prices through December 9</strong>
-      <span lang="en">Index figures are the December 11 regular-session close; investor flow is the December 10 close. The December 10–11 all-stock KRX files have not been published yet, so the heatmap stays on December 9. After-hours prices are not shown as regular-session closes.</span>
-    </aside><div class="v3-desk-controls"><span class="v3-desk-label">TRADING DESK</span>
-      <div class="v3-theme-switch" role="group" aria-label="테마 / Appearance">
-        <button type="button" data-set-theme="light" aria-pressed="true"><span lang="ko">라이트</span><span lang="en">Light</span></button>
-        <button type="button" data-set-theme="gray" aria-pressed="false"><span lang="ko">그레이</span><span lang="en">Gray</span></button>
-        <button type="button" data-set-theme="dark" aria-pressed="false"><span lang="ko">다크</span><span lang="en">Dark</span></button>
-      </div></div>
+    <h1>코스피 <span class="h1-num"><span class="down">5&#8204;,064.32</span>
+          <span class="h1-chg down">−5&#8204;.36%</span></span>
+          <br><span class="h1-sub">외국인 −2조 6,961억 순매도 · 5,000선 위에서 마감</span></h1>
     <div class="hero-pills">
           <span class="pill live"><i></i>20&#8204;26-12-11(금) 정규장 마감</span>
           <span class="pill">계좌·자금 정보 미포함</span>
         </div>
-    <h1>코스피 <span class="h1-num"><span class="down">5&#8204;,064.32</span>
-          <span class="h1-chg down">−5&#8204;.36%</span></span>
-          <br><span class="h1-sub">외국인 −2조 6,961억 순매도 · 5,000선 위에서 마감</span></h1>
+    <!-- #1: 긴 데이터 안내문은 한 줄 배지로 접고, 클릭할 때만 펼친다 -->
+    <details id="domestic-data-notice" class="data-badge" aria-label="데이터 업데이트 안내 / Data update">
+      <summary><span class="data-badge-line">지수 12/11 마감 · 전 종목 일봉 12/9</span></summary>
+      <div class="data-badge-body">
+        <p lang="ko"><strong>지수 12월 11일 · 전 종목 일봉 12월 9일까지</strong> 지수는 12월 11일 정규장 마감 확정치, 투자자별 수급은 12월 10일 확정치입니다. 12월 10~11일 KRX 전 종목 일봉은 아직 공개되지 않아 히트맵은 12월 9일 기준이며, 시간외 시세는 정규장 종가로 표시하지 않습니다.</p>
+        <p lang="en"><strong>Index through December 11, all-stock daily prices through December 9</strong> Index figures are the December 11 regular-session close; investor flow is the December 10 close. The December 10–11 all-stock KRX files have not been published yet, so the heatmap stays on December 9. After-hours prices are not shown as regular-session closes.</p>
+      </div>
+    </details>
     <!-- v5 P1-1 L1 상황판: 세 질문의 답을 첫 화면에. 값은 app.js(paintBoard)가 site-data 필드에서만 채운다(정적 값 없음, 없으면 '—') -->
     <div class="l1-board" role="group" aria-label="첫 화면 상황판 — 장 분위기·위험 신호·확인할 것">
       <article class="l1-card l1-mood" aria-labelledby="l1h-mood">
@@ -1907,5 +1906,6 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <script src="market-context.js?v=20261207-market-context" defer></script>
 <script src="v3-desk.js?v=chromemenu-20261210" defer></script>
 <script src="v3-mobile.js?v=1" defer></script>
+<script src="ui-phase1.js?v=1" defer></script>
 </body>
 </html>
