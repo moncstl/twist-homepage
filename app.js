@@ -1777,6 +1777,9 @@
       return a;
     }));
     siblings.hidden = siblings.children.length < 2;
+    /* #2(2026-12-12 UI·UX 1단계): 상단 메뉴 강조도 같은 화면 목록(site-views)에서 고친다.
+       메뉴 정의는 ui-phase1.js 한 곳에 있고, 여기서는 그 모듈에 다시 그리라고 알린다. */
+    if (window.SiteMenu && typeof window.SiteMenu.apply === 'function') window.SiteMenu.apply();
     if (keep && (view.root !== 'home' || focus || location.hash === '#top')) { var fold = keep.querySelector('details.l2-fold'); if (fold) fold.open = true; }
     if(id==='explore/etf-lab'&&window.RadarEtf){
       Promise.all([MR.load('detail'),MR.load('master')]).then(function(ok){

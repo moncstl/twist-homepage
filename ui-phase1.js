@@ -722,9 +722,28 @@
     const cap = el('figcaption');
     const dates = (all[0].spark.dates || []);
     cap.textContent = '외부 차트가 뜨지 않을 때 보여 주는 대체 그림입니다. ' + (dates[0] || '') + '~' + (dates[dates.length - 1] || '') +
-      ' 일별 등락률을 누적해 그렸고(2주 전 = 100), 표시된 종가가 없는 날은 비어 있습니다.';
+      ' 일별 등락률을 누적해 그렸고(2주 전 = 100) 공개본은 종가를 싣지 않아 등락률만으로 그립니다. 관측값이 없는 날은 선이 끊깁니다.';
     fig.append(cap);
     panel.append(fig);
+  }
+
+  /* ── 헤더 기준일 알약은 한 원천(data/search.json as_of)에서 ── */
+  async function headerDate() {
+    const pill = document.getElementById('dsPill');
+    if (!pill || pill.dataset.synced === '1') return;
+    let asof = null;
+    try {
+      const res = await fetch(new URL('data/search.json', document.baseURI), { cache: 'no-store', credentials: 'omit' });
+      if (res.ok) asof = (await res.json()).as_of;
+    } catch (_) {}
+    asof = asof || D?.meta?.market_date;
+    const d = parseDay(asof);
+    if (!d) return;
+    const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()];
+    pill.childNodes.forEach((n) => { if (n.nodeType === 3) n.remove(); });
+    pill.append(asof + '(' + wd + ') · 확정');
+    pill.dataset.synced = '1';
+    pill.title = '데이터 기준일 ' + asof + ' · data/search.json as_of';
   }
 
   function emptyValueNotes() {
@@ -760,16 +779,41 @@
     if (head && head.nextSibling) head.after(band);
     else sec.querySelector('.wrap')?.prepend(band);
 
-    /* #3: 아래 타일은 표본 창이 다르다 — 같은 화면에서 숫자가 달라 보이지 않게 창을 적는다. */
+    /* #3: 아래 타일도 성적표 원본(site-data scorecard)에서 그린다 — 고정 문자열(8/10건·대기 20건)을 쓰지 않는다. */
     const grid = $('.sc-grid', sec);
-    if (grid && !sec.querySelector('#scoreWindowNote')) {
-      const note = el('p');
-      note.id = 'scoreWindowNote';
-      note.className = 'mini-note';
-      note.style.margin = '2px 0 8px';
-      note.innerHTML = '<b>위 누적 ' + sc.n + '건(홈 08과 같은 값)</b>과 아래 타일은 표본 창이 다릅니다. ' +
-        '타일은 전략별 최근 창(코스피100 선점 T+1 10건, 거시 9건, 롱·숏 국면 7건)이라 건수가 작아 %보다 건수로 읽습니다.';
-      grid.before(note);
+    if (grid && grid.dataset.fromData !== '1') {
+      const macro = D?.scorecard?.macro || {};
+      const gauge = D?.scorecard?.gauge || {};
+      grid.dataset.fromData = '1';
+      const tiles = [
+        ['코스피100 예측 적중 (방향)', (sc.hit_close ?? '—') + '/' + sc.graded + '건',
+          '익일 종가 부호 기준 · ' + pctOf(sc.hit_close, sc.graded), '채점 ' + sc.graded + '건 · 대기 ' + (sc.pending ?? 0) + '건 · ' + (sc.period || '')],
+        ['코스피100 가상 체결 (경로)', sc.hit + '/' + sc.graded + '건',
+          'EV ' + (Number.isFinite(sc.ev) ? (sc.ev > 0 ? '+' : '') + sc.ev.toFixed(2) + '%' : '—') +
+          ' · MDD ' + (Number.isFinite(sc.mdd) ? (sc.mdd * 100).toFixed(2) + '%' : '—'),
+          '목표 도달 ' + (sc.target ?? '—') + ' · 손절 ' + (sc.stop ?? '—') + '건'],
+        ['거시지표 예상 범위 적중', (macro.hit_range ?? '—') + '/' + (macro.n ?? '—') + '건',
+          '방향 적중 ' + (macro.hit_bias ?? '—') + '/' + (macro.n ?? '—') + '건',
+          '대기 ' + (macro.pending ?? '—') + '건 · ' + (macro.period || '')],
+        ['롱·숏 국면 방향 적중', (gauge.hit ?? '—') + '/' + (gauge.n ?? '—') + '건',
+          '발표 다음 거래일 코스피 방향', '대기 ' + (gauge.pending ?? '—') + '건 · ' + (gauge.period || '')]
+      ];
+      grid.replaceChildren();
+      tiles.forEach(([label, value, em, small]) => {
+        const tile = el('div', 'sc-tile');
+        tile.append(el('span', 'sc-label', label), el('b', 'sc-value', value), el('em', '', em), el('small', '', small));
+        grid.append(tile);
+      });
+      let note = sec.querySelector('#scoreWindowNote');
+      if (!note) {
+        note = el('p');
+        note.id = 'scoreWindowNote';
+        note.className = 'mini-note';
+        note.style.margin = '2px 0 8px';
+        grid.before(note);
+      }
+      note.innerHTML = '위 머리 숫자와 이 타일은 <b>같은 원본(scorecard 누적 집계)</b>입니다. ' +
+        '아래 “전략별 성적” 표는 채점 창이 다른 원 채점(행마다 기간·표본 표시)이라 건수가 다를 수 있습니다.';
     }
   }
 
@@ -853,6 +897,7 @@
     applyMobileFolds();
     orderDetail();
     indexFallback();
+    headerDate();
     emptyValueNotes();
     scorecardBand();
     syncPickCards();
