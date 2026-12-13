@@ -2156,7 +2156,10 @@
           riskRows.append(li);
         });
         riskSource.textContent='스냅샷 기준일: '+(risk.asOf||'미확인')+' · 출처: '+(risk.source?'공개 master.json / '+risk.source:'검증 가능한 편입 없음');
-        riskSummary.textContent=risk.potential?'관측 쌍 '+risk.observed+'/'+risk.potential+' · 중복 관측 ETF '+risk.coveredFunds+'/'+risk.etfCount+' · 불일치/누락 근거 제외 '+risk.excluded+'건':'직접 보유 주식과 보유 ETF가 함께 있을 때만 계산합니다.';
+        var covText = risk.coverage && risk.etfCount
+          ? ' · 구성 확인 '+risk.coverage.covered.toFixed(1)+'%p · 안 보이는 몫 '+risk.coverage.unseen.toFixed(1)+'%p(최소값 기준)'
+          : '';
+        riskSummary.textContent=(risk.potential?'관측 쌍 '+risk.observed+'/'+risk.potential+' · 중복 관측 ETF '+risk.coveredFunds+'/'+risk.etfCount+' · 불일치/누락 근거 제외 '+risk.excluded+'건':'직접 보유 주식과 보유 ETF가 함께 있을 때만 계산합니다.')+covText;
       }
       var dest=$('#pfAnalysis'), exports=$('#pfExport');
       var positions=predicted.holdings.map(function(h){
@@ -2197,8 +2200,10 @@
     var card = document.getElementById('homeEtfOverlap');
     if (!card || !window.RadarPortfolioReview || !RadarPortfolioReview.hedgeCoverage) return;
     var sumEl = card.querySelector('[data-eo="summary"]'), asofEl = card.querySelector('[data-eo="asof"]'), rowsEl = card.querySelector('[data-eo="rows"]');
+    var unseenEl = card.querySelector('[data-eo="unseen"]');
     if (!sumEl || !asofEl || !rowsEl) return;
     rowsEl.replaceChildren();
+    if (unseenEl) { unseenEl.textContent = ''; unseenEl.hidden = true; }
     if (!pfRows.length) {
       asofEl.textContent = '로컬 입력 기준';
       sumEl.textContent = '내 보유를 등록하면 직접 보유 종목과 보유 ETF 편입이 겹치는 정도를 계산합니다.';
@@ -2228,9 +2233,19 @@
       (etfCount ? ' · 중복 관측 ETF ' + risk.coveredFunds + '/' + etfCount : '') + (risk.excluded ? ' · 근거 제외 ' + risk.excluded + '건' : '');
     risk.rows.slice(0, 3).forEach(function (item) {
       var li = document.createElement('li');
-      li.textContent = item.name + ' — 직접 ' + item.direct.toFixed(2) + '% + ETF 간접 ' + item.indirect.toFixed(2) + '%p · 합계 ' + (item.direct + item.indirect).toFixed(2) + '%';
+      li.textContent = item.name + ' — 직접 ' + item.direct.toFixed(2) + '% + ETF 간접 ' + item.indirect.toFixed(2) + '%p · 합계 최소 ' + (item.direct + item.indirect).toFixed(2) + '%';
       rowsEl.append(li);
     });
+    /* 안 보이는 몫 — ETF 공개 구성에 안 적힌 나머지. 0으로 읽히지 않게 따로 한 줄로 둔다. */
+    var cov = risk.coverage;
+    if (unseenEl && cov && etfCount > 0) {
+      var unseenTxt = '구성 확인 ' + cov.covered.toFixed(1) + '%p · 안 보이는 몫 ' + cov.unseen.toFixed(1) + '%p';
+      if (cov.leveragedFunds) unseenTxt += ' · 레버리지 ' + cov.leveragedFunds + '종은 확인 몫이 보유 비중보다 커서 합계 ' + cov.total.toFixed(1) + '%';
+      else if (cov.total > 100.5) unseenTxt += ' · 합계 ' + cov.total.toFixed(1) + '%p(100% 초과)';
+      if (cov.unlistedFunds) unseenTxt += ' · 구성 자료 없는 ETF ' + cov.unlistedFunds + '종은 전액 안 보이는 몫';
+      unseenEl.textContent = unseenTxt;
+      unseenEl.hidden = false;
+    }
     if (!risk.rows.length) {
       var none = document.createElement('li');
       none.textContent = risk.potential ? '관측된 편입 근거가 없어 중복 노출을 계산하지 않았습니다.' : '직접 보유 주식과 보유 ETF가 함께 있을 때만 계산합니다.';
@@ -2240,6 +2255,127 @@
   }
   window.SiteCore.portfolio.paintHome = paintHomeOverlap;
   document.addEventListener('mr:data', function (event) { if (event.detail === 'master' || event.detail === 'detail') paintHomeOverlap(); });
+
+  /* ── 듀엣 2차 설계(2026-12-13) 근거·표본 표시 ────────────────────────────
+     순환매 예상(T+1~T+3) · 글로벌→한국 연결 · 매크로 방향 점수는 표본이 짧다.
+     숫자를 키우지 않고 '무엇을 근거로 나온 값인지'(표본 · 설명력 · 시험판)를 옆에 붙인다.
+     자료가 없으면 아무것도 그리지 않는다(0이나 100%로 대신하지 않음). */
+  var TRIAL_MIN_N = 60;
+  function trialTag(el, text) {
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+  function paintRotationForecast() {
+    var list = document.querySelector('[data-fc="list"]');
+    if (!list) return;
+    var block = DATA.sectors || {};
+    var rows = Array.isArray(block.forecasts) ? block.forecasts : [];
+    var tag = document.querySelector('[data-fc="tag"]');
+    list.replaceChildren();
+    if (!rows.length) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = '예상 산출 없음';
+      list.append(empty);
+      trialTag(tag, '');
+      return;
+    }
+    var seen = [];
+    rows.forEach(function (sector) {
+      var card = document.createElement('article');
+      card.className = 'fc-row';
+      var head = document.createElement('div');
+      head.className = 'fc-head';
+      var name = document.createElement('b');
+      name.textContent = sector.name || '—';
+      var state = document.createElement('span');
+      state.className = 'fc-state';
+      state.textContent = sector.state || '';
+      head.append(name, state);
+      var cells = document.createElement('ol');
+      cells.className = 'fc-cells';
+      (Array.isArray(sector.rows) ? sector.rows : []).forEach(function (cell) {
+        var n = Number(cell.n);
+        var li = document.createElement('li');
+        li.className = 'fc-cell ' + (cell.dir === 'UP' ? 'up' : cell.dir === 'DOWN' ? 'down' : 'none');
+        var t = document.createElement('span');
+        t.className = 'fc-t';
+        t.textContent = cell.t || '—';
+        var d = document.createElement('b');
+        d.className = 'fc-d';
+        d.textContent = !(n > 0) ? (cell.dir ? '경향 참고' : '방향 판단 안 함')
+          : cell.dir === 'UP' ? '상승 우위' : cell.dir === 'DOWN' ? '하락 우위' : '방향 판단 안 함';
+        var m = document.createElement('em');
+        m.className = 'fc-m';
+        m.textContent = Number.isFinite(cell.hit) && n > 0
+          ? '적중 ' + Number(cell.hit).toFixed(0) + '% · 표본 ' + n + '건'
+          : '표본 0건 — 확률 없음';
+        li.append(t, d, m);
+        var grade = cell.grade === '참고' || cell.heuristic ? '참고' : '시험판';
+        var chip = document.createElement('i');
+        chip.className = 'tr-tag';
+        chip.textContent = grade;
+        li.append(chip);
+        if (cell.src) li.title = String(cell.src);
+        if (Number.isFinite(n) && n > 0) seen.push(n);
+        cells.append(li);
+      });
+      card.append(head, cells);
+      list.append(card);
+    });
+    var label = '시험판';
+    if (seen.length) {
+      var lo = Math.min.apply(null, seen), hi = Math.max.apply(null, seen);
+      label += ' · 표본 ' + (lo === hi ? hi : lo + '~' + hi) + '건';
+    }
+    if (block.as_of) label += ' · 기준 ' + block.as_of;
+    trialTag(tag, label);
+  }
+  function paintGlinkEvidence() {
+    var ul = document.querySelector('.glink-links');
+    if (!ul) return;
+    var glink = DATA.glink || {};
+    var links = Array.isArray(glink.links) ? glink.links : [];
+    if (!links.length) return;                       // 자료가 없으면 기존 표시를 지우지 않는다
+    var tag = document.querySelector('[data-link="tag"]');
+    var seen = [];
+    ul.replaceChildren();
+    links.forEach(function (link) {
+      var r = Number(link.r), n = Number(link.n);
+      var li = document.createElement('li');
+      var name = document.createElement('span');
+      name.textContent = (link.name || '—') + ' ↔ ' + (link.us || '—');
+      var rho = document.createElement('b');
+      rho.textContent = Number.isFinite(r) ? 'ρ ' + (r >= 0 ? '+' : '−') + Math.abs(r).toFixed(2) : 'ρ —';
+      var meta = document.createElement('em');
+      var parts = [];
+      if (link.scope) parts.push(String(link.scope));
+      if (Number.isFinite(n)) parts.push('표본 ' + n + '/' + TRIAL_MIN_N + '일');
+      if (Number.isFinite(r)) parts.push('설명력 R² ' + (r * r).toFixed(2));
+      if (Number.isFinite(n) && n < TRIAL_MIN_N) parts.push('시험판');
+      meta.textContent = parts.join(' · ');
+      li.append(name, document.createTextNode(' '), rho, document.createTextNode(' '), meta);
+      ul.append(li);
+      if (Number.isFinite(n)) seen.push(n);
+    });
+    if (tag) {
+      var hi = seen.length ? Math.max.apply(null, seen) : 0;
+      trialTag(tag, hi ? '시험판 · 상관 표본 ' + hi + '/' + TRIAL_MIN_N + '일' : '시험판 · 표본 미확인');
+    }
+  }
+  function paintGaugeEvidence() {
+    var longshort = DATA.longshort || {};
+    var tag = document.querySelector('[data-gauge="tag"]');
+    var count = Number(longshort.event_count);
+    trialTag(tag, '시험판 · 표본 ' + (Number.isFinite(count) ? count + '건' : '미확인'));
+  }
+  function paintEvidenceNotes() {
+    paintRotationForecast();
+    paintGlinkEvidence();
+    paintGaugeEvidence();
+  }
+  window.SiteCore.evidence = { paint: paintEvidenceNotes };
 
   function updatePfOptions() {
     var options = $('#pfOptions');
@@ -3305,6 +3441,8 @@
   renderWatch();
   /* 홈 상단 ETF 중복 노출 요약 — 보유가 있으면 공개 편입 자료를 한 번 받아 채운다 */
   try { paintHomeOverlap(); } catch (e) {}
+  /* 표본·한계 표시(순환매 예상 · 글로벌 연결 · 매크로 지표) — 인라인 자료로 바로 그린다 */
+  try { paintEvidenceNotes(); } catch (e) {}
   // 상세 직행에서도 뒤에 열릴 기본 뷰를 먼저 설정한다.
   selectView(rootView('home'));
   routeV4();
@@ -3412,11 +3550,38 @@
 
 // [2채널 무료 직원 구현] 대가 38사 인터랙션 · 모달 · 콤보 MTF 드로어
 (function() {
-  // 기본 데이터 폴백 (요청 실패 시 사용)
-  const fallbackGurus = [
-    { rank: 1, name: "워런 버핏", fund: "버크셔 해서웨이", badge: "가치투자", type: "가치", ytd_return_pct: 25.4, vs_ai: "AI 대비 -9.4%", top_holdings: ["AAPL", "BAC", "AXP"], cik: "0001067983", aum: "$350B" },
-    { rank: 2, name: "레이 달리오", fund: "브릿지워터", badge: "퀀트/매크로", type: "퀀트", ytd_return_pct: 38.2, vs_ai: "AI 대비 +3.4%", top_holdings: ["SPY", "VWO", "GLD"], cik: "0001350694", aum: "$150B" }
-  ];
+  /* 13F는 분기 말 보유만 담는다 — 45일 안에 공개되고, 공매도·옵션 매도·분기 중 매매·비공개 승인분은
+     보이지 않으며 수익률도 담기지 않는다. 그래서 카드에서 'YTD 수익률·AI 대비'를 빼고,
+     기준 분기·공개 기한·안 보이는 것을 앞에 둔다(듀엣 2차 설계 2026-12-13). */
+  const QLABEL = { 3: 'Q1', 6: 'Q2', 9: 'Q3', 12: 'Q4' };
+  function filingWindow(updatedAt) {
+    /* '2026-12-02 17:30:00 KST' 처럼 시간대 이름이 붙어 와도 날짜만 읽어 계산한다. */
+    const stamp = String(updatedAt || '').trim().replace(/\s*(KST|UTC|GMT)?$/i, '').replace(' ', 'T');
+    const now = Date.parse(stamp);
+    if (!Number.isFinite(now)) return null;
+    let best = null;
+    const year = new Date(now).getUTCFullYear();
+    for (let y = year - 1; y <= year; y++) {
+      [3, 6, 9, 12].forEach((month) => {
+        const end = Date.UTC(y, month, 0);          // 분기 말일(3/31·6/30·9/30·12/31)
+        const due = end + 45 * 86400000;            // 13F 공개 기한 = 분기 말 + 45일
+        if (due <= now && (!best || end > best.end)) {
+          best = { end, due, label: y + ' ' + QLABEL[month],
+            endText: new Date(end).toISOString().slice(0, 10), dueText: new Date(due).toISOString().slice(0, 10) };
+        }
+      });
+    }
+    return best;
+  }
+  const qTag = data => {
+    const q = filingWindow(data && data.updated_at);
+    return q ? '13F · 기준 분기 ' + q.label + ' · 공개 기한 ' + q.dueText : '13F · 기준 분기 미확인';
+  };
+  /* 카드 한 줄짜리 꼬리표 — 긴 기준일·공개 기한은 머리말과 모달에만 둔다. */
+  const qTagShort = data => {
+    const q = filingWindow(data && data.updated_at);
+    return (q ? '13F ' + q.label : '13F') + ' · 45일 지연 공개 · 공매도·옵션 매도 미포함';
+  };
 
   // DOM 요소 참조
   const grid = document.querySelector("#guruGrid");
@@ -3429,26 +3594,32 @@
   const modalBody = document.querySelector("#guruModalBody");
 
   let gurusData = [];
-  let currentFilter = "all";
+  let gurusMeta = {};
 
-  // 데이터 로드 및 초기화
+  // 데이터 로드 — 실패하면 지어낸 값 대신 없다고 말한다
   async function init() {
     try {
-      const res = await fetch("./data/guru_battleground.json");
+      const res = await fetch("./data/guru_battleground.json", { cache: 'no-cache' });
       if (!res.ok) throw new Error("Network response was not ok");
       const json = await res.json();
-      gurusData = json.gurus || json;
+      gurusData = json.gurus || [];
+      gurusMeta = json;
     } catch (e) {
-      gurusData = fallbackGurus;
+      gurusData = [];
     }
     renderGurus(gurusData);
     setupEvents();
   }
 
-  // 구루 카드 렌더링
+  // 구루 카드 렌더링 — 보유 종목과 13F 기준만 보여 준다
   function renderGurus(data) {
     if (!grid) return;
-    grid.innerHTML = data.map((g, idx) => `
+    if (!data.length) {
+      grid.innerHTML = '<p class="guru-empty">13F 보유 자료를 불러오지 못했습니다. 자료가 없을 때는 지어낸 값으로 채우지 않습니다.</p>';
+      return;
+    }
+    const tag = qTag(gurusMeta);
+    grid.innerHTML = data.map((g) => `
       <button type="button" class="guru-card actionable" data-idx="${gurusData.indexOf(g)}">
         <div class="guru-hd">
           <span class="guru-rank">${g.rank}위</span>
@@ -3458,25 +3629,25 @@
           </div>
           <span class="guru-badge">${g.badge}</span>
         </div>
-        <div class="guru-metrics">
-          <div class="gm-row">YTD 수익률 <strong>+${g.ytd_return_pct}%</strong></div>
-          <div class="gm-row">AI 대비 <span>${g.vs_ai}</span></div>
-        </div>
         <div class="guru-holdings">
-          ${g.top_holdings.map(h => `<span class="holding-badge">${h}</span>`).join("")}
+          ${(g.top_holdings || []).map(h => `<span class="chip">${h}</span>`).join("")}
         </div>
-        <div class="guru-action-ft">상세 분석 · AI 대결 비교 →</div>
+        <p class="guru-13f">${qTagShort(gurusMeta)}</p>
+        <div class="guru-action-ft">13F 보유 근거 보기 →</div>
       </button>
     `).join("");
+    const asof = document.querySelector('[data-guru="asof"]');
+    if (asof) asof.textContent = gurusData.length + '곳 · ' + tag;
+    const line = document.querySelector('[data-l2="guru"]');
+    if (line) line.textContent = gurusData.length + '곳 · ' + tag;
   }
 
-  // 필터링 로직
+  // 필터링 로직 — 'AI 대결 승자' 필터는 뺐다(13F로 수익률을 알 수 없음)
   function filterGurus(filter) {
-    currentFilter = filter;
     return gurusData.filter(g => {
-      if (filter === "quant") return g.type.includes("퀀트") || g.type.includes("헤지");
-      if (filter === "value") return g.type.includes("가치") || g.type.includes("국부") || g.type.includes("연기금");
-      if (filter === "ai_win") return g.ytd_return_pct < 34.8;
+      const type = String(g.type || '');
+      if (filter === "quant") return type.includes("퀀트") || type.includes("헤지") || type.includes("AI");
+      if (filter === "value") return type.includes("가치") || type.includes("국부") || type.includes("연기금");
       return true;
     });
   }
@@ -3508,14 +3679,22 @@
         if (modalTitle) modalTitle.textContent = g.name;
         if (modalSub) modalSub.textContent = g.fund;
         if (modalBody) {
-          const aumStr = g.aum_usd_b ? `$${g.aum_usd_b}B` : (g.aum || "집계 중");
+          const q = filingWindow(gurusMeta.updated_at);
           modalBody.innerHTML = `
             <div style="display:grid;gap:0.6rem;font-size:0.9rem;">
+              <div><strong>자료:</strong> SEC 13F-HR · 기준 분기 ${q ? q.label + ' (분기 말 ' + q.endText + ')' : '미확인'}</div>
+              <div><strong>공개 시차:</strong> ${q ? '분기 말 +45일 안에 공개 · 공개 기한 ' + q.dueText : '분기 말 +45일'}</div>
               <div><strong>SEC 13F CIK:</strong> <code>${g.cik || "-"}</code></div>
-              <div><strong>운용 규모(AUM):</strong> ${aumStr}</div>
-              <div><strong>YTD 수익률:</strong> <strong style="color:#8A2B1F;">+${g.ytd_return_pct}%</strong> (${g.vs_ai})</div>
-              <div><strong>전략 구분:</strong> ${g.type}</div>
-              <div><strong>핵심 보유 종목 (클릭 시 TOP5 이동):</strong>
+              <div><strong>전략 구분:</strong> ${g.type || "-"}</div>
+              <div><strong>13F에 안 보이는 것:</strong>
+                <ul class="guru-hidden">
+                  <li>공매도·옵션 매도 포지션(13F는 롱 포지션만)</li>
+                  <li>분기 중 매매 — 분기 말 보유만 남습니다</li>
+                  <li>비공개 승인을 받은 보유, 해외 상장 주식 일부</li>
+                  <li>펀드 수익률 — 13F에는 수익률이 없어 표시하지 않습니다</li>
+                </ul>
+              </div>
+              <div><strong>보유 상위 종목 (클릭 시 TOP5 이동):</strong>
                 <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
                   ${(g.top_holdings || []).map(h => `<a href="#top5" class="etf-pill modal-jump">${h} →</a>`).join("")}
                 </div>

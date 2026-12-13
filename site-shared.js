@@ -87,7 +87,7 @@
         { label: '보는 법·방법론', href: '#view/verify/guide', leaf: 'verify/guide' },
         { label: '개인 예측 기록', href: '#view/verify/league', leaf: 'verify/league' },
         { label: '연결 데이터 예시', href: '#view/verify/combo', leaf: 'verify/combo' },
-        { label: '기관 비교 예시', href: '#view/verify/battle', leaf: 'verify/battle' }
+        { label: '큰손 13F 보유', href: '#view/verify/battle', leaf: 'verify/battle' }
       ] },
     { key: 'my', label: '내 보드', en: 'My board', href: '#view/my/watch', icon: 'my', note: '관심종목·보유·계획', branch: 'my', desk: 'board', tab: 'board',
       children: [

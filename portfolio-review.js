@@ -46,6 +46,18 @@ function hedgeCoverage(holdings,master) {
   const etfCount=byId.size-stockCount;
   const pairs=new Map();
   let excluded=0;
+  /* ETF별 '구성 확인' 합계 — 보유 ETF마다 공개 편입 스냅샷에 적힌 비중을 더한다.
+     상위 10종목만 공개된 ETF(250종 중 177종)·스왑·현금·이름 없는 행은 여기에 없으므로,
+     이 값은 '확인된 몫'이며 100%에 못 미치는 차이는 '안 보이는 몫'이다(0%가 아님).
+     레버리지는 적힌 비중 합이 100%를 넘어 '확인된 몫'이 보유 비중의 2배까지 나온다. */
+  const fundListed=new Map();
+  for (const e of Array.isArray(master?.edges)?master.edges:[]) {
+    if(e?.type!=='stock_etf'||!byId.has(e.to)) continue;
+    /* 레버리지 ETF는 한 종목이 111%처럼 100%를 넘기도 한다 — 구성 확인 합계에는 그대로 더한다. */
+    if(!asOf||e.as_of!==asOf||e.src!==source||e.confidence!=='observed'
+        ||!Number.isFinite(e.weight)||e.weight<=0) continue;
+    fundListed.set(e.to,(fundListed.get(e.to)||0)+e.weight);
+  }
   for (const e of Array.isArray(master?.edges)?master.edges:[]) {
     if(e?.type!=='stock_etf'||!byId.has(e.from)||!byId.has(e.to)) continue;
     const stock=byId.get(e.from),fund=byId.get(e.to);
@@ -65,9 +77,25 @@ function hedgeCoverage(holdings,master) {
     row.indirect+=fund.weight*weight/100; amounts.set(stock.code,row);
     funds.add(fund.code); observed++;
   }
+  /* 포트폴리오 전체의 '구성 확인 / 안 보이는 몫' — 직접 보유 주식은 그 자체가 확인된 몫이다. */
+  const coverage={covered:0,unseen:0,funds:0,unlistedFunds:0,leveragedFunds:0};
+  for (const holding of byId.values()) {
+    if(holding.info.kind==='stock'){coverage.covered+=holding.weight;continue;}
+    coverage.funds++;
+    const listed=fundListed.get('etf:'+holding.code);
+    if(!Number.isFinite(listed)){coverage.unseen+=holding.weight;coverage.unlistedFunds++;continue;}
+    const ratio=listed/100;
+    coverage.covered+=holding.weight*ratio;
+    coverage.unseen+=holding.weight*Math.max(0,1-ratio);
+    if(ratio>1.005) coverage.leveragedFunds++;
+  }
+  const round=v=>Math.round(v*100)/100;
+  coverage.covered=round(coverage.covered);
+  coverage.unseen=round(coverage.unseen);
+  coverage.total=round(coverage.covered+coverage.unseen);
   return {rows:[...amounts.values()].sort((a,b)=>(b.direct+b.indirect)-(a.direct+a.indirect)),
           asOf,source:observed?source:null,observed,potential:stockCount*etfCount,
-          coveredFunds:funds.size,etfCount,excluded,hedgeVerified:false};
+          coveredFunds:funds.size,etfCount,excluded,coverage,hedgeVerified:false};
 }
 window.RadarPortfolioReview={review,brief,hedgeCoverage};
 })();
