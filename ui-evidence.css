@@ -1,0 +1,158 @@
+/* 근거·표본 표시 (2026-12-13 · 듀엣 2차 설계 반영)
+ * 표본이 짧은 값(순환매 예상 · 글로벌 연결 · 매크로 지표)과 13F 한계를 숫자 옆에 붙인다.
+ * 값은 app.js(paintEvidenceNotes · 대가 카드)가 채우고, 여기는 모양만 정한다. */
+
+/* 공통 '시험판 · 표본 N' 꼬리표 */
+.tr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--line, #d7dbe0);
+  border-radius: 999px;
+  background: var(--line-soft, #f4f0e6);
+  color: var(--muted, #6b6355);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.tr-tag[hidden] { display: none; }
+
+/* ── 순환매 예상 (T+1~T+3) ───────────────────────────── */
+.fc-list { display: grid; gap: 10px; margin: 4px 0 8px; }
+.fc-list .empty { margin: 0; color: var(--muted, #6b6355); font-size: 13px; }
+.fc-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #d7dbe0);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+.fc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.fc-head b { font-size: 13.5px; font-weight: 750; }
+.fc-head .fc-state { font-size: 12px; color: var(--muted, #6b6355); }
+.fc-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-cell {
+  display: grid;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 1px solid var(--line, #d7dbe0);
+  border-radius: 6px;
+  background: var(--surface-2, #f7f8fa);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.fc-cell .fc-t { font-size: 11px; font-weight: 750; color: var(--muted, #6b6355); letter-spacing: .02em; }
+.fc-cell .fc-d { font-size: 12.5px; font-weight: 700; }
+.fc-cell .fc-m { font-style: normal; color: var(--muted, #6b6355); }
+.fc-cell.up .fc-d { color: var(--up, #1f7a4d); }
+.fc-cell.down .fc-d { color: var(--down, #b3261e); }
+.fc-cell.none .fc-d { color: var(--muted, #6b6355); }
+.fc-cell .tr-tag { justify-self: start; margin-top: 2px; padding: 0 6px; font-size: 10.5px; }
+
+/* ── 매크로 지표 (놀람 σ 대신 예상과의 차이) ───────────── */
+.gauge-evidence {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted, #6b6355);
+}
+
+/* ── ETF 중복 노출: 안 보이는 몫 ──────────────────────── */
+.etf-overlap .eo-unseen {
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px dashed var(--line, #d7dbe0);
+  border-radius: 7px;
+  background: var(--line-soft, #f7f5ed);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--i2, #4d5564);
+}
+.etf-overlap .eo-unseen[hidden] { display: none; }
+.etf-overlap .eo-note b { font-weight: 750; color: var(--i2, #4d5564); }
+
+/* ── 큰손 13F ─────────────────────────────────────────── */
+#guru-battle .guru-limits {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #d7dbe0);
+  border-left: 4px solid #b26b06;
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+#guru-battle .guru-limits li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; align-items: start; }
+#guru-battle .guru-limits b { font-weight: 750; }
+#guru-battle .guru-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+#guru-battle .guru-filter button {
+  padding: 5px 11px;
+  border: 1px solid var(--line2, #c3c9d2);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--i2, #4d5564);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#guru-battle .guru-filter button.active {
+  border-color: var(--ink, #11161f);
+  background: var(--ink, #11161f);
+  color: var(--onsel, #fff);
+}
+#guru-battle .guru-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+#guru-battle .guru-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line, #d7dbe0);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #11161f);
+  text-align: left;
+  box-shadow: none;
+}
+#guru-battle .guru-card.actionable:hover { border-color: var(--ink, #11161f); transform: none; box-shadow: none; }
+#guru-battle .guru-hd { align-items: center; margin: 0; padding-bottom: 6px; border-bottom: 1px dashed var(--line, #d7dbe0); }
+#guru-battle .guru-rank { font-size: 13px; color: var(--muted, #6b6355); font-family: inherit; }
+#guru-battle .guru-info h3 { margin: 0; font-size: 13.5px; font-weight: 750; }
+#guru-battle .guru-info span { font-size: 11.5px; color: var(--muted, #6b6355); }
+#guru-battle .guru-badge { background: var(--line-soft, #f4f0e6); color: var(--i2, #4d5564); }
+#guru-battle .guru-holdings { margin: 0; flex-wrap: wrap; }
+#guru-battle .guru-holdings .chip { border-radius: 999px; }
+#guru-battle .guru-13f {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted, #6b6355);
+}
+#guru-battle .guru-action-ft { margin: 0; font-size: 12px; font-weight: 700; color: var(--i2, #4d5564); text-align: left; }
+#guru-battle .guru-empty { margin: 0; font-size: 13px; color: var(--muted, #6b6355); }
+#guruModal .guru-hidden { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; }
+#guruModal code { font-size: 12px; }
+
+@media (max-width: 600px) {
+  .fc-cells { grid-template-columns: minmax(0, 1fr); }
+  #guru-battle .guru-limits li { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+}

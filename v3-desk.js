@@ -545,7 +545,10 @@
       i.title = label + ' ' + n(v);
       gauge.append(i);
     });
-    dirCard.append(gauge, el('p','td-meta',(ls.as_of ? ls.as_of + ' 기준' : '기준일 미확인')));
+    /* 시험판 꼬리표 — 같은 지표 과거 기록이 1~2건뿐이라 놀람(σ) 대신 실제·예상 차이만 쓴다(2026-12-13). */
+    const lsEvents = Number(ls.event_count);
+    dirCard.append(gauge, el('p','td-meta',(ls.as_of ? ls.as_of + ' 기준' : '기준일 미확인') +
+      ' · 시험판' + (Number.isFinite(lsEvents) ? ' · 이벤트 ' + n(lsEvents) + '건' : '')));
 
     const idxCard = card('지수', '#view/home', '차트 →');
     const idxNums = mood.querySelector('[data-l1="mood-nums"]');
