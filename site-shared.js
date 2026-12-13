@@ -99,6 +99,18 @@
   /* 모바일 하단 탭은 5개(리서치는 오늘·서랍에서). */
   const TABS = ['today', 'market', 'stocks', 'verify', 'my'];
 
+  /* 공통 머리글(site-chrome)의 정적 메뉴 — 15개 HTML에 같은 순서·주소로 들어간다.
+   * site-chrome.js는 이 목록으로 화면을 다시 그리지 않고(HTML이 원본), tests/site-chrome.cjs 가
+   * 페이지마다 이 목록과 같은지 검사한다. 목록을 바꿀 때는 HTML도 함께 바꿔야 한다. */
+  const CHROME = [
+    { key: 'today', label: '오늘', path: 'index.html' },
+    { key: 'market', label: '시장', path: 'market-summary.html' },
+    { key: 'stocks', label: '종목', path: 'market-detail.html#view/explore/picks' },
+    { key: 'research', label: '리서치', path: 'reports/index.html' },
+    { key: 'verify', label: '검증', path: 'market-detail.html#view/verify/scorecard' },
+    { key: 'my', label: '내 보드', path: 'market-detail.html#view/my/watch' }
+  ];
+
   const byKey = (key) => MENU.find((m) => m.key === key) || null;
   const tabs = () => TABS.map(byKey).filter(Boolean);
 
@@ -202,7 +214,7 @@
   }
 
   window.SiteIcons = ICONS;
-  window.SiteNav = { MENU, TABS, ICONS, byKey, tabs, activeKey };
+  window.SiteNav = { MENU, TABS, CHROME, ICONS, byKey, tabs, activeKey };
   window.SiteFmt = { number: NUMBER, sg, num, fixed, fmt, pc, pp, signed, price, eok, usdEok, ratio, col, tone, rel, hms, seg, helpers };
   window.SiteSignal = { pickBadge, sectorTier, sectorTiers };
 })();

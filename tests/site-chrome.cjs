@@ -7,14 +7,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const MENU = [
-  ['오늘', 'index.html'],
-  ['시장', 'market-summary.html'],
-  ['종목', 'market-detail.html#view/explore/picks'],
-  ['리서치', 'reports/index.html'],
-  ['검증', 'market-detail.html#view/verify/scorecard'],
-  ['내 보드', 'market-detail.html#view/my/watch'],
-];
+/* 머리글 메뉴도 site-shared.js 의 한 목록(SiteNav.CHROME)을 기준으로 검사한다. */
+global.window = global.window || {};
+require('../site-shared.js');
+const MENU = window.SiteNav.CHROME.map((m) => [m.label, m.path]);
 
 /* [파일, 머리글 루트, 이 페이지가 속한 메뉴] */
 const PAGES = [

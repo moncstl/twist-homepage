@@ -17,6 +17,9 @@ assert.deepEqual(SiteNav.tabs().map((m) => m.tab), ['today', 'market', 'stocks',
 assert.equal(SiteNav.byKey('research').href, 'reports/index.html');
 assert.equal(SiteNav.byKey('research').tab, null, '리서치는 하단 탭에 넣지 않는다');
 assert.equal(SiteNav.byKey('my').desk, 'board');
+/* 공통 머리글(site-chrome) 목록도 같은 메뉴에서 나온다 — 6개·같은 순서·같은 키 */
+assert.deepEqual(SiteNav.CHROME.map((m) => m.key), SiteNav.MENU.map((m) => m.key), '머리글도 메뉴 6개와 같은 순서');
+assert.equal(SiteNav.CHROME[3].path, 'reports/index.html');
 assert.equal(SiteNav.activeKey('verify/content'), 'research');
 assert.equal(SiteNav.activeKey('explore/picks'), 'stocks');
 assert.equal(SiteNav.activeKey('home'), 'today');
