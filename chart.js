@@ -285,6 +285,34 @@
         return v.by_security;}).catch(()=>{officialIndex=null;return null;});
     return officialIndex;
   }
+  // 종목별 공시 원문 링크(닷 검수본, DART 접수번호). 종목당 건수가 많아 종목 파일로 나눠 읽고,
+  // 어떤 종목에 자료가 있는지는 작은 index.json 으로 먼저 확인한다(없는 종목은 404를 만들지 않는다).
+  const issuerFiles=new Map();
+  let disclosureMap=null;
+  function disclosureIndex() {
+    if(!disclosureMap)disclosureMap=fetch('data/disclosures/index.json',{credentials:'omit',cache:'no-cache',redirect:'error'})
+      .then(r=>{if(!r.ok)throw Error('disclosure index unavailable');return r.text();})
+      .then(raw=>{if(raw.length>400000)throw Error('disclosure index limit');const v=JSON.parse(raw);
+        if(v.schema!=='dart_chart_links_index/v1'||!v.by_code||Array.isArray(v.by_code))throw Error('disclosure index schema');
+        return v.by_code;}).catch(()=>{disclosureMap=null;return null;});
+    return disclosureMap;
+  }
+  function issuerFile(key) {
+    if(issuerFiles.has(key))return issuerFiles.get(key);
+    const m=/^[a-z]+-([0-9][A-Z0-9]{5})$/i.exec(key);
+    const req=!m?Promise.resolve(null):disclosureIndex().then(map=>{
+      const code=m[1].toUpperCase();
+      if(!map||!Object.prototype.hasOwnProperty.call(map,code))return null;
+      return fetch('data/disclosures/'+code+'.json',{credentials:'omit',cache:'no-cache',redirect:'error'})
+        .then(r=>{if(!r.ok)return null;return r.text();})
+        .then(raw=>{if(raw==null||raw.length>1500000)return null;const v=JSON.parse(raw);
+          if(v.schema!=='dart_chart_links/v1'||!Array.isArray(v.events))return null;
+          return v.events;})
+        .catch(()=>null);
+    }).catch(()=>null);
+    issuerFiles.set(key,req);
+    return req;
+  }
   function generalIssuerPanel(key) {
     const m=/^(stock|etf)-([A-Z0-9]+)$/i.exec(key);if(!m)return '';
     const kr=/^[0-9][A-Z0-9]{5}$/i.test(m[2]);
@@ -300,6 +328,7 @@
     let u;try{u=new URL(e.url);}catch{return false;}
     if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return false;
     if(e.time_kind==='dart_rss')return u.hostname==='dart.fss.or.kr'&&u.pathname==='/dsaf001/main.do'&&/^\?rcpNo=\d{14}$/.test(u.search);
+    if(e.time_kind==='dart_date')return u.hostname==='dart.fss.or.kr'&&u.pathname==='/dsaf001/main.do'&&/^\?rcpNo=\d{14}$/.test(u.search)&&/^\d{4}-\d{2}-\d{2}T00:00:00Z$/.test(e.utc);
     if(e.time_kind==='edgar_accepted')return u.hostname==='www.sec.gov'&&!u.search&&/^\/Archives\/edgar\/data\/\d+\/\d{18}\/[A-Za-z0-9._-]+[.]htm$/.test(u.pathname);
     if(e.time_kind==='issuer_rss')return u.hostname==='newsroom.ibm.com'&&!u.search&&/^\/\d{4}-\d{2}-\d{2}-/.test(u.pathname);
     return false;
@@ -311,17 +340,27 @@
     const stamp=new Intl.DateTimeFormat(word('ko-KR','en-GB'),{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     const labels={
       dart_rss:word('DART 회사별 RSS 시각','DART company feed time'),
+      dart_date:word('DART 접수일 · 시각 미확인','DART filing date · time not verified'),
       edgar_accepted:word('SEC EDGAR 접수 시각 · 최초 공개 시각 아님','SEC EDGAR acceptance time · not first publication'),
       issuer_rss:word('발행사 공식 RSS 게시 시각','Issuer official RSS publication time')};
-    disclosures().then(index=>{
+    issuerFile(key).then(own=>{
+      if(own&&own.length)return {rows:own,total:own.length,scope:'issuer'};
+      return disclosures().then(index=>{
+        if(!index)return {error:true};
+        const rows=Object.prototype.hasOwnProperty.call(index,key)&&Array.isArray(index[key])?index[key]:[];
+        return {rows,total:rows.length,scope:'index'};
+      });
+    }).then(res=>{
       if(!root.isConnected)return;
-      if(!index){state.textContent=word('공식 기록 목록을 불러오지 못했습니다.','The official reference index could not be loaded.');return;}
-      const found=Object.prototype.hasOwnProperty.call(index,key)&&Array.isArray(index[key])?index[key].slice(0,20).filter(eventValid):[];
-      state.textContent=found.length?word('시각 종류를 구분합니다. 공시와 발표는 가격 변동의 원인을 뜻하지 않습니다.','Time types are distinct. These records do not establish trading causes.'):
+      if(res.error){state.textContent=word('공식 기록 목록을 불러오지 못했습니다.','The official reference index could not be loaded.');return;}
+      const found=res.rows.slice(0,20).filter(eventValid);
+      state.textContent=found.length?word('시각 종류를 구분합니다. 공시와 발표는 가격 변동의 원인을 뜻하지 않습니다.','Time types are distinct. These records do not establish trading causes.')
+        +(res.total>found.length?word(' 이 종목 공시 '+res.total+'건 중 최근 '+found.length+'건을 보여 줍니다.',' Showing the latest '+found.length+' of '+res.total+' filings for this instrument.'):''):
         word('이 차트에 연결 검증된 발표·공시는 아직 없습니다. 공시 자체가 없다는 뜻은 아닙니다.','No item has been verified for this chart yet. Filings may still exist.');
       for(const row of found){
         const li=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
-        time.dateTime=row.utc;time.textContent=stamp.format(new Date(row.utc))+' KST';
+        time.dateTime=row.utc;
+        time.textContent=row.time_kind==='dart_date'?row.utc.slice(0,10)+word(' (접수일)',' (filing date)'):stamp.format(new Date(row.utc))+' KST';
         link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=word(row.ko,row.en);
         li.append(time,' · '+labels[row.time_kind]+' · ',link);
         if(row.time_kind==='issuer_rss'){

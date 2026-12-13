@@ -3,6 +3,12 @@
 
 Run on a reviewed working tree before publishing, then call with --check.
 Does not rewrite Git history, purge CDN caches, or validate licences for remaining analyses.
+
+승인 예외(2026-12-14 권우 님 직접 지시)
+  - 종목 상세의 1년 일봉은 소유자 승인으로 공개 화면에 싣는다. 자료에
+    `"public_bars_approval": "owner-approved:..."` 마커가 있으면 차트 파일의 가격 배열과
+    종목·ETF `series` 를 남기고, 마커가 없으면 지금처럼 지운다. 그 밖의 시세 필드
+    (`px`·`close`·`nav` 등)는 마커와 무관하게 계속 지운다.
 """
 import argparse
 import json
@@ -13,8 +19,10 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 LIVE = "https://moncstl.github.io/twist-homepage/"
-LIVE_ABSENT = ("stock-005930", "stock-AAPL", "index-KOSPI", "index-KOSDAQ",
-               "etf-069500", "metric-VIX", "metric-NQ", "metric-BTC")
+LIVE_ABSENT = ("stock-AAPL", "index-KOSPI", "index-KOSDAQ",
+               "metric-VIX", "metric-NQ", "metric-BTC")
+APPROVAL = "public_bars_approval"
+APPROVAL_PREFIX = "owner-approved:"
 
 MIRRORS = ("core.json", "site_data.json", "detail.json", "board.json")
 RAW_SCALARS = frozenset("""close close_raw last_close next_close px price high52 low52
@@ -22,8 +30,15 @@ open_price high_price low_price close_price adjusted_close adjclose bid ask bid_
 last_price last_trade_price close_value current_price prev_close previous_close nav inav""".split())
 RAW_ARRAYS = frozenset(("closes", "ohlc", "ohlcv", "candles"))
 
-def scrub(data, path=()):
+def approved(data):
+    """소유자 승인 마커가 붙은 자료인지(붙은 자료만 일봉 가격을 남긴다)."""
+    marker = data.get(APPROVAL) if isinstance(data, dict) else None
+    return isinstance(marker, str) and marker.startswith(APPROVAL_PREFIX)
+
+
+def scrub(data, path=(), keep_bars=False):
     if isinstance(data, dict):
+        keep_bars = keep_bars or approved(data)
         # These cards and relay entries display the provider widget instead.
         # Remove both the quote and its cached as-of/return anywhere mirrored.
         code = data.get("key", data.get("symbol"))
@@ -43,10 +58,14 @@ def scrub(data, path=()):
             elif k in RAW_ARRAYS and isinstance(value, (list, dict)):
                 data[k] = [] if isinstance(value, list) else {}
             elif k == "series" and any(x in path for x in ("stocks", "indices", "etfs")):
-                # Preserve dated non-price index annotations.
-                data[k] = [{a:b for a,b in row.items() if a not in {"c", "open", "high", "low"}}
-                           for row in value if isinstance(row, dict)] if isinstance(value, list) else []
-                scrub(data[k], p)
+                if keep_bars and isinstance(value, list) and value and all(
+                        isinstance(x, (int, float)) and not isinstance(x, bool) for x in value):
+                    pass  # 승인 마커가 붙은 종목·ETF 종가 흐름은 남긴다
+                else:
+                    # Preserve dated non-price index annotations.
+                    data[k] = [{a:b for a,b in row.items() if a not in {"c", "open", "high", "low"}}
+                               for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+                    scrub(data[k], p, keep_bars)
             elif k == "value" and any(x in path for x in ("cards", "us_refs")) and "market" in path:
                 data[k] = None
             elif k == "diff" and path[:2] == ("market", "kr"):
@@ -56,10 +75,10 @@ def scrub(data, path=()):
             elif k == "entry" and any(x in path for x in ("plan", "pick")):
                 data[k] = None
             else:
-                scrub(value, p)
+                scrub(value, p, keep_bars)
     elif isinstance(data, list):
         for value in data:
-            scrub(value, path)
+            scrub(value, path, keep_bars)
 
 def prices_in_chart(data):
     return any(bool(data.get(k)) for k in ("daily", "minute", "ohlc", "ohlcv", "closes", "candles"))
@@ -100,7 +119,7 @@ def run(root, check):
                 path.write_text(after, encoding="utf-8")
     for path in sorted((data_root / "charts").rglob("*.json")):
         obj = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(obj, dict) or prices_in_chart(obj):
+        if not isinstance(obj, dict) or (prices_in_chart(obj) and not approved(obj)):
             changed.append(path)
             if not check:
                 path.unlink()
