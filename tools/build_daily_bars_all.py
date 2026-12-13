@@ -10,7 +10,9 @@
     `tools/strip_public_market_prices.py` 는 이 마커가 있는 자료만 남기고 나머지는 지금처럼 지운다.
 
 원천·규칙
-  - 국내 전 종목(6자리 코드)·ETF 모두 네이버 금융 일별 시세(siseJson) 1년치를 쓴다.
+  - 국내 전 종목(6자리 코드)·ETF 모두 공개 일별 시세 API 1년치를 쓴다(엔드포인트는 아래 BARS_URL).
+  - 공개 화면과 공개 JSON 에는 원천명·내부 저장소·PR·브랜치명을 남기지 않는다(11-27 영업비밀
+    비공개 원칙). `source` 표기는 중립 문구(`일별 시세 기준`)만 쓴다.
   - 완전한 봉(시·고·저·종·거래량, 양수·고가≥저가·종가∈[저가,고가])만 반영한다. 당일 미완 봉은 버린다.
   - 신규상장·거래정지 종목은 상장 이후 있는 봉만 남기고, 그 사실을 요약에 표시한다.
 
@@ -37,17 +39,17 @@ CHARTS = DATA / "charts"
 DETAIL = DATA / "detail.json"
 KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0 (twist-homepage daily bars builder)"}
-NAVER = ("https://api.finance.naver.com/siseJson.naver?symbol={sym}"
-         "&requestType=1&startTime={s}&endTime={e}&timeframe=day")
+BARS_URL = ("https://api.finance.naver.com/siseJson.naver?symbol={sym}"
+            "&requestType=1&startTime={s}&endTime={e}&timeframe=day")
 ROW = re.compile(r'\["(\d{4})(\d{2})(\d{2})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*(\d+)')
-SOURCE = "네이버 금융 일별 시세(api.finance.naver.com/siseJson.naver)"
+SOURCE = "일별 시세 기준"
 APPROVAL = "owner-approved:2026-12-14:KRX daily bars for stock+ETF public detail chart"
 SPARK = 60          # detail.json 스파크라인에 넣는 최근 종가 개수
 
 
 # ------------------------------------------------------------------ 수집
 def fetch(sym: str, start: str, end: str) -> list[list]:
-    url = NAVER.format(sym=sym, s=start, e=end)
+    url = BARS_URL.format(sym=sym, s=start, e=end)
     raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
     rows = []
     for m in ROW.finditer(raw.decode("utf-8", "ignore")):

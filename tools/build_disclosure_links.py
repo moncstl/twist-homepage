@@ -2,12 +2,13 @@
 """금융감독원 DART 공시 원문 링크 → 종목별 화면 자료(`data/disclosures/`) 생성 도구.
 
 원천
-  - `twist-studio` PR #158(브랜치 `handoff/verified-dart-disclosures-20261214`)의
-    `handoff/dart-disclosure-links/links.json` (닷이 DART 접수번호로 생성·재확인한 자료).
+  - 검수를 마친 DART 접수번호 링크 자료(`links.json`, 입력 경로는 `--source` 로 받는다).
     구조: {"schema":"dart_chart_links_v1","through":"2026-12-11",
            "events_by_stock_code":{"005930":[{"id":"dart:20261204000637","day":"2026-12-04",
            "kind":"filing","original":"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=...",
            "time_precision":"date_only"}]}}
+  - 공개 화면·공개 JSON 에는 내부 저장소·PR·브랜치명·내부 담당 표기를 남기지 않는다
+    (11-27 영업비밀 비공개 원칙). 파일의 `source` 는 중립 문구(`공식 공시 기준`)만 쓴다.
   - 공시 제목·본문·가격은 원천에 없다. 날짜만 확인된 자료이므로 발표 시각이나 가격 변동의
     원인으로 쓰지 않는다(`time_kind: "dart_date"`, 화면도 "접수일"로만 표시).
 
@@ -30,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "disclosures"
 SCHEMA = "dart_chart_links/v1"
 INDEX_SCHEMA = "dart_chart_links_index/v1"
-ORIGIN = "twist-studio PR #158 handoff/dart-disclosure-links (DART rcpNo, 검수본)"
+ORIGIN = "공식 공시 기준"
 LABELS = {
     "filing": ("전자공시 원문", "DART filing"),
     "substantial_shareholding": ("대량보유 공시", "Large stake filing"),

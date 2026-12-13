@@ -2638,6 +2638,13 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
 
 .market-landing-nav{position:relative;display:flex;align-items:center;gap:12px;max-width:1400px;margin:0 auto;padding:8px 16px}.market-landing-nav a{display:inline-flex;min-height:40px;align-items:center;padding:0 12px;border:1px solid var(--line,#c3c9d1);border-radius:8px;font-weight:750;text-decoration:underline}
 
+/* 공시 원문 링크(전자공시 원문·DART 공식 공시 검색)는 본문과 구분되게 링크 색과 밑줄을 준다.
+   사이트 기본 앵커(a{color:inherit;text-decoration:none})를 그대로 두면 목록 안에서 본문처럼 읽힌다. */
+.candle-issuer-disclosures a{color:var(--accent-2,#1D4ED8);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;text-decoration-skip-ink:none;overflow-wrap:anywhere}
+.candle-issuer-disclosures a.candle-filing-link{font-weight:780}
+.candle-issuer-disclosures a:hover,.candle-issuer-disclosures a:focus-visible{text-decoration-thickness:2px;color:color-mix(in srgb,var(--accent-2,#1D4ED8) 72%,var(--text,#16191C))}
+.candle-issuer-disclosures a:focus-visible{outline:2px solid var(--accent-2,#1D4ED8);outline-offset:2px}
+
 .chart-verified-dividends{fill:#714999}.chart-verified-strategy{fill:#76520b}
 
 /* ── 상단바 모바일 정리 (2026-12-10) ────────────────────────────────────────
