@@ -43,6 +43,36 @@ class RedactionTests(unittest.TestCase):
                            "price": None, "pct": None, "as_of": None, "status": "외부 위젯"})
         self.assertEqual(data["macro"]["value"], 4)
 
+    def test_owner_approved_bars_are_kept(self):
+        approved = {"public_bars_approval": "owner-approved:2026-12-14:KRX daily bars",
+                    "stocks": {"005930": {"px": 123456, "series": [100.0, 101.5]}},
+                    "etfs": {"069500": {"series": [9000, 9100]}}}
+        scrub(approved)
+        self.assertEqual(approved["stocks"]["005930"]["series"], [100.0, 101.5])
+        self.assertIsNone(approved["stocks"]["005930"]["px"])
+        self.assertEqual(approved["etfs"]["069500"]["series"], [9000, 9100])
+
+        unapproved = {"stocks": {"005930": {"series": [1, 2]}}}
+        scrub(unapproved)
+        self.assertEqual(unapproved["stocks"]["005930"]["series"], [])
+
+    def test_approved_chart_file_survives_and_unapproved_is_removed(self):
+        with tempfile.TemporaryDirectory() as dest:
+            root = pathlib.Path(dest)
+            (root / "data" / "charts").mkdir(parents=True)
+            for name in MIRRORS:
+                (root / "data" / name).write_text("{}", encoding="utf-8")
+            kept = root / "data/charts/stock-005930.json"
+            kept.write_text('{"source":"naver","public_bars_approval":"owner-approved:2026-12-14:KRX daily bars",'
+                            '"daily":[["2026-03-01",1,1,1,1]]}', encoding="utf-8")
+            gone = root / "data/charts/stock-000001.json"
+            gone.write_text('{"source":"example","daily":[["2026-03-01",1,1,1,1]]}', encoding="utf-8")
+            self.assertTrue(run(root, True))         # 마커 없는 차트 1건만 검출
+            self.assertFalse(run(root, False))       # 적용: 마커 없는 것만 삭제
+            self.assertTrue(kept.exists())
+            self.assertFalse(gone.exists())
+            self.assertFalse(run(root, True))        # 승인 마커 자료는 검사도 통과
+
     def test_check_catches_both_disk_and_html(self):
         with tempfile.TemporaryDirectory() as dest:
             root = pathlib.Path(dest)

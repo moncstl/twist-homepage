@@ -799,22 +799,28 @@
   }
 
   function renderStock(d) {
+    /* 공개 시세 필드(px)는 발행 규칙상 비어 있고, 승인된 일봉 계열(series)의 마지막 종가로 보여 준다. */
+    var s0 = d.series || [];
+    var lastClose = d.px != null ? d.px : (s0.length ? s0[s0.length - 1] : null);
+    var band = (d.fund && d.fund.low52 != null && d.fund.high52 != null)
+      ? [d.fund.low52, d.fund.high52]
+      : (s0.length > 1 ? [Math.min.apply(null, s0), Math.max.apply(null, s0)] : null);
     var h = '<div class="wrap d-wrap"><div class="d-top">'
       + '<button class="d-back" type="button" data-dback="1">← 돌아가기</button>'
       + '<div class="d-title"><h2>' + esc(d.n) + '<span class="code">' + esc(d.c) + '</span></h2>'
       + '<div class="d-sub">' + esc(d.m) + (d.sec ? ' · ' + esc(d.sec) : '') + (d.d ? ' · ' + esc(d.d) + ' 기준' : '') + '</div></div>'
-      + '<div class="d-price"><b>' + (d.px != null ? won(d.px) : '—') + '</b>'
+      + '<div class="d-price"><b>' + (lastClose != null ? won(lastClose) : '—') + '</b>'
       + '<span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span></div></div>'
       + '<div class="d-grid">';
     if (window.RadarChart) h += RadarChart.html('stock', d.c, d.m);
 
     /* 시세 */
-    h += '<section class="card d-card"><h3>시세·등락 <em>최근 20거래일</em></h3>'
+    h += '<section class="card d-card"><h3>시세·등락 <em>' + (s0.length > 2 ? '최근 ' + s0.length + '거래일' : '최근 20거래일') + '</em></h3>'
       + '<div class="' + cls(d.chg) + '">' + sparkPath(d.series || [], 320, 56) + '</div>'
       + '<div class="d-kv">'
-      + kv('현재가', d.px != null ? won(d.px) + '원' : '—', d.d ? d.d + ' 종가' : '')
+      + kv('현재가', lastClose != null ? won(lastClose) + '원' : '—', d.d ? d.d + ' 종가' : '')
       + kv('전일 대비', '<span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span>', '')
-      + kv('52주 밴드', (d.fund && d.fund.low52 ? won(d.fund.low52) + '~' + won(d.fund.high52) : '—'), '')
+      + kv('52주 밴드', band ? won(band[0]) + '~' + won(band[1]) : '—', (d.fund && d.fund.low52 != null) ? '' : '확인된 일봉 기준')
       + '</div>'
       + '<p class="d-hint">' + (function () {
           var s2 = d.series || [];
