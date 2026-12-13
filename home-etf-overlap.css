@@ -1,0 +1,81 @@
+/* 홈 상단 ETF 중복 노출 요약 (2026-12-13)
+ * 계산은 portfolio-review.js(hedgeCoverage) 한 곳, 값은 app.js(paintHomeOverlap)가 채운다.
+ * 카드 자체는 값이 없어도 자리를 지키고, 보유를 등록하면 같은 카드가 요약으로 바뀐다. */
+.etf-overlap {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--ln, #d7dbe0);
+  border-radius: 12px;
+  background: var(--pn, #fff);
+  box-shadow: 0 1px 0 rgba(16, 24, 40, .02);
+}
+.etf-overlap .eo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.etf-overlap h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.01em;
+}
+.etf-overlap .eo-src {
+  font-size: 11.5px;
+  color: var(--i3, #7b8494);
+  white-space: nowrap;
+}
+.etf-overlap .eo-sum {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--i2, #4d5564);
+}
+.etf-overlap .eo-rows {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink, #11161f);
+}
+.etf-overlap .eo-rows:empty { display: none; }
+.etf-overlap .eo-rows li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.etf-overlap .eo-rows li::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: .5em;
+  border-radius: 50%;
+  background: var(--i3, #7b8494);
+}
+.etf-overlap .eo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.etf-overlap .eo-foot .btn { flex: none; }
+.etf-overlap .eo-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--i3, #7b8494);
+}
+.etf-overlap[data-state="ready"] { border-color: var(--ln2, #c3c9d2); }
+.etf-overlap[data-state="ready"] .eo-sum { color: var(--ink, #11161f); font-weight: 600; }
+@media (max-width: 600px) {
+  .etf-overlap { margin: 10px 12px 2px; padding: 12px 13px; }
+  .etf-overlap .eo-foot { display: grid; gap: 8px; }
+  .etf-overlap .eo-foot .btn { width: 100%; text-align: center; }
+}

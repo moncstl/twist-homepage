@@ -112,7 +112,8 @@
   /* #19 섹션 제목 아이콘: 이모지(🏆·🌍·🧲·⭐)와 선 아이콘이 섞여 있던 것을 메뉴와 같은 선 아이콘으로 통일 */
   const SICO_BY_CHAR = { '🏆': 'verify', '📊': 'verify', '🌍': 'market', '🌏': 'market', '🌎': 'market', '🧲': 'stocks', '⭐': 'my', '📈': 'today', '📉': 'today' };
   function svgIcon(key) {
-    const paths = window.SiteMenu && window.SiteMenu.ICONS;
+    /* 아이콘 한 벌도 site-shared.js(window.SiteNav) 한 곳에서 읽는다. */
+    const paths = (window.SiteNav && window.SiteNav.ICONS) || (window.SiteMenu && window.SiteMenu.ICONS);
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('aria-hidden', 'true');

@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="v3-mobile.css?v=1">
 <link rel="stylesheet" href="ui-phase1.css?v=1">
 <link rel="stylesheet" href="ui-phase2.css?v=1">
+<link rel="stylesheet" href="home-etf-overlap.css?v=1">
 <style id="domestic-data-notice-style">
 #domestic-data-notice{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 1rem;padding:.6rem .8rem;border:1px solid var(--line,#71717a);border-inline-start:4px solid #b26b06;border-radius:.45rem;background:var(--surface,#f7f5ed);color:var(--text,#18181b);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
 #domestic-data-notice strong{font-weight:750}
@@ -138,6 +139,14 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <div class="l1-links"><a href="#calendar">일정 →</a><a href="#watch">관심 →</a><a href="#scorecard">성적표 →</a></div>
       </article>
     </div>
+    <!-- ETF 중복 노출 요약 (2026-12-13) — 계산은 portfolio-review.js(hedgeCoverage), 화면은 app.js(paintHomeOverlap).
+         기존 '내 보유 종합 평가'(#portfolio) 안의 계산·보기·버튼은 그대로 두고 홈 상단에서도 요약·열기를 한다. -->
+    <aside class="etf-overlap" id="homeEtfOverlap" data-state="empty" aria-labelledby="homeEtfOverlapTitle">
+      <div class="eo-head"><h2 id="homeEtfOverlapTitle">ETF 중복 노출</h2><span class="eo-src" data-eo="asof">로컬 입력 기준</span></div>
+      <p class="eo-sum" data-eo="summary">내 보유를 등록하면 직접 보유 종목과 보유 ETF 편입이 겹치는 정도를 계산합니다.</p>
+      <ul class="eo-rows" data-eo="rows"></ul>
+      <div class="eo-foot"><a class="btn" href="#portfolio" data-eo="open" data-pf-focus="etf">내 보유 종합 평가 열기</a><span class="eo-note">공개 편입 스냅샷의 관측 비중만 · 미관측은 0이 아님 · 매매 권유 아님 · 입력은 이 브라우저에만 저장</span></div>
+    </aside>
     <section class="v3-compare card" id="v3Compare" aria-labelledby="v3CompareTitle" hidden>
       <header class="v3-compare-head">
         <div><p class="v3-desk-label">지수 흐름 비교</p>
@@ -1872,9 +1881,10 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <script src="relationships.js?v=20261209-sector-master" defer></script>
 <script src="app.js?v=canonical-action-1" defer></script>
 <script src="market-context.js?v=20261207-market-context" defer></script>
-<script src="v3-desk.js?v=chromemenu-20261210" defer></script>
+<script src="site-shared.js?v=1" defer></script>
+<script src="v3-desk.js?v=signals-20261213" defer></script>
 <script src="v3-mobile.js?v=1" defer></script>
-<script src="ui-phase1.js?v=1" defer></script>
-<script src="ui-phase2.js?v=1" defer></script>
+<script src="ui-phase1.js?v=signals-20261213" defer></script>
+<script src="ui-phase2.js?v=signals-20261213" defer></script>
 </body>
 </html>
