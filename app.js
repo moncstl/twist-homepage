@@ -2021,7 +2021,7 @@
   }, true);
 
   /* v6.1 X5 — 입력은 mr:pf 한 칸과 메모리에서만 다룬다. */
-  var pfDialog = $('#portfolio'), pfForm = $('#pfForm'), pfEditing = null, pfSessionOnly = false;
+  var pfDialog = $('#portfolio'), pfForm = $('#pfForm'), pfEditing = null, pfSessionOnly = false, pfFocus = null;
   var pfKey = 'mr:pf', pfRows = [];
   function pfText(id) { return entityLabels['pf.' + id]; }
 
@@ -2187,7 +2187,60 @@
       item.textContent = pfText(warning);
       warnings.append(item);
     });
+    /* 홈 상단 요약도 같은 계산 결과로 맞춘다 */
+    try { paintHomeOverlap(); } catch (e) {}
   }
+  /* 홈 상단 ETF 중복 노출 요약 (2026-12-13) — 계산은 portfolio-review.js 의 hedgeCoverage 한 곳만 쓴다.
+     기존 '내 보유 종합 평가'(#portfolio) 안의 계산·보기·버튼은 그대로 두고, 홈에서도 요약과 열기를 제공한다. */
+  var homeOverlapLoad = false;
+  function paintHomeOverlap() {
+    var card = document.getElementById('homeEtfOverlap');
+    if (!card || !window.RadarPortfolioReview || !RadarPortfolioReview.hedgeCoverage) return;
+    var sumEl = card.querySelector('[data-eo="summary"]'), asofEl = card.querySelector('[data-eo="asof"]'), rowsEl = card.querySelector('[data-eo="rows"]');
+    if (!sumEl || !asofEl || !rowsEl) return;
+    rowsEl.replaceChildren();
+    if (!pfRows.length) {
+      asofEl.textContent = '로컬 입력 기준';
+      sumEl.textContent = '내 보유를 등록하면 직접 보유 종목과 보유 ETF 편입이 겹치는 정도를 계산합니다.';
+      card.dataset.state = 'empty';
+      return;
+    }
+    /* 종목·ETF 구분(DETAIL)과 편입 근거(MASTER)가 모두 있어야 계산한다. 없으면 한 번만 받아 온다. */
+    var haveDetail = DATA.details && Object.keys(DATA.details.stocks || {}).length > 0 && Object.keys(DATA.details.etfs || {}).length > 0;
+    if (!DATA.master || !Array.isArray(DATA.master.edges) || !haveDetail) {
+      asofEl.textContent = '편입 자료 불러오는 중';
+      sumEl.textContent = '보유 ' + pfRows.length + '종목 등록됨 · 공개 편입 자료를 불러오면 중복 노출을 계산합니다.';
+      if (!homeOverlapLoad && MR.load) {
+        homeOverlapLoad = true;
+        Promise.all([MR.load('detail'), MR.load('master')]).then(function (ok) {
+          if (ok.every(Boolean)) return;
+          asofEl.textContent = '편입 자료 미확인';
+          sumEl.textContent = '보유 ' + pfRows.length + '종목 등록됨 · 공개 편입 자료를 불러오지 못해 중복 노출을 계산하지 못했습니다. 내 보유 종합 평가에서 다시 시도할 수 있습니다.';
+        }).catch(function () {});
+      }
+      return;
+    }
+    var predicted = pfAllocation(pfRows, pfPublic, DATA.master.edges);
+    var risk = RadarPortfolioReview.hedgeCoverage(predicted.holdings, DATA.master);
+    var etfCount = risk.etfCount, stockCount = predicted.holdings.length - etfCount;
+    asofEl.textContent = '편입 스냅샷 ' + (risk.asOf || '미확인');
+    sumEl.textContent = '보유 ' + predicted.holdings.length + '종목(주식 ' + stockCount + ' · ETF ' + etfCount + ') · 관측 쌍 ' + risk.observed + '/' + risk.potential +
+      (etfCount ? ' · 중복 관측 ETF ' + risk.coveredFunds + '/' + etfCount : '') + (risk.excluded ? ' · 근거 제외 ' + risk.excluded + '건' : '');
+    risk.rows.slice(0, 3).forEach(function (item) {
+      var li = document.createElement('li');
+      li.textContent = item.name + ' — 직접 ' + item.direct.toFixed(2) + '% + ETF 간접 ' + item.indirect.toFixed(2) + '%p · 합계 ' + (item.direct + item.indirect).toFixed(2) + '%';
+      rowsEl.append(li);
+    });
+    if (!risk.rows.length) {
+      var none = document.createElement('li');
+      none.textContent = risk.potential ? '관측된 편입 근거가 없어 중복 노출을 계산하지 않았습니다.' : '직접 보유 주식과 보유 ETF가 함께 있을 때만 계산합니다.';
+      rowsEl.append(none);
+    }
+    card.dataset.state = risk.rows.length ? 'ready' : 'none';
+  }
+  window.SiteCore.portfolio.paintHome = paintHomeOverlap;
+  document.addEventListener('mr:data', function (event) { if (event.detail === 'master' || event.detail === 'detail') paintHomeOverlap(); });
+
   function updatePfOptions() {
     var options = $('#pfOptions');
     options.replaceChildren();
@@ -2203,6 +2256,12 @@
     updatePfOptions();
     paintPortfolio();
     pfDialog.showModal();
+    /* 홈 요약의 'ETF 중복 노출' 버튼으로 열면 그 항목을 펼쳐 바로 보여 준다(기존 항목·계산은 그대로). */
+    if (pfFocus) {
+      var focusEl = pfFocus === 'etf' ? $('#pfRisk') : null;
+      if (focusEl) { focusEl.open = true; setTimeout(function () { try { focusEl.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 0); }
+      pfFocus = null;
+    }
     Promise.all(['search','detail','master'].map(function(k){ return MR.load?.(k); })).then(function(result){
       if (pfDialog.open) {
         updatePfOptions(); paintPortfolio();
@@ -2804,6 +2863,7 @@
     if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     if (w === 'portfolio') {
       ev.preventDefault();
+      pfFocus = a.getAttribute('data-pf-focus') || null;
       if (location.hash !== '#portfolio') history.pushState({ portfolio: true }, '', '#portfolio');
       routeV4();
       return;
@@ -3243,6 +3303,8 @@
 
   /* ── 16) 초기 상태 ─────────────────────────────────────── */
   renderWatch();
+  /* 홈 상단 ETF 중복 노출 요약 — 보유가 있으면 공개 편입 자료를 한 번 받아 채운다 */
+  try { paintHomeOverlap(); } catch (e) {}
   // 상세 직행에서도 뒤에 열릴 기본 뷰를 먼저 설정한다.
   selectView(rootView('home'));
   routeV4();

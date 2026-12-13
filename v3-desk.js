@@ -6,22 +6,16 @@
   if (!root) return;
   let d;
   try { d = JSON.parse($('#site-data').textContent); } catch (_) { return; }
-  /* #12 숫자 표기 통일 — 부호는 −(U+2212), 원화는 조·억, 달러는 억 달러 한 단위, 적중은 건수+비율 */
-  const fmt = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
-  const n = x => typeof x === 'number' && Number.isFinite(x) ? fmt.format(x).replace(/^-/, '−') : '—';
-  const signed = x => typeof x === 'number' && Number.isFinite(x) ? (x > 0 ? '+' : '') + n(x) : '—';
-  const pct = x => typeof x === 'number' && Number.isFinite(x) ? signed(x) + '%' : '—';
-  const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
-  const eok = v => {
-    if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-    const a = Math.abs(Math.round(v)), jo = Math.floor(a / 10000), rest = a % 10000;
-    const sign = v > 0 ? '+' : v < 0 ? '−' : '';
-    return sign + (jo ? jo + '조' + (rest ? ' ' + fmt.format(rest) + '억' : '') : fmt.format(rest) + '억');
-  };
-  const usdEok = v => typeof v === 'number' && Number.isFinite(v)
-    ? (v > 0 ? '+' : v < 0 ? '−' : '') + fmt.format(Math.round(Math.abs(v) * 10)) + '억 달러' : '—';
-  const ratio = (hit, total) => typeof hit === 'number' && typeof total === 'number' && total > 0
-    ? n(hit) + '/' + n(total) + ' (' + Math.round(hit / total * 100) + '%)' : '—';
+  /* #12 숫자 표기 통일 — 부호는 −(U+2212), 원화는 조·억, 달러는 억 달러 한 단위, 적중은 건수+비율.
+   * 표기 함수는 site-shared.js(window.SiteFmt) 한 곳에서 온다. */
+  const F = window.SiteFmt || {};
+  const n = F.num || (() => '—');
+  const signed = F.signed || (() => '—');
+  const pct = F.pc || (() => '—');
+  const tone = F.tone || (() => '');
+  const eok = F.eok || (() => '—');
+  const usdEok = F.usdEok || (() => '—');
+  const ratio = F.ratio || (() => '—');
   const el = (type, cls, text) => {
     const item = document.createElement(type);
     if (cls) item.className = cls;
@@ -348,6 +342,12 @@
     table.replaceChildren(head,body);
     if (!table.isConnected) picks.append(table);
     syncSort();
+    /* 관찰 종목 신호 옆 적중률·비교 기준 — scorecard.picks 가 없으면 배지를 만들지 않는다 */
+    const badge = window.SiteSignal ? window.SiteSignal.pickBadge(score.picks) : null;
+    const badgeEl = picks.querySelector('.td-signal-badge');
+    if (badge && badge.on) {
+      if (!badgeEl) picks.append(el('p','td-meta td-signal-badge', badge.text + (badge.basis ? ' · ' + badge.basis : '') + ' · 방향(익일 종가) 기준'));
+    } else if (badgeEl) badgeEl.remove();
     if (!hasPrice) {
       const note = el('p','td-meta td-empty-note','현재가·가격 위치는 이 스냅샷에 시세가 없어 열을 숨겼습니다' + (pickBasis ? ' · 계획 산출 ' + pickBasis : '') + '.');
       if (!picks.querySelector('.td-empty-note')) picks.append(note);
@@ -364,12 +364,16 @@
     /* #13: 무엇으로 정렬했는지 제목 옆에 적고, 기준대로 실제로 정렬한다 */
     const bySurge = key !== 'intraday';
     p.append(el('p','td-sort-hint', bySurge ? '정렬: 거래대금 배수 순' : '정렬: 등락률 순'));
+    /* 순환매 2단계(확정·관찰) — 기준은 site-shared.js 한 곳(SiteSignal.sectorTier) */
+    const tierOf = x => bySurge && window.SiteSignal ? window.SiteSignal.sectorTier(x) : null;
+    const tiers = bySurge && window.SiteSignal ? window.SiteSignal.sectorTiers(a) : null;
+    if (tiers && tiers.line) p.append(el('p','td-meta', tiers.line + ' · 확정 = 주도 지속 또는 점수 90↑·상승 비율 60%↑·거래대금 1,000억↑, 그 밖은 관찰'));
     a.sort((x, y) => bySurge ? (Number(y.surge) || 0) - (Number(x.surge) || 0) : (Number(y.chg) || 0) - (Number(x.chg) || 0));
-    a.slice(0,6).forEach(x => row(p, x.name,
-      bySurge
+    a.slice(0,6).forEach(x => { const t = tierOf(x); row(p, x.name,
+      (t ? t.label + ' · ' : '') + (bySurge
         ? '거래대금 × ' + n(x.surge) + (Number.isFinite(x.value_eok) ? ' · ' + eok(x.value_eok) : '') + (x.state ? ' · ' + x.state : '')
-        : (x.surge == null ? x.note || '' : '거래대금 × ' + n(x.surge)),
-      pct(x.chg), tone(x.chg), '#view/market/sectors'));
+        : (x.surge == null ? x.note || '' : '거래대금 × ' + n(x.surge))),
+      pct(x.chg), tone(x.chg), '#view/market/sectors'); });
   });
   const v = panel('08','검증 성적표',verify,score.as_of);
   const pctLabel = (hit, n2) => Number.isFinite(hit) && Number.isFinite(n2) && n2 > 0 ? ' (' + Math.round(hit / n2 * 100) + '%)' : '';

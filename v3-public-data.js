@@ -186,9 +186,12 @@
       p.now=p.up===null||p.dn===null||p.dn===0?null:p.up/Math.abs(p.dn);
       return p;
     });
+    /* 순환매 2단계 판정에 쓰는 원필드(state·score·breadth·value_eok)를 그대로 넘긴다.
+     * 표기 단계에서 다시 계산하지 않도록 원값을 보존한다(새 값 계산·추정 없음). */
     const sector=(x,intraday)=>({id:T(x.id),name:T(x.name),pct:N(x.chg),x:N(x.surge),br:N(x.breadth),
       st:T(x.state)||T(x.note),hot:/과열/.test(T(x.state)),lead:T(x.lead),lc:N(x.lead_chg),
-      amt:N(x.value_eok)===null?'':num(x.value_eok)+'억',asOf:intraday?T(market.as_of_run):T(core.sectors?.as_of)});
+      amt:N(x.value_eok)===null?'':num(x.value_eok)+'억',asOf:intraday?T(market.as_of_run):T(core.sectors?.as_of),
+      score:N(x.score),valueEok:N(x.value_eok),breadth:N(x.breadth),state:T(x.state)});
     const days=A(sc.picks?.by_day).map(x=>[md(x.date),N(x.graded)>0?N(x.hit):-1,N(x.avg),N(x.bench),N(x.n)]);
     const macro=A(sc.macro?.rows).filter(x=>[x.forecast_low,x.forecast_high,x.actual_val].every(v=>N(v)!==null))
       .map(x=>[T(x.event_name),md(x.event_date),x.forecast_low,x.forecast_high,x.actual_val,N(x.hit_range),
@@ -226,6 +229,7 @@
     return {dates:aligned.map(md),iso:aligned,dows:aligned.map(dow),ser,verd:aligned.map(verdict),
       scen:aligned.map(d=>T(byDate.get(d)?.scenario)),tones,gauge,drivers,risk,flow,events,picks,
       sectors:A(core.sectors?.inflow).map(x=>sector(x,false)),intraday:A(core.sectors?.intraday).map(x=>sector(x,true)),
+      sectorsAt:T(core.sectors?.as_of),
       days,macro,stories,relay,hub,checks,okItems,index,quotes,conclusions,asOf:T(meta.generated_at||market.as_of_run),
       marketDate,snapshotStatus:marketDate?'public_snapshot':'missing',scoreSummary:{picks:sc.picks||{},macro:sc.macro||{},gauge:sc.gauge||{}},
       storyRef:T(core.story_ref),longshort:{long:N(ls.long),short:N(ls.short),headline:T(ls.headline),asOf:T(ls.as_of)},

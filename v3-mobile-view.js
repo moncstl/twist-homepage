@@ -13,30 +13,12 @@ window.V3Mobile = class extends window.V3Logic {
   toEv(i) { setTimeout(() => { try { const sc = document.getElementById('v3m-sc-' + i), el = document.getElementById('v3m-ev-' + i); if (sc && el) { const y = Math.max(0, el.offsetTop - 8); if (sc.scrollTo) sc.scrollTo({ top: y, behavior: 'smooth' }); else sc.scrollTop = y; } } catch (e) {} }, 40); }
   helpers() {
     if (this.H) return this.H;
-    const sg = v => v > 0 ? '+' : v < 0 ? '−' : '';
-    const pc = (v, d) => !Number.isFinite(v) ? '—' : sg(v) + Math.abs(v).toFixed(d === undefined ? 2 : d) + '%';
-    const pp = (v, d) => !Number.isFinite(v) ? '—' : sg(v) + Math.abs(v).toFixed(d === undefined ? 2 : d) + '%p';
-    const fmt = (v, d) => !Number.isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-    const eok = v => { if (!Number.isFinite(v)) return '—'; const a = Math.round(Math.abs(v)), s = sg(v); return a >= 10000 ? s + Math.floor(a / 10000) + '조 ' + fmt(a % 10000) + '억' : s + fmt(a) + '억'; };
-    const col = v => v > 0 ? 'var(--up)' : v < 0 ? 'var(--dn)' : 'var(--i2)';
-    const two = x => String(x).padStart(2, '0');
-    const rel = t => { t = Math.max(0, t); const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60); return d ? d + '일 ' + h + '시간' : h ? h + '시간 ' + m + '분' : m + '분'; };
-    const hms = t => { t = Math.max(0, t); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(two).join(':'); };
-    const seg = on => ({ bg: on ? 'var(--sel)' : 'transparent', col: on ? 'var(--onsel)' : 'var(--i2)' });
-    const IC = {
-      up: 'M7 17 17 7M9 7h8v8', flat: 'M5 12h14',
-      shield: 'M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6zM9 12l2 2 4-4',
-      glass: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',
-      stairs: 'M4 19h4v-4h4v-4h4V7h4', pause: 'M9 6v12M15 6v12', warn: 'M12 4 21 20H3zM12 10v4M12 17v.01',
-      inflow: 'M12 4v11M7 10l5 5 5-5M5 20h14', check: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14',
-      flowin: 'M3 12h11M10 8l4 4-4 4M19 5v14', sector: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
-      globe: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dot: 'M11 12h2',
-      home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10', bars: 'M4 20V10M10 20V4M16 20v-8M22 20H2', list: 'M4 6h16M4 12h16M4 18h10',
-      clip: 'M9 3.5h6v3H9zM7 5H5v16h14V5h-2M9 14l2 2 4-4', mark: 'M6 3h12v18l-6-4-6 4z',
-      sun: 'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
-      half: 'M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17z', halfFill: 'M12 3.5a8.5 8.5 0 0 0 0 17z', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'
-    };
-    return (this.H = { pc, pp, fmt, eok, col, rel, hms, seg, IC });
+    /* 숫자·아이콘 한 벌은 site-shared.js(window.SiteFmt) 한 곳에서 읽는다. */
+    const F = window.SiteFmt;
+    if (F && F.helpers) return (this.H = F.helpers());
+    const dash = () => '—';
+    const none = () => ({ bg: 'transparent', col: 'var(--i2)' });
+    return (this.H = { pc: dash, pp: dash, fmt: dash, eok: dash, col: none, rel: dash, hms: dash, seg: none, IC: {} });
   }
   data() { return this.props.data; }
   phone(i, st, now) {
@@ -49,8 +31,12 @@ window.V3Mobile = class extends window.V3Logic {
 
     const themes = [['light', '라이트 테마', IC.sun, 'M0 0'], ['gray', '그레이 테마', IC.half, IC.halfFill], ['dark', '다크 테마', IC.moon, 'M0 0']].map(t => Object.assign({ aria: t[1], on: st.theme === t[0], icon: t[2], fillP: t[3], pick: () => set({ theme: t[0] }) }, seg(st.theme === t[0])));
     const starN = Object.keys(st.stars).filter(k => st.stars[k]).length, addN = Object.keys(st.added).filter(k => st.added[k]).length, boardN = starN + addN + (st.vote ? 1 : 0);
-    const tabs = [['today', '오늘', IC.home], ['market', '시장', IC.bars], ['stocks', '종목', IC.list], ['verify', '검증', IC.clip], ['board', '내 보드', IC.mark]].map(t => ({ label: t[1], icon: t[2], cur: st.tab === t[0] ? 'page' : 'false',
-      col: st.tab === t[0] ? 'var(--ink)' : 'var(--i3)', fw: st.tab === t[0] ? 750 : 550, sw: st.tab === t[0] ? 2.3 : 1.9, badge: t[0] === 'board' && boardN > 0, badgeN: String(boardN), pick: () => go(t[0]) }));
+    /* 하단 탭은 site-shared.js(window.SiteNav.TABS) 한 목록 — 5개·순서·이름을 여기서 다시 적지 않는다.
+     * 탭 그림만 화면에 맞춰 고른다(오늘=집, 시장=막대 …). */
+    const TAB_ART = { today: IC.home, market: IC.bars, stocks: IC.list, verify: IC.clip, board: IC.mark };
+    const tabDefs = window.SiteNav ? window.SiteNav.tabs() : [];
+    const tabs = tabDefs.map(m => ({ label: m.label, icon: TAB_ART[m.tab], cur: st.tab === m.tab ? 'page' : 'false',
+      col: st.tab === m.tab ? 'var(--ink)' : 'var(--i3)', fw: st.tab === m.tab ? 750 : 550, sw: st.tab === m.tab ? 2.3 : 1.9, badge: m.tab === 'board' && boardN > 0, badgeN: String(boardN), pick: () => go(m.tab) }));
 
     const quotes = D.quotes.slice(0, 4).map(q => ({ ...q, fullAt: q.at, at: V3CompactDate(q.at), d: (q.rawPct>0 ? '▲ ' : q.rawPct<0 ? '▼ ' : '')+q.d, key: q.key || '', to: q.to || 'idx' })).map(q => ({ ...q, on: !!q.key && q.key === st.idx, bd: q.key === st.idx ? 'var(--ink)' : 'var(--ln)', pick: () => { if (q.key) set({ idx: q.key, sel: 999 }); else go('market'); } }));
     const iPhone = i;
@@ -106,8 +92,12 @@ window.V3Mobile = class extends window.V3Logic {
         rs: p.rs, ind: [['RSI', fixed(p.rsi, 1)], ['외국인 5일', Number.isFinite(p.f5) ? (p.f5 >= 0 ? '+' : '−') + fmt(Math.abs(p.f5)) + '주' : '—'], ['공매도', fixed(p.sh, 2) + '%'], ['PER', fixed(p.per, 2)]].map(d => ({ k: d[0], v: d[1] })) }; });
 
     const inflow = st.secTab === 'inflow', XM = 3.6;
+    /* 순환매 2단계·적중률 배지도 site-shared.js 의 한 기준을 쓴다. */
+    const secTiers = inflow && window.SiteSignal ? window.SiteSignal.sectorTiers(D.sectors) : null;
+    const pickSignal = window.SiteSignal ? window.SiteSignal.pickBadge(D.scoreSummary && D.scoreSummary.picks) : { on: false };
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
-      return { name: r.name, noSectorHref: !/^\d{1,6}$/.test(r.id), sectorHref: /^\d{1,6}$/.test(r.id) ? 'market-detail.html#detail/sector/'+encodeURIComponent(r.id) : '', sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt + ' · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—' : '거래대금 동반 약함 · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
+      const tier = inflow && window.SiteSignal ? window.SiteSignal.sectorTier(r) : null;
+      return { name: r.name, noSectorHref: !/^\d{1,6}$/.test(r.id), tier: tier ? tier.label : '', tierWhy: tier ? tier.why : '', tierBg: tier ? tier.bg : 'transparent', tierFg: tier ? tier.fg : 'var(--i2)', tierBd: tier ? tier.bd : 'transparent', sectorHref: /^\d{1,6}$/.test(r.id) ? 'market-detail.html#detail/sector/'+encodeURIComponent(r.id) : '', sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt + ' · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—' : '거래대금 동반 약함 · 상승 ' + Number.isFinite(r.br) ? r.br + '%' : '—', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), st: r.st,
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
 
@@ -145,6 +135,8 @@ window.V3Mobile = class extends window.V3Logic {
       flowSum: F.sum, brV: fixed(br[0], 1) + '%', brW: fixed(br[0], 1), brN: fmt(br[1]) + ' 상승 / ' + fmt(br[2]) + ' 하락', brD: pp(Number.isFinite(br[0]) ? br[0] - 50 : null, 1),
       secTabs: [['inflow', '유입 TOP 5'], ['intraday', '장중 급등']].map(d => Object.assign({ label: d[1], on: st.secTab === d[0], pick: () => set({ secTab: d[0] }) }, seg(st.secTab === d[0]))),
       secRows, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
+      pickSignal, secTierLine: secTiers ? secTiers.line : '',
+      secTierHelp: '확정 = 주도 지속·2일차 이상 연속 흐름, 또는 점수 90↑ + 상승 비율 60%↑ + 거래대금 1,000억↑ · 그 밖은 관찰',
       relay: D.relay.map(r => ({ k: r[0], st: r[1], v: pc(r[2]), c: col(r[2]), w: (Math.min(2, Math.abs(r[2])) / 2 * 50).toFixed(1), side: r[2] >= 0 ? 'left:50%' : 'right:50%' })),
       sortTabs: [['score', '점수'], ['now', '손익비'], ['up', '상승여력'], ['chg', '등락']].map(d => Object.assign({ label: d[1], on: st.sortKey === d[0], pick: () => set({ sortKey: d[0] }) }, seg(st.sortKey === d[0]))),
       rows,

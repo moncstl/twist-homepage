@@ -26,3 +26,9 @@ html,body,#v3-root{margin:0;min-height:100%;max-width:100%;} @media (max-width:7
 .v3-quote-time{overflow:hidden;text-overflow:ellipsis}
 .v3-chart-link{display:block;padding:5px 14px;font-size:12px;text-decoration:underline;text-underline-offset:2px;color:var(--i2)}
 @media (max-width:360px){.v3-phone-wrap .v3-quote-time{font-size:9px!important}.v3-phone-wrap .lb{font-size:11px}}
+
+/* 2026-12-13 순환매 2단계 — 넓은 표의 오른쪽 끝 배지가 좁은 화면에서 화면 밖이므로 이름 옆에 한 번 더 적는다 */
+.v3-tier-inline{display:none}
+@media(max-width:900px){
+.v3-tier-inline{display:inline-block;flex:none;white-space:nowrap;margin-left:6px;font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--wl);color:var(--ink);border:1px solid var(--ln);vertical-align:1px}
+}

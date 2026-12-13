@@ -52,69 +52,14 @@
     return n;
   };
 
-  /* ── 1) 메뉴 단일 정의 ──────────────────────────────── */
-  const ICONS = {
-    today: 'M3 17.5 8.5 11l4 4L21 6M21 10.5V6h-4.5',
-    market: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
-    stocks: 'M12 3.2a8.8 8.8 0 1 1 0 17.6a8.8 8.8 0 1 1 0-17.6M12 7.6a4.4 4.4 0 1 1 0 8.8a4.4 4.4 0 1 1 0-8.8M12 11.2v1.6',
-    research: 'M6.5 3.5h7l4.5 4.5v12.5h-11.5zM13.5 3.5v4.5H18M9.5 12.5h5.5M9.5 16h5.5',
-    verify: 'M3 3v18h18M7 16v-4m5 4V8m5 8V5',
-    my: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z'
-  };
-  const MENU = [
-    { key: 'today', label: '오늘', en: 'Today', href: '#view/home', icon: 'today', note: '시장 한눈에', branch: 'home',
-      children: [
-        { label: '오늘 상황판', href: '#view/home', leaf: 'home' },
-        { label: '시장 요약', href: 'market-summary.html' }
-      ] },
-    { key: 'market', label: '시장', en: 'Market', href: '#view/market/global', icon: 'market', note: '지수·일정·업종', branch: 'market',
-      children: [
-        { label: '글로벌 릴레이·유동성', href: '#view/market/global', leaf: 'market/global' },
-        { label: '경제 일정(2주)', href: '#view/market/calendar', leaf: 'market/calendar' },
-        { label: '업종 자금이동', href: '#view/market/sectors', leaf: 'market/sectors' },
-        { label: '공시·공식 뉴스', href: '#view/market/sources', leaf: 'market/sources' }
-      ] },
-    { key: 'stocks', label: '종목', en: 'Stocks', href: '#view/explore/picks', icon: 'stocks', note: '종목·수급·ETF·테마', branch: 'explore',
-      children: [
-        { label: '관찰 구간 TOP 5', href: '#view/explore/picks', leaf: 'explore/picks' },
-        { label: '수급·공매도', href: '#view/explore/flow', leaf: 'explore/flow' },
-        { label: 'ETF 2안', href: '#view/explore/etf', leaf: 'explore/etf' },
-        { label: 'ETF 일일 원장', href: '#view/explore/etf-lab', leaf: 'explore/etf-lab' },
-        { label: '테마 레이더', href: '#view/explore/themes', leaf: 'explore/themes' }
-      ] },
-    { key: 'research', label: '리서치', en: 'Research', href: 'reports/index.html', icon: 'research', note: '리포트·시황·영상', branch: 'research',
-      children: [
-        { label: '우리 리포트', href: 'reports/index.html' },
-        { label: '시황 브리핑', href: 'market-briefing.html' },
-        { label: '그림 용어집', href: 'glossary/index.html' },
-        { label: '영상 허브', href: '#view/verify/content', leaf: 'verify/content' }
-      ] },
-    { key: 'verify', label: '검증', en: 'Verify', href: '#view/verify/scorecard', icon: 'verify', note: '성과·방법·기록', branch: 'verify',
-      children: [
-        { label: '전략 성적표', href: '#view/verify/scorecard', leaf: 'verify/scorecard' },
-        { label: '보는 법·방법론', href: '#view/verify/guide', leaf: 'verify/guide' },
-        { label: '개인 예측 기록', href: '#view/verify/league', leaf: 'verify/league' },
-        { label: '연결 데이터 예시', href: '#view/verify/combo', leaf: 'verify/combo' },
-        { label: '기관 비교 예시', href: '#view/verify/battle', leaf: 'verify/battle' }
-      ] },
-    { key: 'my', label: '내 보드', en: 'My board', href: '#view/my/watch', icon: 'my', note: '관심종목·보유·계획', branch: 'my',
-      children: [
-        { label: '관심종목·계획', href: '#view/my/watch', leaf: 'my/watch' },
-        { label: '내 보유 평가', href: '#portfolio' }
-      ] }
-  ];
+  /* ── 1) 메뉴 단일 정의 ────────────────────────────────
+   * 목록은 site-shared.js 한 곳(window.SiteNav)에만 있다. 여기서는 읽기만 한다. */
+  const NAV = window.SiteNav || { MENU: [], TABS: [], ICONS: {}, activeKey: () => 'today' };
+  const ICONS = NAV.ICONS;
+  const MENU = NAV.MENU;
   /* 모바일 하단 탭은 5개(리서치는 오늘·서랍에서). */
-  const TABS = ['today', 'market', 'stocks', 'verify', 'my'];
-
-  const activeKey = () => {
-    const view = document.body.dataset.siteView || 'home';
-    if (view === 'verify/content') return 'research';
-    if (view.startsWith('market')) return 'market';
-    if (view.startsWith('explore')) return 'stocks';
-    if (view.startsWith('verify')) return 'verify';
-    if (view.startsWith('my')) return 'my';
-    return 'today';
-  };
+  const TABS = NAV.TABS;
+  const activeKey = () => NAV.activeKey(document.body.dataset.siteView || 'home');
 
   const svgIcon = (key) => {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -843,11 +788,10 @@
     const picks = Array.isArray(D?.picks) && D.picks.length ? D.picks : await loadBoardPicks();
     if (!picks.length) return;
     const byCode = new Map(picks.map((p) => [String(p.ticker || p.code || ''), p]));
-    const fmt = (v) => Number.isFinite(Number(v)) && Number(v) !== 0 ? Math.round(Number(v)).toLocaleString('en-US') : '—';
-    const pct = (v) => {
-      if (!Number.isFinite(v)) return '';
-      return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '% ';
-    };
+    /* 숫자 표기는 site-shared.js 한 곳(window.SiteFmt) — 0·미확인은 —로 남긴다. */
+    const F = window.SiteFmt || {};
+    const fmt = F.price || ((v) => Number.isFinite(Number(v)) && Number(v) !== 0 ? Math.round(Number(v)).toLocaleString('en-US') : '—');
+    const pct = (v) => Number.isFinite(v) ? (F.pc ? F.pc(v) : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%') + ' ' : '';
     $$('#picks .pick').forEach((card) => {
       const code = (card.id || '').replace('pick-', '');
       const p = byCode.get(code);

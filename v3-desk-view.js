@@ -21,26 +21,12 @@ window.V3Desk = class extends window.V3Logic {
   }
   helpers() {
     if (this.H) return this.H;
-    const sg = v => v > 0 ? '+' : v < 0 ? '−' : '';
-    const pc = (v, d) => !Number.isFinite(v) ? '—' : sg(v) + Math.abs(v).toFixed(d === undefined ? 2 : d) + '%';
-    const pp = (v, d) => !Number.isFinite(v) ? '—' : sg(v) + Math.abs(v).toFixed(d === undefined ? 2 : d) + '%p';
-    const fmt = (v, d) => !Number.isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-    const eok = v => { if (!Number.isFinite(v)) return '—'; const a = Math.round(Math.abs(v)), s = sg(v); return a >= 10000 ? s + Math.floor(a / 10000) + '조 ' + fmt(a % 10000) + '억' : s + fmt(a) + '억'; };
-    const col = v => v > 0 ? 'var(--up)' : v < 0 ? 'var(--dn)' : 'var(--i2)';
-    const two = x => String(x).padStart(2, '0');
-    const rel = t => { t = Math.max(0, t); const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60); return d ? d + '일 ' + h + '시간' : h ? h + '시간 ' + m + '분' : m + '분'; };
-    const hms = t => { t = Math.max(0, t); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(two).join(':'); };
-    const seg = on => ({ bg: on ? 'var(--sel)' : 'transparent', col: on ? 'var(--onsel)' : 'var(--i2)' });
-    const IC = {
-      up: 'M7 17 17 7M9 7h8v8', down: 'M7 7l10 10M17 9v8H9', flat: 'M5 12h14',
-      shield: 'M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6zM9 12l2 2 4-4',
-      glass: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',
-      stairs: 'M4 19h4v-4h4v-4h4V7h4', pause: 'M9 6v12M15 6v12', warn: 'M12 4 21 20H3zM12 10v4M12 17v.01',
-      inflow: 'M12 4v11M7 10l5 5 5-5M5 20h14', check: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14',
-      flowin: 'M3 12h11M10 8l4 4-4 4M19 5v14', sector: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
-      globe: 'M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dot: 'M11 12h2'
-    };
-    return (this.H = { pc, pp, fmt, eok, col, rel, hms, seg, IC });
+    /* 숫자·아이콘 한 벌은 site-shared.js(window.SiteFmt) 한 곳에서 읽는다. */
+    const F = window.SiteFmt;
+    if (F && F.helpers) return (this.H = F.helpers());
+    const dash = () => '—';
+    const none = () => ({ bg: 'transparent', col: 'var(--i2)' });
+    return (this.H = { pc: dash, pp: dash, fmt: dash, eok: dash, col: none, rel: dash, hms: dash, seg: none, IC: {} });
   }
   data() { return this.props.data; }
   entity(kind,code,fallback) {
@@ -59,9 +45,10 @@ window.V3Desk = class extends window.V3Logic {
     const cdTxt = nx.at ? H.hms(nx.at - s.now) : '—';
 
     const starN = Object.keys(s.stars).filter(k => s.stars[k]).length, addN = Object.keys(s.added).filter(k => s.added[k]).length, boardN = starN + addN + (s.vote ? 1 : 0);
-    const navDefs = [['오늘', 'top'], ['시장', 'sector'], ['종목', 'top5'], ['리서치', 'research'], ['검증', 'verify'], ['내 보드', 'board']];
-    const navTabs = navDefs.map((d, i) => ({ label: d[0], cur: s.nav === i ? 'page' : 'false', fw: s.nav === i ? 750 : 550, col: s.nav === i ? 'var(--ink)' : 'var(--i2)', bar: s.nav === i ? 'var(--ink)' : 'transparent',
-      badge: d[1] === 'board' && boardN > 0, badgeN: String(boardN), pick: () => { if (d[1] === 'research') { location.href = 'reports/index.html'; return; } if (d[1] === 'board') this.setState({ nav: i, board: true }); else { this.setState({ nav: i }); this.go(d[1]); } } }));
+    /* 메뉴 여섯 개·순서·목적지는 site-shared.js(window.SiteNav) 한 목록에서 온다. */
+    const navDefs = (window.SiteNav && window.SiteNav.MENU) || [];
+    const navTabs = navDefs.map((m, i) => ({ label: m.label, cur: s.nav === i ? 'page' : 'false', fw: s.nav === i ? 750 : 550, col: s.nav === i ? 'var(--ink)' : 'var(--i2)', bar: s.nav === i ? 'var(--ink)' : 'transparent',
+      badge: m.desk === 'board' && boardN > 0, badgeN: String(boardN), pick: () => { if (m.key === 'research') { location.href = m.href; return; } if (m.desk === 'board') this.setState({ nav: i, board: true }); else { this.setState({ nav: i }); this.go(m.desk); } } }));
     const th = k => Object.assign({ on: theme === k, pick: () => this.setState({ theme: k }) }, seg(theme === k));
     const densBtns = [['comfy', '기본'], ['compact', '촘촘']].map(d => Object.assign({ label: d[1], on: s.density === d[0], pick: () => this.setState({ density: d[0] }) }, seg(s.density === d[0])));
 
@@ -145,11 +132,17 @@ window.V3Desk = class extends window.V3Logic {
 
     const secTabs = [['inflow', '유입 TOP 5'], ['intraday', '장중 급등']].map(d => Object.assign({ label: d[1], on: s.secTab === d[0], pick: () => this.setState({ secTab: d[0] }) }, seg(s.secTab === d[0])));
     const inflow = s.secTab === 'inflow', XM = 3.6;
+    /* 순환매 2단계(확정·관찰)는 site-shared.js 의 한 기준(SiteSignal.sectorTier)을 쓴다. */
+    const secTiers = inflow && window.SiteSignal ? window.SiteSignal.sectorTiers(D.sectors) : null;
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
       const entity=this.entity('sector',r.id,r.name);
+      const tier = inflow && window.SiteSignal ? window.SiteSignal.sectorTier(r) : null;
       return { name: entity?.label||r.name, entity, noSectorHref: !entity, sectorHref: entity?.href, sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), brT: Number.isFinite(r.br) ? r.br + '%' : '—', st: r.st,
+        tier: tier ? tier.label : '', tierWhy: tier ? tier.why : '', tierBg: tier ? tier.bg : 'transparent', tierFg: tier ? tier.fg : 'var(--i2)', tierBd: tier ? tier.bd : 'transparent',
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
+    /* 관찰 종목 신호 옆 적중률 배지 — scorecard.picks 가 없으면 만들지 않는다. */
+    const pickSignal = window.SiteSignal ? window.SiteSignal.pickBadge(D.scoreSummary && D.scoreSummary.picks) : { on: false };
 
     const scoreTabs = [['picks', '종목 선점'], ['macro', '매크로'], ['calls', '콜·풋']].map(d => Object.assign({ label: d[1], on: s.scoreTab === d[0], pick: () => this.setState({ scoreTab: d[0] }) }, seg(s.scoreTab === d[0])));
     const PH = v => Math.min(50, Math.abs(v) / 7 * 50).toFixed(1);
@@ -195,8 +188,10 @@ window.V3Desk = class extends window.V3Logic {
       tipOn: tip.on, tipL: tip.l, tipT: tip.t, tipPos: tip.pos, tipD: tip.d, tipClose: tip.close, tipChg: tip.chg, tipCol: tip.col, tipVsLow: tip.vsLow, tipHasV: tip.hasV, tipV: tip.v, tipMk: tip.mk, tipS: tip.s,
       railMarks, gauge, drivers, risk, flowTabs, flowRows, flowSum: F.sum,
       brV: fixed(br[0], 1) + '%', brW: fixed(br[0], 1), brN: fmt(br[1]) + ' 상승 / ' + fmt(br[2]) + ' 하락', brD: pp(Number.isFinite(br[0]) ? br[0] - 50 : null, 1),
-      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav===4, secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
-      secNote: inflow ? '시장 대비 = 업종 등락 − 같은 날 코스피 등락 · 세로선 = 평소 거래대금(×1.00) · 증권·핸드셋은 유입에도 시장보다 덜 올랐습니다' : '장중 급등 업종은 거래대금 배수가 평소 수준이라 ‘가격만 상승’으로 분류됩니다',
+      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav === navDefs.findIndex(m => m.key === 'verify'), secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
+      pickSignal, secTierLine: secTiers ? secTiers.line : '',
+      secTierHelp: '확정 = 주도 지속·2일차 이상 연속 흐름, 또는 점수 90↑ + 상승 비율 60%↑ + 거래대금 1,000억↑ · 그 밖은 관찰',
+      secNote: inflow ? '시장 대비 = 업종 등락 − 같은 날 코스피 등락 · 세로선 = 평소 거래대금(×1.00) · 확정 = 주도 지속 또는 점수 90↑·상승 비율 60%↑·거래대금 1,000억↑, 그 밖은 관찰' : '장중 급등 업종은 거래대금 배수가 평소 수준이라 ‘가격만 상승’으로 분류됩니다',
       scoreTabs, isPicks: s.scoreTab === 'picks', isMacro: s.scoreTab === 'macro', isCalls: s.scoreTab === 'calls', days, macroRows, callRows,
       stories, relay,
       voteLong: () => { if (this.state.vote !== 'long') { this.setState({ vote: 'long' }); this.say('롱 선택을 이 기기에 저장'); } },
