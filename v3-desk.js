@@ -6,11 +6,22 @@
   if (!root) return;
   let d;
   try { d = JSON.parse($('#site-data').textContent); } catch (_) { return; }
+  /* #12 숫자 표기 통일 — 부호는 −(U+2212), 원화는 조·억, 달러는 억 달러 한 단위, 적중은 건수+비율 */
   const fmt = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
-  const n = x => typeof x === 'number' && Number.isFinite(x) ? fmt.format(x) : '—';
+  const n = x => typeof x === 'number' && Number.isFinite(x) ? fmt.format(x).replace(/^-/, '−') : '—';
   const signed = x => typeof x === 'number' && Number.isFinite(x) ? (x > 0 ? '+' : '') + n(x) : '—';
-  const pct = x => signed(x) + (typeof x === 'number' ? '%' : '');
+  const pct = x => typeof x === 'number' && Number.isFinite(x) ? signed(x) + '%' : '—';
   const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+  const eok = v => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+    const a = Math.abs(Math.round(v)), jo = Math.floor(a / 10000), rest = a % 10000;
+    const sign = v > 0 ? '+' : v < 0 ? '−' : '';
+    return sign + (jo ? jo + '조' + (rest ? ' ' + fmt.format(rest) + '억' : '') : fmt.format(rest) + '억');
+  };
+  const usdEok = v => typeof v === 'number' && Number.isFinite(v)
+    ? (v > 0 ? '+' : v < 0 ? '−' : '') + fmt.format(Math.round(Math.abs(v) * 10)) + '억 달러' : '—';
+  const ratio = (hit, total) => typeof hit === 'number' && typeof total === 'number' && total > 0
+    ? n(hit) + '/' + n(total) + ' (' + Math.round(hit / total * 100) + '%)' : '—';
   const el = (type, cls, text) => {
     const item = document.createElement(type);
     if (cls) item.className = cls;
@@ -94,6 +105,14 @@
   const risk = panel('03','위험 지표',market);
   adopt(risk,'#top .l1-risk');
   const vx = (d.market?.cards || []).find(x => x.key === 'VIX'), wh = d.whale || {}, liq=d.extra?.liquidity;
+  /* #12: 같은 종류 값은 같은 단위·같은 부호로. 십억 달러는 억 달러로 환산해 적는다. */
+  const unitText = (value, unit) => {
+    if (!Number.isFinite(value)) return '—';
+    if (unit === '억 원') return eok(value);
+    if (unit === '십억 달러') return usdEok(value);
+    if (unit === '%') return n(value) + '%';
+    return n(value);
+  };
   [
     ['VIX 변동성',vx?.as_of,vx?.value,''],
     ['미 하이일드 스프레드',wh.credit?.as_of,wh.credit?.oas,'%'],
@@ -101,7 +120,7 @@
     ['풋·콜 비율',wh.pcr?.as_of,wh.pcr?.value,''],
     ['글로벌 순유동성 · 4주 변화',wh.net?.as_of,wh.net?.chg4w,'십억 달러']
   ].forEach(([title,at,value,unit])=>{
-    if (Number.isFinite(value)) { row(risk,title,at,n(value)+(unit?' '+unit:''),'',market); return; }
+    if (Number.isFinite(value)) { row(risk,title,at,unitText(value,unit),tone(value),market); return; }
     /* #7: 빈 값은 '—'만 두지 않고 왜 비었는지·언제 것인지를 함께 남긴다 */
     const reason = (vx && vx.state === '외부 위젯' && title.indexOf('VIX') === 0)
       ? '외부 위젯 미연결 — 마지막 값 확인 불가'
@@ -110,11 +129,52 @@
   });
   const breadth = (d.internals?.markets || []).filter(m => m.market === 'KOSPI').at(-1);
   if (breadth) row(risk,'코스피 상승 종목 비율',breadth.date,pct(breadth.up_ratio),'',market);
-  const f = panel('04','투자자별 순매수','#view/explore/flow',flow.as_of && flow.as_of + ' · 억 원');
+  const f = panel('04','투자자별 순매수','#view/explore/flow',flow.as_of && flow.as_of + ' 기준 · 억 원 단위');
   tabs(f,[['코스피','KOSPI'],['코스닥','KOSDAQ']],(p,key) => {
     const a = (flow.markets || []).find(x => x.market === key);
     if (!a) return empty(p);
-    [['외국인','f_net'],['기관','i_net'],['개인','p_net'],['외국인·기관 합계','pair']].forEach(([label,k]) => row(p,label,null,signed(a[k]),tone(a[k])));
+    /* #9: 빈 공간을 막대그래프로 채운다 — 같은 눈금(가장 큰 순매수)으로 방향과 크기를 같이 본다 */
+    const rows = [['외국인','f_net'],['기관','i_net'],['개인','p_net'],['외국인·기관 합계','pair']];
+    const peak = Math.max(1, ...rows.map(([,k]) => Math.abs(Number(a[k]) || 0)));
+    rows.forEach(([label,k]) => {
+      const value = Number(a[k]);
+      const r = el('div','td-row td-flow-row');
+      const left = el('div');
+      left.append(el('strong','',label));
+      const track = el('span','td-flow-track'); track.setAttribute('aria-hidden','true');
+      const bar = el('i', Number.isFinite(value) ? tone(value) : '');
+      bar.style.width = (Math.abs(Number.isFinite(value) ? value : 0) / peak * 50).toFixed(1) + '%';
+      track.append(el('b','td-flow-mid'), bar);
+      left.append(track);
+      r.append(left, el('b','td-num ' + (Number.isFinite(value) ? tone(value) : ''), eok(Number.isFinite(value) ? value : null)));
+      p.append(r);
+    });
+    const detail = a.detail ? el('p','td-meta',a.detail) : null;
+    if (detail) p.append(detail);
+    /* #9: 남는 공간은 외국인·기관 합계 5거래일 막대로 채운다(flow.trend 원본 그대로) */
+    const trend = ((flow.trend || {})[key] || []).filter(t => t && t.date);
+    if (trend.length) {
+      p.append(el('p','td-meta','외국인·기관 합계 최근 ' + trend.length + '거래일 · 억 원'));
+      const box = el('div','td-trend-strip');
+      box.setAttribute('role','img');
+      box.setAttribute('aria-label','외국인·기관 합계 ' + trend.map(t => String(t.date).slice(5) + ' ' + (t.pair == null ? '값 없음' : eok(Number(t.pair)))).join(', '));
+      const vals = trend.map(t => t.pair == null ? 0 : Math.abs(Number(t.pair)) || 0);
+      const peakT = Math.max(1, ...vals);
+      trend.forEach((t, i) => {
+        const col = el('span','td-trend-col');
+        if (t.pair == null) {
+          col.classList.add('is-na');
+          col.append(el('i','na'), el('small','', String(t.date).slice(5).replace('-', '/')));
+        } else {
+          const v = Number(t.pair);
+          const bar = el('i', tone(v));
+          bar.style.height = Math.max(3, Math.abs(v) / peakT * 100).toFixed(1) + '%';
+          col.append(bar, el('small','', String(t.date).slice(5).replace('-', '/')));
+        }
+        box.append(col);
+      });
+      p.append(box);
+    }
   });
   const events = panel('05','다음 변수 · 경제 일정',calendar);
   const eventKey = x => [x.announce_at || x.date,x.name].join('|');
@@ -165,23 +225,48 @@
   if (nextDated) {
     const counter = el('p','td-meta td-countdown'); events.prepend(counter);
     const until = Date.parse(nextDated.announce_at);
+    /* #22: 초 단위로 흔들리지 않게 1분 단위로, 하루 이상 남았으면 날짜 고정 표기.
+       탭이 안 보이면 멈추고, 다시 보이면 그때 한 번만 계산한다. */
+    const dayText = (d2) => (d2.getMonth() + 1) + '/' + d2.getDate() + ' ' + String(d2.getHours()).padStart(2, '0') + ':' + String(d2.getMinutes()).padStart(2, '0');
     const update = () => {
-      const left = Math.ceil((until-Date.now())/1000);
-      if (left <= 0) { counter.textContent='발표 예정 시각 경과 · 실제 발표 확인 필요'; return; }
-      const day = Math.floor(left/86400), hr = Math.floor(left%86400/3600), min = Math.floor(left%3600/60);
-      counter.textContent=nextDated.name+' · '+(day?day+'일 ':'')+hr+'시간 '+min+'분 '+left%60+'초 남음';
+      const left = until - Date.now();
+      if (!Number.isFinite(left)) { counter.textContent = ''; return; }
+      if (left <= 0) { counter.textContent = nextDated.name + ' · 발표 예정 시각 경과 · 실제 발표 확인 필요'; return; }
+      const min = Math.ceil(left / 60000);
+      const days = Math.floor(min / 1440), hr = Math.floor((min % 1440) / 60), mm = min % 60;
+      const when = dayText(new Date(until));
+      counter.textContent = nextDated.name + ' · ' +
+        (days >= 1 ? days + '일 뒤 · ' + when : (hr ? hr + '시간 ' + mm + '분 뒤' : mm + '분 뒤'));
     };
-    update(); setInterval(()=>{if(!document.hidden)update();},1000);
+    update();
+    let timer = setInterval(() => { if (!document.hidden) update(); }, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearInterval(timer); timer = null; }
+      else if (!timer) { update(); timer = setInterval(() => { if (!document.hidden) update(); }, 60000); }
+    });
   }
   const picks = panel('06','관찰 종목 TOP 5',stock,'공개 관찰 계획 · 매수 권유 아님');
   const board = d.board || d;
   const list = Array.isArray(board.picks) ? board.picks : [];
   let topItems = [], sortBy = 'rank';
-  const sort = el('div','td-tabs');
-  [['순위','rank'],['점수','score'],['손익비','rr'],['등락','chg']].forEach(([label,key])=>{
+  /* #11: 정렬은 표 머리글과 아래 알약 버튼이 같은 상태를 쓰게 한다(한 컴포넌트) */
+  const SORTS = [['순위','rank'],['점수','score'],['손익비','rr'],['등락','chg']];
+  const sort = el('div','td-tabs td-sort-tabs');
+  sort.setAttribute('role','group'); sort.setAttribute('aria-label','정렬 기준');
+  const syncSort = () => {
+    [...sort.children].forEach(x => x.setAttribute('aria-pressed',String(x.dataset.sort === sortBy)));
+    picks.querySelectorAll('th[data-sort]').forEach(th => {
+      const on = th.dataset.sort === sortBy;
+      th.setAttribute('aria-sort', on ? (sortBy === 'rank' ? 'ascending' : 'descending') : 'none');
+      const ind = th.querySelector('.td-sort-ind');
+      if (ind) ind.textContent = on ? (sortBy === 'rank' ? ' ▲' : ' ▼') : '';
+    });
+  };
+  const setSort = key => { sortBy = key; syncSort(); paintPicks(topItems); };
+  SORTS.forEach(([label,key])=>{
     const b=el('button','',label); b.type='button'; b.dataset.sort=key;
     b.setAttribute('aria-pressed',String(key===sortBy));
-    b.addEventListener('click',()=>{sortBy=key; [...sort.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); paintPicks(topItems);});
+    b.addEventListener('click',()=>setSort(key));
     sort.append(b);
   });
   picks.append(sort);
@@ -193,8 +278,18 @@
     const hasPrice = items.some(x => Number.isFinite(Number(x.price)) && Number(x.price) > 0);
     const table = $('table',picks) || el('table','td-table');
     const head=el('thead'), tr=el('tr');
-    ['순위','종목','현재가 · 등락','가격 위치','관찰가 1','관찰가 2','목표','무효','계획 손익비' + (pickBasis ? '(' + pickBasis + ')' : ''),'관심'].forEach(k => {
-      const th=el('th','',k); th.scope='col'; tr.append(th);
+    /* 정렬을 지원하는 열은 머리글을 눌러 정렬한다(아래 알약 버튼과 같은 상태) */
+    [['순위','rank'],['종목',null],['현재가 · 등락','chg'],['가격 위치',null],['관찰가 1',null],['관찰가 2',null],['목표',null],['무효',null],['계획 손익비' + (pickBasis ? '(' + pickBasis + ')' : ''),'rr'],['관심',null]].forEach(([k,key]) => {
+      const th=el('th'); th.scope='col';
+      if (key) {
+        th.dataset.sort = key;
+        th.setAttribute('aria-sort', key === sortBy ? (sortBy === 'rank' ? 'ascending' : 'descending') : 'none');
+        const btn=el('button','td-sort',k); btn.type='button'; btn.dataset.sort=key;
+        btn.append(el('span','td-sort-ind', key === sortBy ? (sortBy === 'rank' ? ' ▲' : ' ▼') : ''));
+        btn.addEventListener('click',()=>setSort(key));
+        th.append(btn);
+      } else th.textContent = k;
+      tr.append(th);
     });
     if (!hasPrice) {
       /* #7: 열 전체가 빈 표 컬럼(현재가·가격 위치)은 숨긴다 */
@@ -252,6 +347,7 @@
     });
     table.replaceChildren(head,body);
     if (!table.isConnected) picks.append(table);
+    syncSort();
     if (!hasPrice) {
       const note = el('p','td-meta td-empty-note','현재가·가격 위치는 이 스냅샷에 시세가 없어 열을 숨겼습니다' + (pickBasis ? ' · 계획 산출 ' + pickBasis : '') + '.');
       if (!picks.querySelector('.td-empty-note')) picks.append(note);
@@ -263,20 +359,28 @@
   }).catch(() => empty(picks));
   const sec = panel('07','섹터 강도','#view/market/sectors',d.sectors?.as_of);
   tabs(sec,[['거래대금 동반','inflow'],['장중','intraday']],(p,key) => {
-    const a = d.sectors?.[key] || [];
+    const a = [...(d.sectors?.[key] || [])];
     if (!a.length) return empty(p);
-    a.slice(0,6).forEach(x => row(p,x.name,x.surge == null ? x.state || x.note : '거래대금 × ' + n(x.surge),pct(x.chg),tone(x.chg),'#view/market/sectors'));
+    /* #13: 무엇으로 정렬했는지 제목 옆에 적고, 기준대로 실제로 정렬한다 */
+    const bySurge = key !== 'intraday';
+    p.append(el('p','td-sort-hint', bySurge ? '정렬: 거래대금 배수 순' : '정렬: 등락률 순'));
+    a.sort((x, y) => bySurge ? (Number(y.surge) || 0) - (Number(x.surge) || 0) : (Number(y.chg) || 0) - (Number(x.chg) || 0));
+    a.slice(0,6).forEach(x => row(p, x.name,
+      bySurge
+        ? '거래대금 × ' + n(x.surge) + (Number.isFinite(x.value_eok) ? ' · ' + eok(x.value_eok) : '') + (x.state ? ' · ' + x.state : '')
+        : (x.surge == null ? x.note || '' : '거래대금 × ' + n(x.surge)),
+      pct(x.chg), tone(x.chg), '#view/market/sectors'));
   });
   const v = panel('08','검증 성적표',verify,score.as_of);
-  const pctLabel = (hit, n) => Number.isFinite(hit) && Number.isFinite(n) && n > 0 ? ' (' + Math.round(hit / n * 100) + '%)' : '';
+  const pctLabel = (hit, n2) => Number.isFinite(hit) && Number.isFinite(n2) && n2 > 0 ? ' (' + Math.round(hit / n2 * 100) + '%)' : '';
   tabs(v,[['종목 선점','picks'],['매크로','macro'],['콜·풋','gauge']],(p,key) => {
     const a = score[key]; if (!a) return empty(p);
     if (key==='picks' && a.graded != null) row(p,'채점',a.period || null,n(a.graded)+' / '+n(a.n)+' · 대기 '+n(a.pending ?? 0));
-    if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),n(a.hit_range)+'건');
+    if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),ratio(a.hit_range,a.n));
     /* #3: 같은 이름·같은 비률을 검증 화면 머리 숫자(#scoreHeadline)와 같이 쓴다 */
-    if (key==='picks' && a.hit != null) row(p,'가상 체결 적중','목표·손절 도달 기준',n(a.hit)+' / '+n(a.n)+pctLabel(a.hit,a.n));
-    else if (key!=='macro' && a.hit != null) row(p,'적중',null,n(a.hit)+'건');
-    if (key==='picks' && a.hit_close != null) row(p,'방향 적중','익일 종가 부호 기준',n(a.hit_close)+' / '+n(a.n)+pctLabel(a.hit_close,a.n));
+    if (key==='picks' && a.hit != null) row(p,'가상 체결 적중','목표·손절 도달 기준',ratio(a.hit,a.n));
+    else if (key!=='macro' && a.hit != null) row(p,'적중',null,ratio(a.hit,a.n ?? a.graded));
+    if (key==='picks' && a.hit_close != null) row(p,'방향 적중','익일 종가 부호 기준',ratio(a.hit_close,a.n));
     if (a.pending != null) row(p,'판정 대기',null,n(a.pending)+'건');
     if (key === 'picks') {
       const days=(a.by_day || []).filter(x=>Number.isFinite(x.avg) && Number.isFinite(x.bench)).slice(-7);
@@ -284,11 +388,25 @@
       if(days.length) p.append(el('p','td-meta','거래일별 평균 · 전략 / 코스피 비교'));
       days.forEach(x=>{
         const rec=row(p,x.date,'전략 '+pct(x.avg)+' · 코스피 '+pct(x.bench));
+        /* #10: 0을 가운데 두고 음수는 왼쪽으로 — 막대 길이가 방향까지 보여 준다 */
         const chart=el('div','td-day-bars');
         chart.setAttribute('aria-hidden','true');
-        [x.avg,x.bench].forEach(y=>{const b=el('i',tone(y));b.style.width=Math.abs(y)*100/peak+'%';chart.append(b);});
+        [x.avg,x.bench].forEach(y=>{
+          const track=el('span','td-day-track');
+          const b=el('i',tone(y));
+          b.style.width=Math.max(1,Math.abs(y)*100/peak/2).toFixed(1)+'%';
+          b.style.left=y<0?'auto':'50%';
+          b.style.right=y<0?'50%':'auto';
+          track.append(el('b','td-day-mid'),b);
+          chart.append(track);
+        });
         rec.append(chart);
       });
+      if (days.length) {
+        const legend = el('p','td-bar-legend');
+        legend.append(el('span','', '막대 위 전략 · 아래 코스피'), el('span','', '가운데 기준 0% · 오른쪽 상승 / 왼쪽 하락'));
+        p.append(legend);
+      }
     }
     if (key === 'macro') {
       (a.rows || []).slice(0,7).forEach(x=>{
@@ -321,25 +439,34 @@
   }
   const relay = panel('10','글로벌 릴레이',market,d.relay?.generated_at);
   (d.relay?.regions || []).forEach(x => row(relay,x.label,x.state,pct(x.avg_pct),tone(x.avg_pct),market));
-  const vote = el('div','td-personal-vote');
-  vote.append(el('strong','','내 방향 기록'));
-  const voteButtons = el('div','td-tabs'), voteNote = el('p','td-meta');
-  const voteKey = 'radar.v3.direction.'+(d.meta?.market_date || 'undated');
-  let selectedVote='';
-  try { selectedVote=localStorage.getItem(voteKey) || ''; } catch (_) {}
-  const setVote = () => {
-    [...voteButtons.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.direction === selectedVote)));
-    voteNote.textContent=(selectedVote?'선택: '+selectedVote+' · ':'')+'이 브라우저에만 저장 · 다른 이용자 투표 합계 아님';
-  };
-  ['롱','숏'].forEach(label=>{
-    const b=el('button','',label);b.type='button';b.dataset.direction=label;
-    b.addEventListener('click',()=>{selectedVote=label;try{localStorage.setItem(voteKey,label);}catch(_){} setVote();});
-    voteButtons.append(b);
-  });
-  vote.append(voteButtons,voteNote); relay.append(vote); setVote();
+  /* #8·#24: 롱·숏 투표는 두 곳에 두지 않는다. 아래 결정 띠의 '오늘의 한 표' 한 곳만 쓴다. */
   const videos = panel('11','영상 허브','#view/verify/content');
   const contents = (d.content?.items || []).filter(x => x.linkable && /^https:\/\/(youtu\.be|(?:www\.)?youtube\.com)\//i.test(x.url || ''));
-  contents.slice(0,6).forEach(x => row(videos,x.title,[x.date,x.kind].filter(Boolean).join(' · '),null,'',x.url));
+  /* #20: 제목만 있던 목록에 작은 썸네일과 길이를 붙인다(썸네일이 없으면 글자로 대신) */
+  const durText = s => Number.isFinite(s) && s > 0 ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : '';
+  contents.slice(0,6).forEach(x => {
+    const card = document.createElement('a');
+    card.className = 'td-video';
+    card.href = x.url; card.target = '_blank'; card.rel = 'noopener';
+    const thumbId = x.video_id || ((/youtu\.be\/([\w-]{6,})/.exec(x.url || '') || [])[1]) || '';
+    if (thumbId) {
+      const img = el('img','td-video-thumb');
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(thumbId) + '/mqdefault.jpg';
+      img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      /* 썸네일이 안 뜨면 자리만 비우지 말고 글자 대체로 바꿔 둔다 */
+      img.addEventListener('error', () => {
+        const ph = el('span','td-video-thumb td-video-thumb-none', x.theme || '▶');
+        img.replaceWith(ph);
+      });
+      card.append(img);
+    } else {
+      card.append(el('span','td-video-thumb td-video-thumb-none', x.theme || '▶'));
+    }
+    const body = el('span','td-video-body');
+    body.append(el('b','',x.title), el('small','td-meta',[x.date,x.kind,durText(x.duration)].filter(Boolean).join(' · ')));
+    card.append(body);
+    videos.append(card);
+  });
   if (!contents.length) empty(videos);
   const source = panel('12','데이터 기준과 출처','#view/market/sources',d.meta?.as_of_run);
   adopt(source,'#top .ds-strip');
@@ -394,17 +521,75 @@
   const check = $('#top .l1-check'), mood = $('#top .l1-mood'), old = $('#top .l1-board');
   if (mood && check && old) {
     const band = el('div','td-decision');
-    const decision = (title, value, detail, href) => {
-      const a=el('article','l1-card td-decision-card');
-      a.append(el('h2','',title),link(href,value),el('p','td-meta',detail));return a;
+    const card = (title, href, more) => {
+      const a = el('article','l1-card td-decision-card');
+      const h = el('h2','',title);
+      if (href) { const l = link(href, more || '자세히 →'); l.classList.add('td-decision-more'); h.append(' ', l); }
+      a.append(h);
+      return a;
     };
-    band.append(
-      decision('방향',ls.headline || '판정 미확인',ls.as_of || '',market),
-      decision('위험 지표',risk.querySelector('[data-l1="risk-head"]')?.textContent || '판정 미확인',breadth?.date || '',market),
-      check,
-      decision('다음 변수',upcoming[0]?.name || '예정 발표 미확인',upcoming[0]?.announce_label || '전체 일정에서 확인',calendar)
-    );
-    old.before(band); old.hidden = true;
+    /* #8·#9 한 정보는 한 자리에만. 띠는 카드마다 한 가지씩 맡고, 같은 숫자를 다른 카드에 다시 적지 않는다.
+       ① 방향·장 분위기(롱숏 58:42) ② 지수 등락 ③ 위험 지표 ④ 오늘 확인할 것 ⑤ 오늘의 한 표 */
+    const dirCard = card('방향 · 장 분위기', market, '근거 →');
+    const moodHead = mood.querySelector('[data-l1="mood-head"]');
+    if (moodHead) { moodHead.classList.add('td-decision-lead'); dirCard.append(moodHead); }
+    const gauge = el('div','td-mini-gauge');
+    gauge.setAttribute('role','img');
+    gauge.setAttribute('aria-label','롱 ' + n(Number(ls.long)) + ', 숏 ' + n(Number(ls.short)));
+    [['long','롱',Number(ls.long)],['short','숏',Number(ls.short)]].forEach(([k,label,v]) => {
+      const i = el('i',k); i.style.width = Math.max(0,Math.min(100,Number.isFinite(v) ? v : 0)) + '%';
+      i.title = label + ' ' + n(v);
+      gauge.append(i);
+    });
+    dirCard.append(gauge, el('p','td-meta',(ls.as_of ? ls.as_of + ' 기준' : '기준일 미확인')));
+
+    const idxCard = card('지수', '#view/home', '차트 →');
+    const idxNums = mood.querySelector('[data-l1="mood-nums"]');
+    if (idxNums) {
+      idxNums.classList.add('td-decision-nums');
+      /* 값이 없는 칸은 이름에 붙은 '—'를 지워 '— —'로 겹쳐 보이지 않게 한다 */
+      idxNums.querySelectorAll('.l1-num').forEach(cell => {
+        const label = cell.querySelector('span'), value = cell.querySelector('b');
+        if (label && value && /^[—−-]$/.test((value.textContent || '').trim())) {
+          label.textContent = (label.textContent || '').replace(/\s*[—−-]\s*$/, '');
+        }
+      });
+      idxCard.append(idxNums);
+    }
+
+    const riskCard = card('위험 지표', market, '수급·공매도 →');
+    const riskHead = risk.querySelector('[data-l1="risk-head"]');
+    if (riskHead) { riskHead.classList.add('td-decision-lead'); riskCard.append(riskHead); }
+    /* 종합이 '—'인 이유를 같이 적는다(값이 없는데 빈 칸만 두지 않는다) */
+    const riskBare = !riskHead || /[—−-]\s*$/.test((riskHead.textContent || '').trim());
+    riskCard.append(el('p','td-meta', riskBare
+      ? 'VIX가 공개 스냅샷에 없어 종합 판정 보류 · 항목별 값은 03에'
+      : 'VIX·신용융자·공매도 종합 · ' + (breadth?.date || '기준일 미확인')));
+
+    /* 오늘 확인할 것 — 일정의 집은 05. 여기서는 다음 발표 하나와 '내 관심 조건'만 남긴다. */
+    const checkCard = check;
+    checkCard.classList.add('td-decision-card');
+    checkCard.querySelectorAll('.l1-n').forEach(x => x.remove());
+    const checkHead = checkCard.querySelector('h2');
+    if (checkHead && !checkHead.querySelector('a')) {
+      const l = link(calendar, '일정 →'); l.classList.add('td-decision-more'); checkHead.append(' ', l);
+    }
+    band.append(dirCard, idxCard, riskCard, checkCard);
+
+    /* #24: 투표는 스토리에서 빼서 이 띠에 따로 세운다(한 곳만). */
+    const league = $('#league');
+    if (league) {
+      const voteCard = card('오늘의 한 표', '#view/verify/league', '내 기록 →');
+      league.classList.add('td-vote-compact');
+      /* 카드 제목과 같은 문구가 질문에 또 나오면 지운다 */
+      const q = league.querySelector('.lg-q');
+      if (q) q.textContent = (q.textContent || '').replace(/^\s*오늘의 한 표\s*·\s*/, '');
+      voteCard.append(league);
+      band.append(voteCard);
+    }
+    old.before(band);
+    /* #9: 남은 껍데기(숨겨도 grid 카드가 보이던 빈 칸)는 지운다 */
+    old.remove();
   }
 
   /* #2: 상단 메뉴는 ui-phase1.js 의 한 목록(site-menu)이 그린다. 여기서는 만들지 않는다. */
@@ -416,17 +601,14 @@
     });
     q.append(b);
   });
-  const homeVote = vote.parentElement, boardVote = $('#watch .td-event-board');
   const order = [...root.children];
-  const mobile = matchMedia('(max-width: 600px)');
   const relayout = () => {
     /* #6: 모바일에서도 홈 섹션 안에 그대로 둔다. 예전에는 display:none 인 다른 화면 섹션으로
        카드를 옮겨 02·03·04·06·07·08·10 이 통째로 사라졌다. */
     root.append(...order);
-    if(homeVote)homeVote.append(vote);
-    if(boardVote)boardVote.before(vote);
   };
-  mobile.addEventListener('change',relayout); relayout();
+  const mobile = matchMedia('(max-width: 600px)');
+  mobile.addEventListener('change', relayout); relayout();
   document.body.classList.add('td-present');
   root.closest('#top').classList.add('td-ready');
   root.hidden = false;

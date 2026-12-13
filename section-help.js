@@ -209,11 +209,13 @@
   }
 
   function run() {
-    var heads = document.querySelectorAll('h2, h3, .l2-h');
+    /* 2026-12-12 UI·UX 2단계 #18 — 「?」는 섹션 제목(h2.l2-h) 한 곳에만 하나.
+       카드·패널 제목마다 붙던 97개를 섹션당 1개로 줄이고, 이름은 제목과 분리해
+       화면 낭독기가 제목을 두 번 읽지 않게 한다. */
+    var heads = document.querySelectorAll('h2.l2-h');
     for (var i = 0; i < heads.length; i++) {
       var h = heads[i];
       if (h.querySelector('.sec-help')) continue;
-      if (h.querySelector('button.gl-q')) continue;
       if (h.closest('.help-modal')) continue;
       var txt = (h.textContent || '').replace(/\s+/g, ' ').trim().replace(/^(\d{1,2})(?=[^\d\s])/, '$1 ');
       if (!txt) continue;
@@ -227,14 +229,24 @@
       if (last && last.nodeType === 3) last.nodeValue = last.nodeValue.replace(/\s*\?\s*$/, '');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sec-help';
-      b.title = txt.slice(0, 24) + ' 그림으로 보기';
-      b.setAttribute('aria-label', txt.slice(0, 24) + ' 그림으로 보기');
+      /* 보이는 글자는 '?', 읽히는 이름은 '이 섹션의 보는 법' — 제목 글자는 넣지 않는다 */
+      b.title = txt.slice(0, 28) + ' — 보는 법';
+      b.setAttribute('aria-label', '이 섹션의 보는 법');
       b.setAttribute('aria-haspopup', 'dialog');
       b.textContent = '?';
-      b.addEventListener('click', (function (n, l) { return function (e) { e.preventDefault(); open(n, l); }; })(no, txt));
+      b.addEventListener('click', (function (n, l) {
+        return function (e) {
+          e.preventDefault();
+          e.stopPropagation();  /* <summary> 안에서 눌러도 접히지 않게 */
+          open(n, l);
+        };
+      })(no, txt));
       h.appendChild(document.createTextNode(' '));
       h.appendChild(b);
     }
+    /* 예전 규칙이 붙여 둔 카드·패널 제목의 「?」는 지운다 */
+    var old = document.querySelectorAll('h3 > .sec-help, .card h2 > .sec-help, .td-head .sec-help');
+    for (var k = 0; k < old.length; k++) old[k].remove();
   }
   function a11y() {
     var m = document.querySelectorAll('.l2-more');
@@ -243,6 +255,7 @@
   function boot() { run(); a11y(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  setTimeout(boot, 1200);
-  setInterval(run, 1500);
+  /* 지연 생성 섹션과 화면 전환만 따라간다(예전 1.5초 반복은 깜박임의 원인이었다). */
+  setTimeout(run, 900);
+  window.addEventListener('hashchange', function () { setTimeout(run, 120); });
 })();

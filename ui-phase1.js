@@ -555,32 +555,43 @@
   const mobileQuery = window.matchMedia('(max-width: 600px)');
 
   function panelSummary(p) {
-    const textOf = (node) => {
-      const clone = node.cloneNode(true);
-      clone.querySelectorAll('button, .td-mobile-preview, .td-pick-detail, details').forEach((b) => b.remove());
-      clone.querySelectorAll('small, b, em, span, i').forEach((s) => s.append(' '));
-      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
-    };
-    const pick = [
-      p.querySelector('tbody tr'),
-      p.querySelector('.td-row'),
-      p.querySelector('.story-main, .story-slot'),
-      p.querySelector('.gauge'),
-      p.querySelector('[data-l1="mood-head"], [data-l1="risk-head"], [data-l1="check-head"]'),
-      p.querySelector('.td-verdict'),
-      p.querySelector('.l1-verdict'),
-      p.querySelector('p.td-meta')
-    ].filter(Boolean);
-    for (const node of pick) {
-      let text = textOf(node);
-      if (!text) continue;
-      if (/^\d{4}-\d{2}-\d{2}[\s\d:]*$/.test(text)) continue;
-      if (node.tagName === 'TR') {
-        text = $$('td', node).map((c) => textOf(c)).filter(Boolean).join(' · ');
-      }
-      return text.slice(0, 72);
+    /* 2단계 #9: 요약 1줄은 패널 제목 + 첫 행의 이름·값으로 만든다.
+       예전에는 카드 안 글자를 전부 이어 붙여 "롯데하L.G전자 수신호..."처럼 붙어 읽혔다. */
+    const clean = (s) => (s || '').replace(/[\u200b-\u200d]/g, '').replace(/\s+/g, ' ').trim();
+    const title = clean(p.querySelector(':scope > .td-head h2')?.textContent || '').replace(/^\d{2}\s*/, '');
+    let detail = '';
+    const storyMain = p.querySelector('.story-slot .story-main');
+    if (storyMain) detail = clean(storyMain.textContent);
+    const row = detail ? null : (p.querySelector('.td-row:not(.td-flow-row)') || p.querySelector('.td-flow-row'));
+    if (row) {
+      const name = clean((row.querySelector('strong') || row.querySelector('a'))?.textContent);
+      const valueNode = row.querySelector('.td-num') || row.querySelector('b:not(.td-flow-mid)');
+      const value = clean(valueNode?.textContent);
+      detail = [name, value].filter(Boolean).join(' ');
     }
-    return '내용 보기';
+    if (!detail) {
+      const tr = p.querySelector('tbody tr');
+      if (tr) {
+        const name = clean((tr.querySelector('td:nth-child(2) a') || tr.querySelector('td:nth-child(2)'))?.textContent);
+        const nums = Array.from(tr.querySelectorAll('td.td-num')).map((td) => clean(td.textContent)).filter(Boolean);
+        detail = [name, nums[nums.length - 1]].filter(Boolean).join(' ');
+      }
+    }
+    if (!detail) {
+      const gaugeNums = p.querySelector('.gauge-nums');
+      if (gaugeNums) {
+        const parts = Array.from(gaugeNums.querySelectorAll('div')).map((d) => clean(d.textContent));
+        detail = parts.filter(Boolean).join(' · ');
+      }
+    }
+    if (!detail) {
+      for (const sel of ['.story-main', '.td-video b', '.td-verdict', '.l1-verdict', '.td-sort-hint', 'p.td-meta']) {
+        const text = clean(p.querySelector(sel)?.textContent);
+        if (text) { detail = text; break; }
+      }
+    }
+    const text = (detail || title);
+    return (text || '내용 보기').slice(0, 58);
   }
 
   function applyMobileFolds() {
@@ -951,5 +962,5 @@
       t2 = setTimeout(syncPickCards, 120);
     }).observe(picksSec, { childList: true, subtree: true });
   }
-  window.SiteMenu = { MENU, activeKey, apply: applyMenuState };
+  window.SiteMenu = { MENU, activeKey, apply: applyMenuState, ICONS };
 })();

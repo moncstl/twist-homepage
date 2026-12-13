@@ -778,37 +778,23 @@
       + '<div class="d-sub">이 항목의 상세 데이터가 아직 없습니다. 검색창에서 다른 종목을 찾아보세요.</div></div></div></div>';
   }
 
-  /* v6 W3 상세 허브 — 막다른 길(링크 3개)이던 상세에서 이어지는 곳. 대상이 문서·데이터에 있을 때만 링크로 만든다 */
+  /* v6 W3 상세 허브 — 막다른 길(링크 3개)이던 상세에서 이어지는 곳.
+     2026-12-12 UI·UX 2단계 #16: 링크를 14개에서 4개(차트·수급·업종·리포트)로 줄이고 새 주소(#view/…)로 바꿨다. */
   function hubLinks(d) {
     var out = [], has = function (id) { return !!document.getElementById(id); };
     function a(href, t) { out.push('<a href="' + esc(href) + '">' + esc(t) + '</a>'); }
-    if (d.pick && has('pick-' + d.c)) a('#pick-' + d.c, '관찰 카드');
-    if (has('flow-st-' + d.c)) a('#flow-st-' + d.c, '오늘 수급 위치');
-    if (has('sq-' + d.c)) a('#sq-' + d.c, '유통물량 표');
-    (d.etfs || []).slice(0, 3).forEach(function (e) {
-      if (e && (DET.etfs || {})[e[0]]) a('#detail/etf/' + e[0], '관련 ETF · ' + e[1]);
-    });
+    /* 차트 — 이 화면의 차트 구역을 바로 연다 */
+    a('#detail/stock/' + encodeURIComponent(d.c) + '?sec=chart', '차트');
+    /* 수급 — 이 종목의 오늘 수급 표가 있으면 그 자리로, 없으면 수급 화면으로 */
+    if (has('flow-st-' + d.c)) a('#flow-st-' + d.c, '오늘 수급'); else a('#view/explore/flow', '수급·공매도');
+    /* 업종 — 오늘 상위 업종이면 그 카드로 */
     var secIdx = -1;
     (((DATA.sectors || {}).inflow) || []).forEach(function (s, i) { if (s && s.name === d.sec) secIdx = i; });
     if (secIdx >= 0 && has('sec-' + secIdx)) a('#sec-' + secIdx, '업종 · ' + d.sec);
-    else if (d.sec) out.push('<span title="오늘 상위 업종 아님">업종 · ' + esc(d.sec) + '</span>');
-    // v6 W4: 같은 업종 종목(업종 마스터 조인 · 상세가 있는 종목만)과 오늘의 스토리
-    (d.peers || []).forEach(function (p) { if ((DET.stocks || {})[p[0]]) a('#detail/stock/' + p[0], '같은 업종 · ' + p[1]); });
-    (((DATA.stories || {}).items) || []).forEach(function (s) {
-      if ((s.links || []).indexOf('#detail/stock/' + d.c) >= 0) a('#story/' + s.id, '스토리 · ' + s.title);
-    });
-    if (has('calendar')) a('#calendar', '영향 일정(2주)');
-    if (has('scorecard')) a('#scorecard', '전략 성적표');
-    if (has('flow')) a('#flow', '수급·공매도 전체');
-    if (has('themes')) a('#themes', '테마 레이더');
-    if (has('top5')) a('#top5', '관찰 구간 TOP 5');
-    // 상세 데이터가 적은 종목도 막다른 길이 되지 않게 — 업종 자금이동·ETF 2안·글로벌 릴레이로 나가는 길(섹션이 있을 때만)
-    if (has('sectors')) a('#sectors', '업종 자금이동 전체');
-    if (has('etf')) a('#etf', 'ETF 2안');
-    if (has('global')) a('#global', '글로벌 릴레이');
-    a('#market', '시장 탭');
-    a('#my', 'MY 관심·계획');
-    return '<section class="card d-card wide d-hub"><h3>이 종목에서 이어 보기 <em>같은 화면 안 링크</em></h3>'
+    else a('#view/market/sectors', '업종 자금이동');
+    /* 리포트 — 우리 리포트(별도 페이지)와 일정 중 하나만 더 붙여 최대 4개 */
+    a('reports/index.html', '우리 리포트');
+    return '<section class="card d-card wide d-hub"><h3>이 종목에서 이어 보기 <em>차트·수급·업종·리포트</em></h3>'
       + '<div class="hub-links">' + out.join('') + '</div></section>';
   }
 
@@ -1564,7 +1550,7 @@
     box.innerHTML = '<h3>내 리그 기록 <em>이 브라우저에만 저장 · 서버로 보내지 않습니다</em></h3>'
       + '<p class="d-hint">' + esc((LG || {}).rule || '') + '</p>'
       + '<p>나 <b>' + cnt('result', 'hit') + '승 ' + cnt('result', 'miss') + '패</b> · 피클 AI 기준선 <b>' + cnt('ai_result', 'hit') + '승 ' + cnt('ai_result', 'miss') + '패</b> (채점 ' + done.length + '건)</p>'
-      + (rows ? '<table class="lg-tbl"><thead><tr><th>기준일</th><th>내 표</th><th>결과</th><th>피클 AI</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="d-hint">아직 표가 없습니다 — 검증 탭의 "오늘의 한 표"에서 1클릭.</p>');
+      + (rows ? '<table class="lg-tbl"><thead><tr><th>기준일</th><th>내 표</th><th>결과</th><th>피클 AI</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="d-hint">아직 표가 없습니다 — 홈 첫 화면의 "오늘의 한 표"에서 1클릭.</p>');
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('#league [data-vote]') : null;
@@ -2364,8 +2350,8 @@
       var codes = Object.keys(watch);
       if (!codes.length) {
         html = '<div class="wp-empty"><b>아직 등록한 종목이 없습니다</b>' +
-          '종목 카드나 상세 화면의 <b>☆ 관심 등록</b>을 누르면 여기에 모입니다.' +
-          '<div class="wp-actions" style="justify-content:center"><a class="btn primary" href="#explore">탐색에서 종목 찾기</a></div></div>';
+          '종목 카드나 상세 화면의 <b class="nowrap">☆ 관심 등록</b>을 누르면 여기에 모입니다.' +
+          '<div class="wp-actions" style="justify-content:center"><a class="btn primary" href="#view/explore/picks">탐색에서 종목 찾기</a></div></div>';
       } else {
         html = codes.map(function (code) {
           var info = stockInfo(code);
