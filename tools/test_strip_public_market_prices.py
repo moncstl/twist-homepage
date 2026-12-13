@@ -3,7 +3,19 @@ import pathlib
 import tempfile
 import unittest
 
+from check_public_source_labels import run as check_labels
 from strip_public_market_prices import MIRRORS, run, scrub
+
+
+class PublicSourceLabelTests(unittest.TestCase):
+    """공개 화면·공개 JSON 에 원천 주소·내부 저장소·PR·브랜치명이 남지 않았는지(11-27 원칙).
+
+    이 저장소 자체를 검사한다. 표기가 다시 들어오면 이 테스트가 먼저 멈춘다.
+    """
+
+    def test_repository_has_no_exposed_sources(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        self.assertEqual(check_labels(root), 0)
 
 
 class RedactionTests(unittest.TestCase):

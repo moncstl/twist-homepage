@@ -10,9 +10,9 @@ chart.html 이 읽는 `data/daily/{ticker}.json`(시가·고가·저가·종가�
 
 원칙
   - 이미 들어 있는 봉은 절대 고치지 않는다(앞부분은 손대지 않고 뒤에만 덧붙인다).
-  - 국내 종목(6자리 코드)은 네이버 금융 일별 시세(siseJson)로, 해외 종목은 Yahoo Finance
-    일봉(chart API)으로 받는다. 완전한 봉(시·고·저·종·거래량)만 반영한다.
-  - 지수는 우리 DB(market_data.db daily_market_index)를 먼저 쓰고, 비어 있으면 네이버로 채운다.
+  - 국내 종목(6자리 코드)은 공개 일별 시세 API 로, 해외 종목은 공개 해외 일봉 API(chart)
+    로 받는다. 완전한 봉(시·고·저·종·거래량)만 반영한다.
+  - 지수는 우리 DB(market_data.db daily_market_index)를 먼저 쓰고, 비어 있으면 국내 시세 API 로 채운다.
   - 결과는 압축 JSON(구분자 ',')으로 원자적 교체하고, data/daily/index.json 요약을 함께 갱신한다.
 
 사용:

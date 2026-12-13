@@ -285,7 +285,7 @@
         return v.by_security;}).catch(()=>{officialIndex=null;return null;});
     return officialIndex;
   }
-  // 종목별 공시 원문 링크(닷 검수본, DART 접수번호). 종목당 건수가 많아 종목 파일로 나눠 읽고,
+  // 종목별 공시 원문 링크(DART 접수번호 기준). 종목당 건수가 많아 종목 파일로 나눠 읽고,
   // 어떤 종목에 자료가 있는지는 작은 index.json 으로 먼저 확인한다(없는 종목은 404를 만들지 않는다).
   const issuerFiles=new Map();
   let disclosureMap=null;
@@ -361,6 +361,7 @@
         const li=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
         time.dateTime=row.utc;
         time.textContent=row.time_kind==='dart_date'?row.utc.slice(0,10)+word(' (접수일)',' (filing date)'):stamp.format(new Date(row.utc))+' KST';
+        link.className='candle-filing-link';
         link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=word(row.ko,row.en);
         li.append(time,' · '+labels[row.time_kind]+' · ',link);
         if(row.time_kind==='issuer_rss'){
