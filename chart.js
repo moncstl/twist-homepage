@@ -333,7 +333,7 @@
     if(e.time_kind==='issuer_rss')return u.hostname==='newsroom.ibm.com'&&!u.search&&/^\/\d{4}-\d{2}-\d{2}-/.test(u.pathname);
     return false;
   }
-  function mountIssuerReferences(root,key) {
+  function mountIssuerReferences(root,key,onVerified) {
     const panel=root.querySelector('.candle-issuer-disclosures');if(!panel)return;
     const state=panel.querySelector('.candle-issuer-state'), list=panel.querySelector('.candle-issuer-items');
     if(!state||!list)return;
@@ -357,6 +357,7 @@
       state.textContent=found.length?word('시각 종류를 구분합니다. 공시와 발표는 가격 변동의 원인을 뜻하지 않습니다.','Time types are distinct. These records do not establish trading causes.')
         +(res.total>found.length?word(' 이 종목 공시 '+res.total+'건 중 최근 '+found.length+'건을 보여 줍니다.',' Showing the latest '+found.length+' of '+res.total+' filings for this instrument.'):''):
         word('이 차트에 연결 검증된 발표·공시는 아직 없습니다. 공시 자체가 없다는 뜻은 아닙니다.','No item has been verified for this chart yet. Filings may still exist.');
+      onVerified(found);
       for(const row of found){
         const li=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
         time.dateTime=row.utc;
@@ -486,7 +487,8 @@
       }));
       providerView.append(frame);providerButton.textContent=word('외부 차트 닫기','Close external chart');
     });
-    const verifiedEvents=window.RadarStockEventTimeline?.list(key)||[];
+    const existingEvents=window.RadarStockEventTimeline?.list(key)||[];
+    let verifiedEvents=existingEvents;
     const eventPanel=window.RadarStockEventTimeline?find('.candle-stock-events'):null;
     const eventFilters=eventPanel?[...eventPanel.querySelectorAll('[data-stock-event-filter]')]:[];
     let eventPrefs={};
@@ -500,21 +502,30 @@
         if(series.length)selectedBar();
       });
     }
-    if(eventPanel){
-      const list=eventPanel.querySelector('ol');
+    function renderEventList(){
+      const list=eventPanel?.querySelector('ol');if(!list)return;
+      list.replaceChildren();
       const insertLink=(li,href,label)=>{
         const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;li.append(' · ',a);
       };
       for(const row of verifiedEvents){
         const li=document.createElement('li');
-        li.append(row.title+' · '+row.dateLabel+' '+row.date+(row.period?' · 보유 기준 '+row.period:''));
-        insertLink(li,row.source,row.sourceLabel);
+        if(row.utc){
+          const time=document.createElement('time');
+          time.dateTime=row.utc;time.textContent=row.utc.replace('T',' ').replace('Z',' UTC');
+          li.append(word(row.ko,row.en)+' · ',time,' · '+word('공식 RSS 게시 시각 · 거래일','Official RSS publication time · trading date')+' '+row.date);
+          insertLink(li,row.source,word('발행사 원문','Issuer original'));
+        }else{
+          li.append(row.title+' · '+row.dateLabel+' '+row.date+(row.period?' · 보유 기준 '+row.period:''));
+          insertLink(li,row.source,row.sourceLabel);
+        }
         if(row.dateSource)insertLink(li,row.dateSource,'공개일 원문');
         const b=document.createElement('button');b.type='button';b.dataset.issuerDate=row.date;
         b.textContent='일봉에서 보기';li.append(' · ',b);
         list.append(li);
       }
     }
+    renderEventList();
     let levels=[];
     function status(){
       const absent=[];
@@ -641,7 +652,12 @@
       slider.max=series.length-1; slider.disabled=series.length<2;
       selected=series.length-1; selectedBar();
     }
-    mountIssuerReferences(root,key);
+    mountIssuerReferences(root,key,rows=>{
+      if(!eventPanel)return;
+      verifiedEvents=window.RadarStockEventTimeline.combineOfficial?.(existingEvents,rows)||existingEvents;
+      renderEventList();
+      if(series.length)selectedBar();
+    });
     root.addEventListener('click',event=>{
       const b=event.target.closest?.('[data-issuer-date]');if(!b||!root.contains(b))return;
       const target=b.dataset.issuerDate,status=b.closest('.candle-stock-events')?.querySelector('.candle-stock-event-status')||root.querySelector('.candle-issuer-status');
