@@ -32,6 +32,22 @@ const examples=Object.freeze({
 function list(key){
   return Object.hasOwn(examples,key)?examples[key].map((e,i)=>({...e, number:i+1})):[];
 }
+function combineOfficial(existing, official){
+  // Only a reviewed regular-session trading date anchors a candle.
+  // A date inferred from an RSS/acceptance timestamp alone is not evidence.
+  const seen=new Set(existing.map(row=>row.id));
+  const additions=[];
+  for(const row of official){
+    if(row.time_kind!=='issuer_rss'||typeof row.id!=='string'||seen.has(row.id)||
+       typeof row.trading_day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.trading_day)||
+       !Number.isFinite(Date.parse(row.trading_day))||
+       new Date(row.trading_day).toISOString().slice(0,10)!==row.trading_day)continue;
+    seen.add(row.id);
+    additions.push({id:row.id,category:'news',date:row.trading_day,source:row.url,
+      ko:row.ko,en:row.en,utc:row.utc,number:existing.length+additions.length+1});
+  }
+  return [...existing,...additions];
+}
 function matches(items,bars,period){
   // 같은 날짜 일봉이 없으면 앞으로 또는 뒤로 밀어서 붙이지 않는다.
   // 시각 검증을 하지 않은 일자 정보는 장중 봉에 표시하지 않는다.
@@ -54,5 +70,5 @@ function observations(bars, period){
   }
   return out;
 }
-window.RadarStockEventTimeline={list,matches,observations};
+window.RadarStockEventTimeline={list,matches,observations,combineOfficial};
 })();
