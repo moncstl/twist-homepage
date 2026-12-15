@@ -57,7 +57,8 @@
     { key: 'today', label: '오늘', en: 'Today', href: '#view/home', icon: 'today', note: '시장 한눈에', branch: 'home', desk: 'top', tab: 'today',
       children: [
         { label: '오늘 상황판', href: '#view/home', leaf: 'home' },
-        { label: '시장 요약', href: 'market-summary.html' }
+        { label: '시장 요약', href: 'market-summary.html' },
+        { label: '돈의 궤도', href: 'orbit.html' }
       ] },
     { key: 'market', label: '시장', en: 'Market', href: '#view/market/global', icon: 'market', note: '지수·일정·업종', branch: 'market', desk: 'sector', tab: 'market',
       children: [
