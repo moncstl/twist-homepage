@@ -57,6 +57,40 @@
     dialogTitle.textContent=title; dialogBody.replaceChildren(); render(dialogBody);
     if (!dialog.open) dialog.showModal();
   };
+  /* 기간별 수급 — 지수 상세와 같은 자료(data/index-flow.json)를 데스크 시트에서도 쓴다. */
+  let indexFlowReq = null;
+  const loadIndexFlow = () => indexFlowReq || (indexFlowReq = fetch(new URL('data/index-flow.json', document.baseURI), { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw Error('index-flow'); return r.json(); })
+    .then(v => (v && v.schema === 'index_flow/v1' && v.markets) ? v : null)
+    .catch(() => { indexFlowReq = null; return null; }));
+  const flowKeyOf = k => k === 'f_net' ? 'f' : k === 'i_net' ? 'i' : k === 'p_net' ? 'p' : null;
+  const PERIODS = [5, 10, 15, 30, 60, 120, 240];
+  const flowPeriods = (series, key, pair, periods) => (Array.isArray(periods) && periods.length ? periods : PERIODS).map(n => {
+    const have = series.filter(r => pair ? (r.f != null && r.i != null) : r[key] != null);
+    const win = have.slice(-n);
+    const value = win.reduce((sum, r) => sum + (pair ? r.f + r.i : r[key]), 0);
+    return { n, days: win.length, from: win[0] ? win[0].d : null, to: win[win.length - 1] ? win[win.length - 1].d : null, value: win.length ? value : null };
+  });
+  const showFlowSheet = (market, k, label) => {
+    const key = flowKeyOf(k), pair = k === 'pair';
+    const name = market === 'KOSDAQ' ? '코스닥' : '코스피';
+    showSheet(name + ' · ' + (pair ? '외국인+기관' : label) + ' 기간별 누적 순매수', p => {
+      const note = el('p', 'td-meta', '기간별 자료를 불러오는 중입니다…');
+      p.append(note);
+      loadIndexFlow().then(data => {
+        note.remove();
+        if (!data) { p.append(el('p', 'td-meta', '기간별 수급 자료를 불러오지 못했습니다. 위 값은 오늘 확정치입니다.')); return; }
+        const series = ((data.markets || {})[market] || {}).series || [];
+        if (!series.length) { p.append(el('p', 'td-meta', name + ' 의 일별 수급 자료가 없습니다.')); return; }
+        p.append(el('p', 'td-meta', '값이 확인된 날만 더합니다(0으로 채우지 않음). 단위 억 원.'));
+        flowPeriods(series, key, pair, data.periods).forEach(x => {
+          const detail = x.days ? x.days + '/' + x.n + '일 확인 · ' + x.from.slice(5) + '~' + x.to.slice(5) : '확인된 값 없음';
+          row(p, x.n + '일', detail, x.value == null ? '—' : eok(x.value), x.value == null ? '' : tone(x.value));
+        });
+        p.append(link('#detail/index/' + market, '지수 상세에서 표·일별 추세로 보기 →'));
+      });
+    });
+  };
   const adopt = (p, s) => { const node = $(s); if (node) p.append(node); };
   const tabs = (p, tabs, paint) => {
     const bar = el('div','td-tabs'), body = el('div','td-tab-body');
@@ -94,6 +128,37 @@
       $('.v3-compare-head',chart)?.append(b);
     }
   }
+  /* 행 하나를 '시계열 열기' 동작으로 만든다 — 값은 그대로 두고 누를 수 있게만 한다. */
+  function makeIndicatorRow(r, seriesKey, label) {
+    if (!r) return r;
+    r.classList.add('td-row-act');
+    r.tabIndex = 0;
+    r.setAttribute('role', 'button');
+    r.setAttribute('aria-label', label + ' 누적 시계열 보기');
+    const open = () => {
+      if (window.RadarIndicator) window.RadarIndicator.open(seriesKey);
+      else if (window.__errcount !== -1) location.hash = '#view/market/global';
+    };
+    r.addEventListener('click', open);
+    r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    return r;
+  }
+  /* index-flow·indicator-series 의 일별 값으로 '직전/20일 평균/직전 대비'를 계산해 행에 적는다. */
+  const indicatorCache = { req: null };
+  function withSeries(keys, cb) {
+    if (!indicatorCache.req) {
+      indicatorCache.req = fetch(new URL('data/indicator-series.json', document.baseURI), { cache: 'no-cache' })
+        .then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+    indicatorCache.req.then(data => { if (data && data.series) cb(data.series); });
+  }
+  const statOf = (rows) => {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    const win = rows.slice(-20).map(x => x.v);
+    const avg = win.reduce((a, b) => a + b, 0) / win.length;
+    return { last, prev, avg, diff: prev ? last.v - prev.v : null };
+  };
   const dir = panel('02','매크로 방향',market,ls.as_of);
   adopt(dir,'#top .gauge');
   const risk = panel('03','위험 지표',market);
@@ -108,21 +173,29 @@
     return n(value);
   };
   [
-    ['VIX 변동성',vx?.as_of,vx?.value,''],
-    ['미 하이일드 스프레드',wh.credit?.as_of,wh.credit?.oas,'%'],
-    ['국내 신용융자 · 5거래일 변화',liq?.date,liq?.credit_5d,'억 원'],
-    ['풋·콜 비율',wh.pcr?.as_of,wh.pcr?.value,''],
-    ['글로벌 순유동성 · 4주 변화',wh.net?.as_of,wh.net?.chg4w,'십억 달러']
-  ].forEach(([title,at,value,unit])=>{
-    if (Number.isFinite(value)) { row(risk,title,at,unitText(value,unit),tone(value),market); return; }
-    /* #7: 빈 값은 '—'만 두지 않고 왜 비었는지·언제 것인지를 함께 남긴다 */
-    const reason = (vx && vx.state === '외부 위젯' && title.indexOf('VIX') === 0)
-      ? '외부 위젯 미연결 — 마지막 값 확인 불가'
-      : (at ? '기준 ' + at + ' · 값 미제공' : '공개 스냅샷에 값 없음');
-    row(risk,title,reason,'—','',market);
+    ['VIX 변동성',vx?.as_of,vx?.value,'','vix'],
+    ['미 하이일드 스프레드',wh.credit?.as_of,wh.credit?.oas,'%','hy_oas'],
+    ['국내 신용융자 · 5거래일 변화',liq?.date,liq?.credit_5d,'억 원','credit_loan'],
+    ['풋·콜 비율',wh.pcr?.as_of,wh.pcr?.value,'','pcr'],
+    ['글로벌 순유동성 · 4주 변화',wh.net?.as_of,wh.net?.chg4w,'십억 달러','']
+  ].forEach(([title,at,value,unit,seriesKey])=>{
+    let r;
+    if (Number.isFinite(value)) r = row(risk,title,at,unitText(value,unit),tone(value),market);
+    else {
+      /* #7: 빈 값은 '—'만 두지 않고 왜 비었는지·언제 것인지를 함께 남긴다 */
+      const reason = (vx && vx.state === '외부 위젯' && title.indexOf('VIX') === 0)
+        ? '외부 위젯 미연결 — 수집된 마지막 값으로 봅니다'
+        : (at ? '기준 ' + at + ' · 값 미제공' : '공개 스냅샷에 값 없음');
+      r = row(risk,title,reason,'—','',market);
+    }
+    /* 누르면 그 지표의 누적 시계열(5~240일 표·일별 이력·추세)이 열린다 */
+    if (seriesKey) makeIndicatorRow(r, seriesKey, title);
   });
   const breadth = (d.internals?.markets || []).filter(m => m.market === 'KOSPI').at(-1);
-  if (breadth) row(risk,'코스피 상승 종목 비율',breadth.date,pct(breadth.up_ratio),'',market);
+  if (breadth) {
+    const r = row(risk,'코스피 상승 종목 비율',breadth.date,pct(breadth.up_ratio),'',market);
+    makeIndicatorRow(r, 'KOSPI_breadth', '코스피 상승 종목 비율');
+  }
   const f = panel('04','투자자별 순매수','#view/explore/flow',flow.as_of && flow.as_of + ' 기준 · 억 원 단위');
   tabs(f,[['코스피','KOSPI'],['코스닥','KOSDAQ']],(p,key) => {
     const a = (flow.markets || []).find(x => x.market === key);
@@ -141,8 +214,63 @@
       track.append(el('b','td-flow-mid'), bar);
       left.append(track);
       r.append(left, el('b','td-num ' + (Number.isFinite(value) ? tone(value) : ''), eok(Number.isFinite(value) ? value : null)));
+      /* 누르면 5~240일 누적 순매수 표·일별 이력·추세가 열린다(오늘 값만 보여 주던 행을 기간으로 넓힌다). */
+      r.classList.add('td-flow-act');
+      r.tabIndex = 0;
+      r.setAttribute('role', 'button');
+      r.setAttribute('aria-label', label + ' 기간별 누적 순매수 보기');
+      const fkey = key + '_flow_' + (k === 'f_net' ? 'f' : k === 'i_net' ? 'i' : k === 'p_net' ? 'p' : 'pair');
+      const openFlow = () => {
+        if (window.RadarIndicator) window.RadarIndicator.open(fkey);
+        else showFlowSheet(key, k, label);
+      };
+      r.addEventListener('click', openFlow);
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFlow(); } });
       p.append(r);
+      /* 스냅샷에 직전·20일 평균이 없는 항목(개인 등)은 일별 시계열로 계산해 채운다. */
+      const sub = el('p', 'td-meta td-flow-stats');
+      sub.dataset.flowKey = fkey;
+      p.append(sub);
+      withSeries([fkey], series => {
+        const st = statOf((series[fkey] || {}).rows);
+        if (!st) return;
+        sub.textContent = '직전 ' + (st.prev ? eok(st.prev.v) : '—')
+          + ' · 20일 평균 ' + eok(st.avg)
+          + ' · 직전 대비 ' + (st.diff == null ? '—' : eok(st.diff));
+      });
     });
+    /* 5번째 행 — 시장 폭(상승 종목 비율). 누르면 상승 비율 추세가 열린다. */
+    {
+      const br = el('div', 'td-row td-flow-row');
+      const left = el('div');
+      left.append(el('strong', '', '상승 종목 비율'));
+      const track = el('span', 'td-flow-track'); track.setAttribute('aria-hidden', 'true');
+      const bar = el('i', '');
+      bar.style.width = '0%';
+      track.append(el('b', 'td-flow-mid'), bar);
+      left.append(track);
+      br.append(left, el('b', 'td-num', '—'));
+      br.classList.add('td-flow-act');
+      br.tabIndex = 0;
+      br.setAttribute('role', 'button');
+      br.setAttribute('aria-label', '상승 종목 비율 시계열 보기');
+      const bkey = key + '_breadth';
+      const openBr = () => window.RadarIndicator && window.RadarIndicator.open(bkey);
+      br.addEventListener('click', openBr);
+      br.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBr(); } });
+      p.append(br);
+      const bsub = el('p', 'td-meta td-flow-stats');
+      p.append(bsub);
+      withSeries([bkey], series => {
+        const st = statOf((series[bkey] || {}).rows);
+        if (!st) { bsub.textContent = '상승 비율 일별 시계열이 아직 없습니다.'; return; }
+        br.querySelector('.td-num').textContent = st.last.v.toFixed(1) + '%';
+        bar.style.width = Math.max(0, Math.min(50, st.last.v / 2)).toFixed(1) + '%';
+        bsub.textContent = '직전 ' + (st.prev ? st.prev.v.toFixed(1) + '%' : '—')
+          + ' · 20일 평균 ' + st.avg.toFixed(1) + '%'
+          + ' · 직전 대비 ' + (st.diff == null ? '—' : (st.diff > 0 ? '+' : '−') + Math.abs(st.diff).toFixed(1) + 'p');
+      });
+    }
     const detail = a.detail ? el('p','td-meta',a.detail) : null;
     if (detail) p.append(detail);
     /* #9: 남는 공간은 외국인·기관 합계 5거래일 막대로 채운다(flow.trend 원본 그대로) */
@@ -369,29 +497,35 @@
     const tiers = bySurge && window.SiteSignal ? window.SiteSignal.sectorTiers(a) : null;
     if (tiers && tiers.line) p.append(el('p','td-meta', tiers.line + ' · 확정 = 주도 지속 또는 점수 90↑·상승 비율 60%↑·거래대금 1,000억↑, 그 밖은 관찰'));
     a.sort((x, y) => bySurge ? (Number(y.surge) || 0) - (Number(x.surge) || 0) : (Number(y.chg) || 0) - (Number(x.chg) || 0));
-    a.slice(0,6).forEach(x => { const t = tierOf(x); row(p, x.name,
-      (t ? t.label + ' · ' : '') + (bySurge
-        ? '거래대금 × ' + n(x.surge) + (Number.isFinite(x.value_eok) ? ' · ' + eok(x.value_eok) : '') + (x.state ? ' · ' + x.state : '')
-        : (x.surge == null ? x.note || '' : '거래대금 × ' + n(x.surge))),
-      pct(x.chg), tone(x.chg), '#view/market/sectors'); });
+    a.slice(0,6).forEach(x => {
+      const t = tierOf(x);
+      /* 대장주 등락이 없으면 '대장 네오오토 —'처럼 빈 표기를 붙이지 않는다. */
+      const lead = x.lead ? '대장 ' + x.lead + (Number.isFinite(x.lc) ? ' ' + pc(x.lc) : '') : '';
+      const meta = [t ? t.label : '', bySurge
+        ? [lead, '거래대금 × ' + n(x.surge) + (Number.isFinite(x.value_eok) ? ' · ' + eok(x.value_eok) : ''), x.state].filter(Boolean).join(' · ')
+        : [lead, x.surge == null ? (x.note || '') : '거래대금 × ' + n(x.surge)].filter(Boolean).join(' · ')].filter(Boolean).join(' · ');
+      const sid = x.id || ((d.sectors || {}).inflow || []).find(y => y && y.name === x.name)?.id;
+      const href = sid ? '#detail/sector/' + encodeURIComponent(sid) : '#view/market/sectors';
+      row(p, x.name, meta, pct(x.chg), tone(x.chg), href);
+    });
   });
   const v = panel('08','검증 성적표',verify,score.as_of);
   const pctLabel = (hit, n2) => Number.isFinite(hit) && Number.isFinite(n2) && n2 > 0 ? ' (' + Math.round(hit / n2 * 100) + '%)' : '';
   tabs(v,[['종목 선점','picks'],['매크로','macro'],['콜·풋','gauge']],(p,key) => {
     const a = score[key]; if (!a) return empty(p);
-    if (key==='picks' && a.graded != null) row(p,'채점',a.period || null,n(a.graded)+' / '+n(a.n)+' · 대기 '+n(a.pending ?? 0));
-    if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),ratio(a.hit_range,a.n));
+    if (key==='picks' && a.graded != null) row(p,'채점',a.period || null,n(a.graded)+' / '+n(a.n)+' · 대기 '+n(a.pending ?? 0),'',verify);
+    if (key==='macro' && a.hit_range != null) row(p,'예상 범위 적중','집계 기준: '+(a.period || '—'),ratio(a.hit_range,a.n),'',verify);
     /* #3: 같은 이름·같은 비률을 검증 화면 머리 숫자(#scoreHeadline)와 같이 쓴다 */
-    if (key==='picks' && a.hit != null) row(p,'가상 체결 적중','목표·손절 도달 기준',ratio(a.hit,a.n));
-    else if (key!=='macro' && a.hit != null) row(p,'적중',null,ratio(a.hit,a.n ?? a.graded));
-    if (key==='picks' && a.hit_close != null) row(p,'방향 적중','익일 종가 부호 기준',ratio(a.hit_close,a.n));
-    if (a.pending != null) row(p,'판정 대기',null,n(a.pending)+'건');
+    if (key==='picks' && a.hit != null) row(p,'가상 체결 적중','목표·손절 도달 기준',ratio(a.hit,a.n),'',verify);
+    else if (key!=='macro' && a.hit != null) row(p,'적중',null,ratio(a.hit,a.n ?? a.graded),'',verify);
+    if (key==='picks' && a.hit_close != null) row(p,'방향 적중','익일 종가 부호 기준',ratio(a.hit_close,a.n),'',verify);
+    if (a.pending != null) row(p,'판정 대기',null,n(a.pending)+'건','',verify);
     if (key === 'picks') {
       const days=(a.by_day || []).filter(x=>Number.isFinite(x.avg) && Number.isFinite(x.bench)).slice(-7);
       const peak=Math.max(1,...days.flatMap(x=>[Math.abs(x.avg),Math.abs(x.bench)]));
       if(days.length) p.append(el('p','td-meta','거래일별 평균 · 전략 / 코스피 비교'));
       days.forEach(x=>{
-        const rec=row(p,x.date,'전략 '+pct(x.avg)+' · 코스피 '+pct(x.bench));
+        const rec=row(p,x.date,'전략 '+pct(x.avg)+' · 코스피 '+pct(x.bench),null,'',verify);
         /* #10: 0을 가운데 두고 음수는 왼쪽으로 — 막대 길이가 방향까지 보여 준다 */
         const chart=el('div','td-day-bars');
         chart.setAttribute('aria-hidden','true');
@@ -600,13 +734,18 @@
   }
 
   /* #2: 상단 메뉴는 ui-phase1.js 의 한 목록(site-menu)이 그린다. 여기서는 만들지 않는다. */
+  /* '차트에서 보기'는 카드 바깥으로 삐져나오지 않게 카드 안쪽 아래(푸터)에 텍스트 링크로 둔다. */
   if (quoteGrid) [...quoteGrid.querySelectorAll('.stat')].slice(0,2).forEach((q,j)=>{
-    const b=el('button','td-index-jump','차트에서 보기');b.type='button';b.addEventListener('click',()=>{
+    const b=el('button','td-index-jump','차트에서 보기 →');
+    b.type='button';
+    b.addEventListener('click',ev=>{
+      ev.stopPropagation();
       const key=j?'KOSDAQ':'KOSPI';
       chart?.querySelector('[data-compare-index="'+key+'"]')?.click();
       i.scrollIntoView({block:'start'});
     });
-    q.append(b);
+    let foot=q.querySelector('.stat-foot');
+    if (foot) foot.append(' ', b); else q.append(b);
   });
   const order = [...root.children];
   const relayout = () => {

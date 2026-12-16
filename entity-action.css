@@ -2,3 +2,12 @@
 .entity-action:hover{text-decoration:underline}.entity-action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .entity-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px var(--hp,12px) 8px}
 @media(max-width:780px){.entity-action{min-height:44px}}
+
+/* 카드 안쪽 푸터 링크(2026-12-15) — 카드 밖으로 튀어나오던 '상세 보기' 버튼을 없애고
+   같은 카드 테두리 안 오른쪽 아래에 텍스트 링크로 둔다. 카드 높이는 균등하게 유지된다. */
+.quote-foot{display:flex;justify-content:flex-end;padding:0 12px 8px}
+.quote-foot a{font-size:11.5px;font-weight:750;color:var(--muted);text-decoration:none;white-space:nowrap}
+.quote-foot a:hover,.quote-foot a:focus-visible{color:var(--text);text-decoration:underline}
+.row-foot{display:flex;justify-content:flex-end;padding:0 var(--hp,12px) 8px 54px}
+.row-foot a{font-size:12px;font-weight:750;color:var(--muted);text-decoration:none}
+.row-foot a:hover,.row-foot a:focus-visible{color:var(--text);text-decoration:underline}

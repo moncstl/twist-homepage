@@ -1,0 +1,115 @@
+/* 지수 상세 — 누를 수 있는 수치 타일과 기간별 드릴다운(2026-12-15)
+   수치 타일은 모양을 그대로 두고 button 으로 바꿔 키보드로도 열린다. */
+.d-kv > .d-kv-act {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--surface-2);
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.d-kv > .d-kv-act:hover { border-color: var(--accent); }
+.d-kv > .d-kv-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.d-kv > .d-kv-act::after {
+  content: '⌄';
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: .6;
+}
+.d-kv > .d-kv-act[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.d-kv > .d-kv-act[aria-pressed="true"]::after { content: '⌃'; opacity: 1; }
+
+#sec-breadth, #sec-flow { scroll-margin-top: 72px; }
+.d-idx-drill { scroll-margin-top: 76px; }
+.d-idx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.d-idx-head h3 { margin: 0 0 8px; }
+.d-idx-close {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.d-idx-close:hover { border-color: var(--accent); color: var(--text); }
+
+.d-idx-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.d-idx-tabs button {
+  padding: 5px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.d-idx-tabs button:hover { border-color: var(--accent); color: var(--text); }
+.d-idx-tabs button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.d-idx-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.d-idx-table td:first-child { white-space: nowrap; font-weight: 700; }
+.d-idx-table .d-idx-range { display: block; font-style: normal; font-size: 11px; font-weight: 500; color: var(--muted); }
+.d-idx-table .d-idx-none { color: var(--muted); font-weight: 500; }
+.d-idx-cov {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.d-idx-cov.is-part { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.d-idx-cov.is-none { border-style: dashed; }
+
+.d-idx-trend-label { margin: 12px 0 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.d-idx-trend-label em { font-style: normal; font-weight: 600; }
+.d-idx-chart { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px; align-items: stretch; }
+.d-idx-ylab {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 0 18px;
+  font-size: 10.5px;
+  line-height: 1;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.d-idx-plot { min-width: 0; }
+.d-idx-trend { display: block; width: 100%; height: 148px; }
+.d-idx-trend .d-idx-axis { stroke: var(--line-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.d-idx-trend .d-idx-line { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.d-idx-trend .d-idx-dot { fill: var(--accent); }
+.d-idx-xlab { display: flex; justify-content: space-between; margin-top: 2px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.d-idx-foot { margin-top: 6px; }
+
+@media (max-width: 600px) {
+  /* 좁은 화면에서는 열을 지우지 않고 표만 가로로 민다(.tbl-wrap 안에서 움직인다).
+     열을 지우면 '상승 비율'처럼 읽으려던 값이 사라진다. */
+  .d-idx-table { min-width: 500px; }
+  .d-idx-trend { height: 120px; }
+  .d-idx-chart { grid-template-columns: 42px minmax(0, 1fr); }
+}

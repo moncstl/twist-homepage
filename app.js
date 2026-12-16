@@ -335,6 +335,7 @@
   var lastFocus = null;
   var rows = [], cursor = -1;
 
+  function escAttr(s) { return esc(s); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -707,6 +708,17 @@
   function kv(label, value, sub) {
     return '<div><span>' + esc(label) + '</span><b>' + value + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>';
   }
+  /* 누를 수 있는 kv 타일 — 같은 모양을 유지하면서 기간별 상세(드릴다운)를 연다.
+     div 대신 button 을 쓰는 이유는 키보드(Tab·Enter·Space)로도 열리게 하기 위해서다. */
+  /* 누를 수 있는 kv 타일 중 '다른 화면으로 가는' 것 — 버튼 대신 링크로 두어 새 탭·키보드가 그대로 동작한다. */
+  function kvLink(label, value, sub, href) {
+    return '<a class="d-kv-act" href="' + escAttr(href) + '"><span>' + esc(label) + '</span><b>' + value + '</b>'
+      + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</a>';
+  }
+  function kvAct(label, value, sub, metric) {
+    return '<button type="button" class="d-kv-act" data-idx-drill="' + esc(metric) + '" aria-pressed="false">'
+      + '<span>' + esc(label) + '</span><b>' + value + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</button>';
+  }
   /* v5 P0(2026-11-29): 산출물이 없는 검증 표기를 지우고, 계산기가 실제로 쓰는 손절 기준을 이름으로 적는다.
      basis — 'plan'이면 타점 카드 무효가(신호가 깨지는 가격), 'atr'이면 타점이 없는 종목이라 ATR 손절밴드로 대신 계산. */
   function calcBox(entry, stop, atrPct, atrStop, note, basis, atrRr) {
@@ -1008,18 +1020,20 @@
       + '<div class="d-grid">';
     if (window.RadarChart) h += RadarChart.html('index', d.c);
 
-    h += '<section class="card d-card"><h3>시장 내부 강도 <em>시장 폭</em></h3><div class="d-kv">'
-      + kv('상승 종목', up.toLocaleString('ko-KR'), '')
-      + kv('하락 종목', dn.toLocaleString('ko-KR'), '')
-      + kv('상승 비율', upw.toFixed(1) + '%', '상승÷(상승+하락)')
+    h += '<section class="card d-card" id="sec-breadth"><h3>시장 내부 강도 <em>시장 폭 · 누르면 기간별</em></h3><div class="d-kv">'
+      + kvAct('상승 종목', up.toLocaleString('ko-KR'), '5~240일 추세', 'breadth')
+      + kvAct('하락 종목', dn.toLocaleString('ko-KR'), '5~240일 추세', 'breadth')
+      + kvAct('상승 비율', upw.toFixed(1) + '%', '상승÷(상승+하락)', 'breadth')
       + '</div><div class="int-bar"><i style="width:' + upw.toFixed(1) + '%"></i></div>'
-      + '<p class="d-hint">지수 등락이 커도 상승 종목이 적으면 좁은 상승입니다. 하루 수치보다 3~5일 추세로 읽으세요.</p></section>';
+      + '<p class="d-hint">지수 등락이 커도 상승 종목이 적으면 좁은 상승입니다. 타일을 누르면 5·10·15·30·60·120·240일 시장 폭 추세가 열립니다.</p></section>';
 
-    h += '<section class="card d-card"><h3>투자자별 순매수 <em>당일 확정</em></h3><div class="d-kv">'
-      + kv('외국인', '<span class="' + cls(d.f) + '">' + eok(d.f) + '</span>', '')
-      + kv('기관', '<span class="' + cls(d.i) + '">' + eok(d.i) + '</span>', '')
-      + kv('개인', '<span class="' + cls(d.p) + '">' + eok(d.p) + '</span>', '')
-      + '</div></section>';
+    h += '<section class="card d-card" id="sec-flow"><h3>투자자별 순매수 <em>당일 확정 · 누르면 기간별</em></h3><div class="d-kv">'
+      + kvAct('외국인', '<span class="' + cls(d.f) + '">' + eok(d.f) + '</span>', '5~240일 누적', 'f')
+      + kvAct('기관', '<span class="' + cls(d.i) + '">' + eok(d.i) + '</span>', '5~240일 누적', 'i')
+      + kvAct('개인', '<span class="' + cls(d.p) + '">' + eok(d.p) + '</span>', '5~240일 누적', 'p')
+      + '</div><p class="d-hint">타일을 누르면 5·10·15·30·60·120·240일 누적 순매수 표와 일별 추세가 열립니다.</p></section>';
+
+    h += '<section class="card d-card wide d-idx-drill" data-idx-panel hidden aria-live="polite"></section>';
 
     h += '<section class="card d-card wide"><h3>최근 5거래일 <em>종가 · 폭 · 수급</em></h3>'
       + '<div class="tbl-wrap"><table class="d-tbl"><thead><tr><th>날짜</th><th>종가</th><th>등락</th><th>상승/하락</th><th>외국인</th><th>기관</th></tr></thead><tbody>';
@@ -1043,10 +1057,10 @@
     });
     var ls = DATA.longshort || {};
     var wh = (DATA.whale || {}).net || {};
-    h += '<section class="card d-card wide"><h3>글로벌 릴레이 내 위치 · 거시 연계</h3><div class="d-kv">'
-      + kv('아시아 평균', reg ? '<span class="' + cls(reg.region.avg_pct) + '">' + pct2(reg.region.avg_pct) + '</span>' : '—', reg ? reg.region.state || '' : '')
-      + kv('매크로 롱:숏', (ls.long != null ? ls.long + ' : ' + ls.short : '—'), ls.regime || '')
-      + kv('큰손 순유동성', wh.value != null ? won(wh.value) + 'bn$' : '—', wh.chg4w != null ? '4주 ' + (wh.chg4w > 0 ? '+' : '') + won(wh.chg4w) + 'bn$' : '')
+    h += '<section class="card d-card wide"><h3>글로벌 릴레이 내 위치 · 거시 연계 <em>누르면 해당 화면</em></h3><div class="d-kv">'
+      + kvLink('아시아 평균', reg ? '<span class="' + cls(reg.region.avg_pct) + '">' + pct2(reg.region.avg_pct) + '</span>' : '—', reg ? reg.region.state || '' : '', '#global')
+      + kvLink('매크로 롱:숏', (ls.long != null ? ls.long + ' : ' + ls.short : '—'), ls.regime || '', '#top')
+      + kvLink('큰손 순유동성', wh.value != null ? won(wh.value) + 'bn$' : '—', wh.chg4w != null ? '4주 ' + (wh.chg4w > 0 ? '+' : '') + won(wh.chg4w) + 'bn$' : '', '#whale')
       + '</div><div class="d-chips" style="margin-top:10px">'
       + '<a class="d-chip" href="#global">🌍 글로벌 릴레이</a><a class="d-chip" href="#top">롱·숏 게이지</a>'
       + (function () {
@@ -1067,13 +1081,239 @@
     h += '</div></div>';
     return h;
   }
+  /* 지수 상세 드릴다운 — 상승·하락·상승 비율 / 외국인·기관·개인 타일을 누르면
+     5·10·15·30·60·120·240일 누적과 일별 추세를 연다.
+     자료는 data/index-flow.json 한 파일(시장별 일별 수급·시장 폭)만 읽는다. 파일이 없으면
+     타일은 그대로 두고 이유를 한 줄 적는다(빈 패널을 띄우지 않는다). */
+  var IDX_FLOW = { data: null, req: null };
+  var IDX_LABEL = { breadth: '시장 폭', f: '외국인', i: '기관', p: '개인' };
+  var IDX_ORDER = ['breadth', 'f', 'i', 'p'];
+  function idxFlowLoad(cb) {
+    if (IDX_FLOW.data) return cb(IDX_FLOW.data);
+    if (!IDX_FLOW.req) {
+      IDX_FLOW.req = fetch('data/index-flow.json', { cache: 'no-cache', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('index-flow ' + r.status); return r.json(); })
+        .then(function (v) {
+          if (!v || v.schema !== 'index_flow/v1' || !v.markets) throw new Error('index-flow schema');
+          IDX_FLOW.data = v;
+          return v;
+        })
+        .catch(function (err) {
+          IDX_FLOW.req = null;
+          try { (window.__errs = window.__errs || []).push('data index-flow: ' + err.message); } catch (e) {}
+          return null;
+        });
+    }
+    IDX_FLOW.req.then(cb);
+  }
+  function idxSeries(data, market) {
+    var m = (data.markets || {})[market];
+    return m && Array.isArray(m.series) ? m.series : [];
+  }
+  function idxHas(row, key) {
+    return key === 'breadth' ? (row.up != null && row.down != null) : row[key] != null;
+  }
+  /* 한 기간 창의 값 — 값이 확인된 날만 더하고, 몇 일치인지 함께 돌려준다. */
+  function idxStat(series, key, days) {
+    var have = series.filter(function (r) { return idxHas(r, key); });
+    var win = have.slice(-days);
+    var out = { days: win.length, want: days };
+    if (!win.length) return out;
+    out.from = win[0].d;
+    out.to = win[win.length - 1].d;
+    if (key === 'breadth') {
+      var up = 0, dn = 0;
+      win.forEach(function (r) { up += r.up; dn += r.down; });
+      out.up = up; out.down = dn;
+      out.ratio = (up + dn) ? up / (up + dn) * 100 : null;
+    } else {
+      var sum = 0, pos = 0, neg = 0;
+      win.forEach(function (r) { sum += r[key]; if (r[key] > 0) pos++; else if (r[key] < 0) neg++; });
+      out.sum = sum;
+      out.avg = sum / win.length;
+      out.pos = pos; out.neg = neg;
+    }
+    out.chg = idxCompound(series, out.from, out.to);
+    return out;
+  }
+  function idxCompound(series, from, to) {
+    var p = 1, any = false;
+    series.forEach(function (r) {
+      if (r.chg == null || r.d < from || r.d > to) return;
+      p *= 1 + r.chg / 100;
+      any = true;
+    });
+    return any ? (p - 1) * 100 : null;
+  }
+  function idxCoverage(st) {
+    if (!st.days) return '<span class="d-idx-cov is-none">값 없음</span>';
+    if (st.days < st.want) return '<span class="d-idx-cov is-part" title="요청한 ' + st.want + '일 중 ' + st.days + '일치만 확인됐습니다">' + st.days + '/' + st.want + '일</span>';
+    return '<span class="d-idx-cov">' + st.days + '일</span>';
+  }
+  function idxTrend(series, key) {
+    var pts = series.filter(function (r) { return idxHas(r, key); }).map(function (r) {
+      return key === 'breadth'
+        ? { d: r.d, v: r.up / (r.up + r.down) * 100, raw: r.up + '↑' + r.down + '↓' }
+        : { d: r.d, v: r[key], raw: eok(r[key]) };
+    });
+    if (pts.length < 2) return '<p class="d-hint">일별 추세로 그릴 값이 아직 모자랍니다(확인 ' + pts.length + '일).</p>';
+    var w = 640, h = 148, L = 40, R = 12, T = 12, B = 24;
+    var iw = w - L - R, ih = h - T - B;
+    var vals = pts.map(function (p) { return p.v; });
+    var lo, hi;
+    if (key === 'breadth') { lo = 0; hi = 100; }
+    else {
+      var peak = Math.max.apply(null, vals.map(Math.abs)) || 1;
+      lo = -peak; hi = peak;
+    }
+    var span = (hi - lo) || 1;
+    var x = function (i) { return L + (pts.length < 2 ? iw / 2 : i * iw / (pts.length - 1)); };
+    var y = function (v) { return T + ih * (hi - v) / span; };
+    var zero = y(key === 'breadth' ? 50 : 0);
+    var body = '';
+    if (key === 'breadth') {
+      body = '<path class="d-idx-line" d="' + pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1); }).join(' ') + '"/>';
+      body += '<circle class="d-idx-dot" cx="' + x(pts.length - 1).toFixed(1) + '" cy="' + y(pts[pts.length - 1].v).toFixed(1) + '" r="3"/>';
+    } else {
+      var step = iw / Math.max(1, pts.length);
+      var bw = Math.max(1.4, Math.min(9, step * 0.7));
+      body = pts.map(function (p, i) {
+        var yy = y(p.v), top = Math.min(yy, zero), hh = Math.max(1, Math.abs(yy - zero));
+        return '<rect class="' + cls(p.v) + '" fill="currentColor" x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1)
+          + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '"><title>' + esc(p.d + ' ' + p.raw) + '</title></rect>';
+      }).join('');
+    }
+    var label = key === 'breadth' ? '상승 비율 % · 가운데 50%'
+      : IDX_LABEL[key] + ' 일별 순매수(억원) · 가운데 0';
+    var hiText = key === 'breadth' ? '100' : won(hi);
+    var midText = key === 'breadth' ? '50' : '0';
+    var loText = key === 'breadth' ? '0' : won(lo);
+    var aria = label + ' · ' + pts.length + '일 · ' + pts[0].d + '~' + pts[pts.length - 1].d
+      + ' · 최근 ' + pts[pts.length - 1].raw;
+    /* 눈금 글자는 SVG 밖 HTML 로 둔다 — preserveAspectRatio="none" 로 가로를 늘리면
+       글자까지 늘어나 읽기 어려워지기 때문이다. */
+    return '<p class="d-idx-trend-label">' + esc(label) + ' <em>' + pts.length + '일</em></p>'
+      + '<div class="d-idx-chart">'
+      + '<div class="d-idx-ylab" aria-hidden="true"><span>' + esc(hiText) + '</span><span>' + esc(midText) + '</span><span>' + esc(loText) + '</span></div>'
+      + '<div class="d-idx-plot"><svg class="d-idx-trend" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + esc(aria) + '">'
+      + '<path class="d-idx-axis" d="M0 ' + zero.toFixed(1) + 'H' + w + '"/>' + body + '</svg>'
+      + '<div class="d-idx-xlab" aria-hidden="true"><span>' + esc(pts[0].d.slice(5)) + '</span><span>' + esc(pts[pts.length - 1].d.slice(5)) + '</span></div>'
+      + '</div></div>';
+  }
+  function idxPanelHtml(series, market, key) {
+    var periods = (IDX_FLOW.data.periods || [5, 10, 15, 30, 60, 120, 240]);
+    var name = market === 'KOSDAQ' ? '코스닥' : '코스피';
+    var rows = periods.map(function (n) { return { n: n, st: idxStat(series, key, n) }; });
+    var head, body;
+    if (key === 'breadth') {
+      head = '<th>기간</th><th>확인</th><th>누적 상승</th><th>누적 하락</th><th>상승 비율</th><th>1일 평균(상승/하락)</th><th>기간 지수 등락</th>';
+      body = rows.map(function (r) {
+        var s = r.st;
+        if (!s.days) return '<tr><td>' + r.n + '일</td><td>' + idxCoverage(s) + '</td><td colspan="5" class="d-idx-none">확인된 값이 없습니다</td></tr>';
+        var per = (s.up / s.days).toFixed(0) + ' / ' + (s.down / s.days).toFixed(0);
+        return '<tr><td>' + r.n + '일<em class="d-idx-range">' + esc(s.from.slice(5)) + '~' + esc(s.to.slice(5)) + '</em></td>'
+          + '<td>' + idxCoverage(s) + '</td>'
+          + '<td class="num">' + s.up.toLocaleString('ko-KR') + '</td>'
+          + '<td class="num">' + s.down.toLocaleString('ko-KR') + '</td>'
+          + '<td class="num"><b>' + (s.ratio == null ? '—' : s.ratio.toFixed(1) + '%') + '</b></td>'
+          + '<td class="num">' + per + '</td>'
+          + '<td class="num ' + cls(s.chg) + '">' + (s.chg == null ? '—' : pct2(s.chg)) + '</td></tr>';
+      }).join('');
+    } else {
+      head = '<th>기간</th><th>확인</th><th>누적 순매수</th><th>1일 평균</th><th>순매수/순매도 일수</th><th>기간 지수 등락</th>';
+      body = rows.map(function (r) {
+        var s = r.st;
+        if (!s.days) return '<tr><td>' + r.n + '일</td><td>' + idxCoverage(s) + '</td><td colspan="4" class="d-idx-none">확인된 값이 없습니다</td></tr>';
+        return '<tr><td>' + r.n + '일<em class="d-idx-range">' + esc(s.from.slice(5)) + '~' + esc(s.to.slice(5)) + '</em></td>'
+          + '<td>' + idxCoverage(s) + '</td>'
+          + '<td class="num ' + cls(s.sum) + '"><b>' + eok(s.sum) + '</b></td>'
+          + '<td class="num ' + cls(s.avg) + '">' + eok(s.avg) + '</td>'
+          + '<td class="num">' + s.pos + ' / ' + s.neg + '</td>'
+          + '<td class="num ' + cls(s.chg) + '">' + (s.chg == null ? '—' : pct2(s.chg)) + '</td></tr>';
+      }).join('');
+    }
+    var last = series[series.length - 1] || {};
+    var note = key === 'breadth'
+      ? '상승 비율 = 누적 상승 ÷ (누적 상승 + 누적 하락). 지수 등락이 커도 상승 종목이 적으면 좁은 상승입니다.'
+      : '누적 순매수는 그 기간 순매수(+)·순매도(−)의 합입니다. 값은 억원, 확정 자료 기준입니다.';
+    return '<div class="d-idx-head"><h3>기간별 ' + IDX_LABEL[key] + ' <em>' + name + ' · ' + periods[0] + '~' + periods[periods.length - 1] + '일</em></h3>'
+      + '<button type="button" class="d-idx-close" data-idx-close="1">닫기</button></div>'
+      + '<div class="d-idx-tabs" role="group" aria-label="기간별로 볼 지표">'
+      + IDX_ORDER.map(function (k) {
+        return '<button type="button" data-idx-drill="' + k + '" aria-pressed="' + String(k === key) + '">' + IDX_LABEL[k] + '</button>';
+      }).join('')
+      + '</div>'
+      + '<div class="tbl-wrap"><table class="d-tbl d-idx-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+      + '<p class="d-hint">확인 = 그 기간에 값이 확인된 거래일 수입니다. 모자라면 있는 날만 더하고 모자란 사실을 그대로 적습니다(0으로 채우지 않음). ' + esc(note) + '</p>'
+      + idxTrend(series, key)
+      + '<p class="d-hint d-idx-foot">자료 기준일 ' + esc(last.d || '—')
+      + (key === 'breadth' ? ' · 시장 폭 자료는 최근 ' + series.filter(function (r) { return idxHas(r, 'breadth'); }).length + '일치' : '')
+      + ' · 매매 추천이 아닙니다.</p>';
+  }
+  function idxMarketOf(wrap) {
+    var code = wrap.querySelector('.d-title .code');
+    var text = code ? String(code.textContent || '').trim().toUpperCase() : '';
+    return text === 'KOSDAQ' ? 'KOSDAQ' : 'KOSPI';
+  }
+  function idxPanelShow(wrap, market, key) {
+    var panel = wrap.querySelector('[data-idx-panel]');
+    if (!panel) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-idx-drill]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-idx-drill') === key));
+    });
+    panel.hidden = false;
+    if (!panel.innerHTML) panel.innerHTML = '<h3>기간별 추세</h3><p class="d-hint">자료를 불러오는 중입니다…</p>';
+    idxFlowLoad(function (data) {
+      if (!panel.isConnected) return;
+      if (!data) {
+        panel.innerHTML = '<h3>기간별 추세</h3><p class="d-hint">기간별 수급·시장 폭 자료를 불러오지 못했습니다. 당일 값은 위 타일과 최근 거래일 표에 그대로 남아 있습니다.</p>';
+        return;
+      }
+      var series = idxSeries(data, market);
+      if (!series.length) {
+        panel.innerHTML = '<h3>기간별 추세</h3><p class="d-hint">' + esc(market) + ' 의 일별 수급 자료가 없습니다.</p>';
+        return;
+      }
+      panel.innerHTML = idxPanelHtml(series, market, key);
+      /* 표·추세가 실제로 그려진 뒤에 스크롤한다(자리 표시 높이로 스크롤하면 머리글이 화면 밖으로 간다).
+         모바일에서는 화면 위쪽 머리(상단 띠 + 종목 머리)가 붙어 있어 그 높이만큼 띄운다. */
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          if (!panel.isConnected || panel.hidden) return;
+          var cover = 0;
+          var bar = document.querySelector('.topbar');
+          if (bar) cover = Math.max(cover, bar.getBoundingClientRect().bottom);
+          var head = wrap.querySelector('.d-top');
+          if (head && window.getComputedStyle(head).position === 'sticky') cover = Math.max(cover, head.getBoundingClientRect().bottom);
+          var top = panel.getBoundingClientRect().top + window.pageYOffset - cover - 8;
+          window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        }, 40);
+      });
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    var close = ev.target.closest('[data-idx-close]');
+    if (close) {
+      var box = close.closest('[data-idx-panel]');
+      if (box) {
+        box.hidden = true;
+        box.innerHTML = '';
+        var holder = box.closest('.d-wrap');
+        if (holder) Array.prototype.forEach.call(holder.querySelectorAll('[data-idx-drill]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      }
+      return;
+    }
+    var b = ev.target.closest('[data-idx-drill]');
+    if (!b) return;
+    var panel = b.closest('[data-idx-panel]') || (b.closest('.d-wrap') || document).querySelector('[data-idx-panel]');
+    if (!panel) return;
+    var wrap = panel.closest('.d-wrap') || document;
+    idxPanelShow(wrap, idxMarketOf(wrap), b.getAttribute('data-idx-drill'));
+  });
 
   var _savedScrollY = 0;
 
-  function entityActionHTML(kind,code,label) {
-    var t=window.RadarEntityAction?.action(kind,String(code),label,'');
-    return t ? '<a class="entity-action" href="'+esc(t.href)+'" aria-label="'+esc(t.aria)+'">'+esc(t.text)+'</a>' : '';
-  }
 
   function renderSector(sectorKey) {
     var master=DATA.master||{}, sectors=master.sectors||{}, instruments=master.instruments||{};
@@ -1088,7 +1328,8 @@
       +'<div class="d-title"><h2>'+esc(sectorName)+'</h2><p class="d-sub">공개 종목 마스터의 업종 분류'+(date?' · '+esc(date)+' 기준':' · 기준일 미확인')+'</p></div></div>'
       +'<div class="d-grid"><section class="card d-card wide" data-sector-members><h3>소속 종목 <em>'+members.length+'종목</em></h3><div class="d-chips">';
     h+=members.length ? members.map(function(row){
-      return '<a class="d-chip" href="#detail/stock/'+encodeURIComponent(row[0])+'"><b>'+esc(row[1][0])+'</b><span>'+esc(row[1][1]||'')+' · '+esc(row[0])+'</span></a>'+entityActionHTML('stock',row[0],row[1][0]);
+      /* 칩 자체가 상세로 가는 한 개의 클릭 대상이다 — 바깥에 '상세 보기' 버튼을 따로 붙이지 않는다. */
+      return '<a class="d-chip" href="#detail/stock/'+encodeURIComponent(row[0])+'" aria-label="'+esc(row[1][0])+' 상세 보기"><b>'+esc(row[1][0])+'</b><span>'+esc(row[1][1]||'')+' · '+esc(row[0])+'</span></a>';
     }).join('') : '<p class="d-hint">공개 종목 마스터에서 이 업종에 해당하는 종목을 확인하지 못했습니다.</p>';
     h+='</div></section><section class="card d-card wide"><h3>관련 ETF</h3><div class="d-chips">';
     h+=etfs?.size ? Array.from(etfs.values()).map(function(e){return '<a class="d-chip" href="'+esc(e.href)+'"><b>'+esc(e.name)+'</b></a>';}).join('') : '<p class="d-hint">확인된 ETF 연결이 없습니다.</p>';
@@ -3319,11 +3560,7 @@
     function action(parent,href,text) {
       var a=document.createElement('a'); a.className='obj-action context-action'; a.href=href; a.textContent=text; parent.append(a);
     }
-    $$('#sectors [data-sector]').forEach(function(card){
-      var t=window.RadarEntityAction?.action('sector',card.dataset.sector,card.querySelector('h2,h3,h4')?.textContent,'');
-      if(!t || card.querySelector('.entity-action'))return;
-      var a=document.createElement('a'); a.className='entity-action'; a.href=t.href; a.textContent=t.text; a.setAttribute('aria-label',t.aria); card.append(a);
-    });
+    /* 업종 카드는 제목 링크와 카드 자체 클릭이 이미 상세로 간다 — 바깥 '상세 보기' 버튼은 붙이지 않는다. */
     $$('#main a[href^="#sec-"]').forEach(function(a){
       var id=a.getAttribute('href').slice(1),sector=document.getElementById(id)?.dataset.sector;
       if(sector)a.href='#detail/sector/'+encodeURIComponent(sector);
@@ -3343,6 +3580,66 @@
       items.forEach(function(x){action(nav,x[0],x[1]);});section.prepend(nav);
     });
   }
+  /* 섹터 자금이동 카드의 '대표주'·'대표 ETF' 이름을 해당 상세로 연결한다(2026-12-15).
+     이름→코드 사전은 공개 검색 색인(search_index)과 종목 마스터에서 만든다. 코드를 모르면 글자만 둔다. */
+  (function linkSectorCards() {
+    var byName = new Map();
+    function put(name, kind, code) {
+      if (!name || !code) return;
+      var key = String(name).trim();
+      if (!key || byName.has(key)) return;
+      byName.set(key, { kind: kind, code: String(code) });
+    }
+    (IDX || []).forEach(function (e) {
+      if (!e || !e.n || !e.t) return;
+      var kind = e.m === 'ETF' ? 'etf' : 'stock';
+      if (/^[0-9A-Z]{6}$/i.test(String(e.t))) put(e.n, kind, e.t);
+    });
+    var ins = (DATA.master || {}).instruments || {};
+    Object.keys(ins).forEach(function (code) { if (Array.isArray(ins[code])) put(ins[code][0], 'stock', code); });
+    function link(text, kind, code, label) {
+      var a = document.createElement('a');
+      a.href = '#detail/' + kind + '/' + encodeURIComponent(code);
+      a.textContent = text;
+      a.setAttribute('aria-label', label + ' 상세 보기');
+      return a;
+    }
+    function paint() {
+      document.querySelectorAll('#sectors .flow-card').forEach(function (card) {
+        card.querySelectorAll('.flow-meta b, .flow-etf').forEach(function (el) {
+          if (el.dataset.linked === '1' || el.querySelector('a')) return;
+          var raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!raw || raw === '—') return;
+          var name = raw.replace(/^대표 ETF ·\s*/, '').replace(/\s*[—–-]\s*$/, '').trim();
+          var hit = byName.get(name);
+          if (!hit) return;
+          el.dataset.linked = '1';
+          if (el.classList.contains('flow-etf')) {
+            el.textContent = '대표 ETF · ';
+            el.append(link(name, hit.kind, hit.code, name));
+          } else {
+            el.textContent = '';
+            el.append(link(name, hit.kind, hit.code, name));
+          }
+        });
+      });
+    }
+    paint();
+    document.addEventListener('mr:data', paint);
+    /* 색인·마스터는 이 화면에서 아직 안 받았을 수 있다 — 받은 뒤 한 번 더 칠한다. */
+    if (!byName.size && MR && MR.load) {
+      Promise.all([MR.load('master'), MR.load('search')]).then(function () {
+        (IDX || []).forEach(function (e) {
+          if (!e || !e.n || !e.t || !/^[0-9A-Z]{6}$/i.test(String(e.t))) return;
+          put(e.n, e.m === 'ETF' ? 'etf' : 'stock', e.t);
+        });
+        var ins = (DATA.master || {}).instruments || {};
+        Object.keys(ins).forEach(function (code) { if (Array.isArray(ins[code])) put(ins[code][0], 'stock', code); });
+        paint();
+      });
+    }
+  })();
+
   makeSectionActions();
 
   /* ── 18) P1-2 용어 툴팁 — 정의는 여기 한 곳. 숫자·수치는 넣지 않는다(기간 상수 '20일'·'1·5거래일' 제외) ── */

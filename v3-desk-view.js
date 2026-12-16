@@ -105,8 +105,21 @@ window.V3Desk = class extends window.V3Logic {
       hasPrev: r[2] !== null, prevP: r[2] !== null ? Q(r[2]) : '50', hasAvg: r[3] !== null, avgP: r[3] !== null ? Q(r[3]) : '50',
       p: H.eok(r[2]), a: H.eok(r[3]), dd: Number.isFinite(r[1]) && Number.isFinite(r[2]) ? H.eok(r[1] - r[2]) : '—', dc: r[2] !== null ? col(r[1] - r[2]) : 'var(--i3)' }));
 
+    /* 시각이 없는 일정(날짜만 있는 BOJ·휴장 등)은 시각 비교로 '지난 일정'이 되면 안 된다 — 날짜로 판정한다. */
+    const todayKst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(s.now * 1000));
+    const relOf = e => {
+      if (e.at > s.now) return H.rel(e.at - s.now) + ' 뒤';
+      const day = e.impactDate || e.announcementDate || '';
+      if (e.at === null && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        const gap = Math.round((Date.parse(day + 'T00:00:00+09:00') - Date.parse(todayKst + 'T00:00:00+09:00')) / 86400000);
+        if (gap > 0) return 'D-' + gap + ' · 시각 미확인';
+        if (gap === 0) return '오늘 · 시각 미확인';
+        return '지난 일정';
+      }
+      return '지난 일정';
+    };
     const evs = D.events.map(e => { const added = !!s.added[e.id], k = e.cons, next = e.id === nx.id && e.at > s.now;
-      const out = { d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cdTxt : e.at > s.now ? H.rel(e.at - s.now) + ' 뒤' : '지난 일정', rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)',
+      const out = { d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cdTxt : relOf(e), rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)',
         next, bg0: next ? 'var(--pn2)' : 'transparent', added, hasCons: !!k, hasMid: !!(k && k[2] !== null), cl: '0', cw: '0', cc: '0', hasNote: !!e.note, note: e.note || '',
         bg: added ? 'var(--sel)' : 'transparent', fg: added ? 'var(--onsel)' : 'var(--ink)', bd: added ? 'var(--sel)' : 'var(--ln2)', icon: added ? IC.check : IC.plus, aria: added ? e.name + ' 내 일정에서 빼기' : e.name + ' 내 일정에 담기',
         toggle: () => { this.setState(x => ({ added: Object.assign({}, x.added, { [e.id]: !x.added[e.id] }) })); this.say(added ? '내 일정에서 뺌 · ' + e.name : '내 일정에 담음 · ' + e.name); } };
@@ -135,9 +148,12 @@ window.V3Desk = class extends window.V3Logic {
     /* 순환매 2단계(확정·관찰)는 site-shared.js 의 한 기준(SiteSignal.sectorTier)을 쓴다. */
     const secTiers = inflow && window.SiteSignal ? window.SiteSignal.sectorTiers(D.sectors) : null;
     const secRows = (inflow ? D.sectors : D.intraday).map(r => { const hot = !!r.hot, vs = inflow ? Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null : 0;
-      const entity=this.entity('sector',r.id,r.name);
+      /* 장중 급등 목록에는 업종 id 가 없어 이름으로 유입 목록의 id 를 찾는다(없으면 업종 화면으로). */
+      const sid = r.id || (D.sectors || []).find(x => x && x.name === r.name)?.id;
+      const entity=this.entity('sector',sid,r.name);
       const tier = inflow && window.SiteSignal ? window.SiteSignal.sectorTier(r) : null;
-      return { name: entity?.label||r.name, entity, noSectorHref: !entity, sectorHref: entity?.href, sub: r.lead ? '대장 ' + r.lead + ' ' + pc(r.lc) + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: inflow ? pp(vs) : '—', vsCol: inflow ? col(vs) : 'var(--i3)',
+      const vsCalc = Number.isFinite(vs) ? vs : (Number.isFinite(r.pct) && Number.isFinite(D.sectorBenchmark) ? r.pct - D.sectorBenchmark : null);
+      return { name: entity?.label||r.name, entity, noSectorHref: !entity, sectorHref: entity?.href || '#view/market/sectors', sub: r.lead ? '대장 ' + r.lead + (Number.isFinite(r.lc) ? ' ' + pc(r.lc) : '') + ' · 거래대금 ' + r.amt : '거래대금 동반 약함', pctT: pc(r.pct), vsT: vsCalc == null ? '—' : pp(vsCalc), vsCol: vsCalc == null ? 'var(--i3)' : col(vsCalc),
         xW: (Math.min(r.x, XM) / XM * 100).toFixed(1), xC: hot ? 'var(--wnf)' : 'var(--ink)', baseP: (1 / XM * 100).toFixed(1), xT: '×' + fixed(r.x, 2), brT: Number.isFinite(r.br) ? r.br + '%' : '—', st: r.st,
         tier: tier ? tier.label : '', tierWhy: tier ? tier.why : '', tierBg: tier ? tier.bg : 'transparent', tierFg: tier ? tier.fg : 'var(--i2)', tierBd: tier ? tier.bd : 'transparent',
         aIcon: hot ? IC.warn : inflow ? IC.inflow : IC.flat, aBg: hot ? 'var(--wnb)' : 'var(--nb)', aFg: hot ? 'var(--wn)' : 'var(--ink)', aCol: hot ? 'var(--wn)' : 'var(--ink)' }; });
