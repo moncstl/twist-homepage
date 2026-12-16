@@ -70,12 +70,18 @@ window.V3Mobile = class extends window.V3Logic {
     const fixed = (v,d) => Number.isFinite(v) ? v.toFixed(d) : '—';
     const F = D.flow[st.flowMk], Q = v => Math.max(0, Math.min(100, 50 + v / F.max * 50)).toFixed(1);
     const evs = D.events.map(e => { const added = !!st.added[e.id], k = e.cons, next = e.id === nx.id && e.at > now;
-      const out = { d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cd + ' 남음' : e.at > now ? H.rel(e.at - now) + ' 뒤' : '지난 일정', rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)', next, bg0: next ? 'var(--pn2)' : 'transparent',
+      const timestamp = e.announced || (e.impactDate + 'T' + (e.t || ''));
+      const out = { eventDay: e.announcementDate, detailHref: 'market-detail.html#event/' + encodeURIComponent(timestamp) + '/' + encodeURIComponent(e.name), d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cd + ' 남음' : e.at > now ? H.rel(e.at - now) + ' 뒤' : '지난 일정', rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)', next, bg0: next ? 'var(--pn2)' : 'transparent',
         added, hasCons: !!k, hasMid: !!(k && k[2] !== null), cl: '0', cw: '0', cc: '0', hasNote: !!e.note, note: e.note || '',
         bg: added ? 'var(--sel)' : 'transparent', fg: added ? 'var(--onsel)' : 'var(--ink)', bd: added ? 'var(--sel)' : 'var(--ln2)', icon: added ? IC.check : IC.plus, aria: added ? e.name + ' 내 일정에서 빼기' : e.name + ' 내 일정에 담기',
         toggle: () => { set(x => ({ added: Object.assign({}, x.added, { [e.id]: !x.added[e.id] }) })); this.say(i, added ? '내 일정에서 뺌' : '내 일정에 담음 · ' + e.name); } };
       if (k) { const w = k[4] - k[3]; out.cl = ((k[0] - k[3]) / w * 100).toFixed(1); out.cw = ((k[1] - k[0]) / w * 100).toFixed(1); out.cc = k[2] !== null ? ((k[2] - k[3]) / w * 100).toFixed(1) : '0'; }
       return out; });
+    const eventDays = Array.from(new Set(evs.map(e => e.eventDay).filter(Boolean))).sort().map(day => ({
+      day, items: evs.filter(e => e.eventDay === day)
+    }));
+    const eventCalendar = st.eventCalendar === true;
+    const setEventCalendar = (eventCalendar) => set({ eventCalendar });
 
     const sorters = { score: (a, b) => b.score - a.score, now: (a, b) => b.now - a.now, up: (a, b) => b.up - a.up, chg: (a, b) => b.chg - a.chg };
     const rows = D.picks.slice().sort(sorters[st.sortKey]).map(p => {
@@ -124,7 +130,7 @@ window.V3Mobile = class extends window.V3Logic {
       selD: (S.dates?.[sel] || D.dates[sel] || '') + ' (' + (D.dows[sel] || '') + ')' + (sel === n - 1 && S.status ? ' · ' + S.status : ' · 종가'), selClose: fmt(c[sel], 2), selChg: pc(S.chg[sel]), selCol: col(S.chg[sel]),
       selVsLow: sel === li ? '저점' : pc((c[sel] / lo - 1) * 100, 1), selHasV: isK, selMk: D.tones[vS[0]], selV: vS[1] + (D.scen[sel] ? ' · ' + D.scen[sel] : ''),
       ixCmp: S.cmp.map(r => ({ k: r[0], b: r[1], d: pc(r[2], r[3]), col: col(r[2]) })),
-      evs, stories: D.stories.map((r, k) => { const open = st.story === String(k); return { kind: r.kind, title: r.title, chip: r.chip, icon: IC[r.icon] || IC.sector, open, chev: open ? 'rotate(180deg)' : 'rotate(0deg)',
+      evs, eventDays, eventCalendar, eventListMode: !eventCalendar, showEventsList: () => setEventCalendar(false), showEventsCalendar: () => setEventCalendar(true), stories: D.stories.map((r, k) => { const open = st.story === String(k); return { kind: r.kind, title: r.title, chip: r.chip, icon: IC[r.icon] || IC.sector, open, chev: open ? 'rotate(180deg)' : 'rotate(0deg)',
         toggle: () => set(x => ({ story: x.story === String(k) ? '' : String(k) })),
         nodes: r.nodes.map(nd => ({ k: nd[0], txt: nd[1], tag: nd[2] === 'i' ? '추론' : '관측', bs: nd[2] === 'i' ? 'dashed' : 'solid', bc: nd[2] === 'i' ? 'var(--wnf)' : 'var(--ln2)', tc: nd[2] === 'i' ? 'var(--wn)' : 'var(--i3)' })) }; }),
       gauge, drivers: D.drivers.map(r => ({ n: r[0], imp: r[1], a: r[2], e: r[3], d: r[4] })),

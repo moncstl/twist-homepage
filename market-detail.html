@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- v6 W2(2026-11-30): 웹폰트(394KB·15요청)를 걷어내고 시스템 한글 글꼴을 쓴다(iOS·macOS 'Apple SD Gothic Neo', Windows '맑은 고딕') -->
-<link rel="stylesheet" href="styles.css?v=filing-link-20261214">
+<link rel="stylesheet" href="styles.css?v=issue158-1">
 <link rel="stylesheet" href="market-context.css?v=20261207-market-context">
 <link rel="stylesheet" href="v3-desk.css?v=2">
 <link rel="stylesheet" href="v3-mobile.css?v=1">
@@ -34,11 +34,13 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <link rel="stylesheet" href="site-development-notice.css?v=3">
 <script src="site-development-notice.js?v=3" defer></script>
 <style>.sec-help{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border:1px solid var(--line);border-radius:50%;font-size:12px;font-weight:700;line-height:1;color:var(--muted);text-decoration:none;vertical-align:middle}.sec-help:hover,.sec-help:focus{color:var(--text);border-color:var(--accent);outline-offset:2px}</style>
-<script src="section-help.js?v=20261210d" defer></script>
+<script src="section-help.js?v=issue158-nav-1" defer></script>
 <style>.install-btn{white-space:nowrap}.install-sheet{max-width:32rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);padding:20px}.install-sheet h2{font-size:1.05rem;margin:0 0 8px}.install-sheet p{margin:0 0 14px;line-height:1.6;font-size:.92rem}</style>
 <script src="install-prompt.js" defer></script>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
+<link rel="stylesheet" href="ui-158-entity-links.css?v=1">
+<script defer src="ui-158-entity-links.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -77,9 +79,9 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       <span>시장 레이더 메뉴</span><button type="button" id="sideClose" class="side-close" aria-label="메뉴 닫기">닫기</button>
       <button class="side-collapse" id="sideCollapse" type="button" aria-label="메뉴 접기" title="메뉴 접기">«</button>
     </div>
-    <nav class="side-nav" aria-label="상위 메뉴와 하위 메뉴"><ul class="tree"><li class="tree-branch" data-branch="home"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-home" aria-expanded="false"><span class="tree-number">01</span><span class="tree-parent-text"><strong>홈</strong><small>시장 한눈에</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-home" hidden><li><a class="tree-leaf" data-leaf="home" href="index.html">오늘 상황판</a></li></ul></li><li class="tree-branch" data-branch="market"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-market" aria-expanded="false"><span class="tree-number">02</span><span class="tree-parent-text"><strong>시장</strong><small>지수·일정·업종</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-market" hidden><li><a class="tree-leaf" data-leaf="market/global" href="#view/market/global">글로벌 릴레이·유동성</a></li><li><a class="tree-leaf" data-leaf="market/calendar" href="#view/market/calendar">경제 일정(2주)</a></li><li><a class="tree-leaf" data-leaf="market/sectors" href="#view/market/sectors">업종 자금이동</a></li><li><a class="tree-leaf" href="heatmap.html">업종 히트맵</a></li><li><a class="tree-leaf" data-leaf="market/sources" href="#view/market/sources">공시·공식 뉴스</a></li></ul></li><li class="tree-branch" data-branch="explore"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-explore" aria-expanded="false"><span class="tree-number">03</span><span class="tree-parent-text"><strong>종목 탐색</strong><small>종목·수급·ETF·테마</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-explore" hidden><li><a class="tree-leaf" data-leaf="explore/picks" href="#view/explore/picks">관찰 구간 TOP 5</a></li><li><a class="tree-leaf" href="relations.html">기업 관계도(수주·공시)</a></li><li><a class="tree-leaf" data-leaf="explore/flow" href="#view/explore/flow">수급·공매도</a></li><li><a class="tree-leaf" data-leaf="explore/etf" href="#view/explore/etf">ETF 2안</a></li><li><a class="tree-leaf" data-leaf="explore/themes" href="#view/explore/themes">테마 레이더</a></li><li><a class="tree-leaf" data-leaf="explore/etf-lab" href="#view/explore/etf-lab">ETF 일일 원장</a></li></ul></li><li class="tree-branch" data-branch="research"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-research" aria-expanded="false"><span class="tree-number">04</span><span class="tree-parent-text"><strong>리서치</strong><small>우리 리포트·시황</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-research" hidden><li><a class="tree-leaf" data-leaf="research/reports" href="reports/index.html">우리 리포트</a></li><li><a class="tree-leaf" data-leaf="research/briefing" href="market-briefing.html">시황 브리핑</a></li><li><a class="tree-leaf" data-leaf="research/glossary" href="glossary/index.html">그림 용어집</a></li></ul></li><li class="tree-branch" data-branch="verify"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-verify" aria-expanded="false"><span class="tree-number">05</span><span class="tree-parent-text"><strong>검증</strong><small>성과·방법·기록</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-verify" hidden><li><a class="tree-leaf" data-leaf="verify/scorecard" href="#view/verify/scorecard">전략 성적표</a></li><li><a class="tree-leaf" data-leaf="verify/content" href="#view/verify/content">영상 허브</a></li><li><a class="tree-leaf" data-leaf="verify/guide" href="#view/verify/guide">보는 법·방법론</a></li><li><a class="tree-leaf" data-leaf="verify/combo" href="#view/verify/combo">연결 데이터 예시</a></li><li><a class="tree-leaf" data-leaf="verify/battle" href="#view/verify/battle">큰손 13F 보유</a></li><li><a class="tree-leaf" data-leaf="verify/league" href="#view/verify/league">개인 예측 기록</a></li></ul></li><li class="tree-branch" data-branch="my"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-my" aria-expanded="false"><span class="tree-number">06</span><span class="tree-parent-text"><strong>내 보드</strong><small>관심종목·투자계획</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-my" hidden><li><a class="tree-leaf" data-leaf="my/watch" href="#view/my/watch">관심종목·계획</a></li></ul></li></ul></nav>
+    <nav class="side-nav" aria-label="상위 메뉴와 하위 메뉴"><ul class="tree"><li class="tree-branch" data-branch="home"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-home" aria-expanded="false"><span class="tree-number">01</span><span class="tree-parent-text"><strong>홈</strong><small>시장 한눈에</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-home" hidden><li><a class="tree-leaf" data-leaf="home" href="index.html">오늘 상황판</a></li></ul></li><li class="tree-branch" data-branch="market"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-market" aria-expanded="false"><span class="tree-number">02</span><span class="tree-parent-text"><strong>시장</strong><small>지수·일정·업종</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-market" hidden><li><a class="tree-leaf" data-leaf="market/global" href="#view/market/global">글로벌 릴레이·유동성</a></li><li><a class="tree-leaf" data-leaf="market/calendar" href="#view/market/calendar">경제 일정(2주)</a></li><li><a class="tree-leaf" data-leaf="market/sectors" href="#view/market/sectors">업종 자금이동</a></li><li><a class="tree-leaf" href="heatmap.html">업종 히트맵</a></li><li><a class="tree-leaf" data-leaf="market/sources" href="#view/market/sources">공시·공식 뉴스</a></li></ul></li><li class="tree-branch" data-branch="explore"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-explore" aria-expanded="false"><span class="tree-number">03</span><span class="tree-parent-text"><strong>종목 탐색</strong><small>종목·수급·ETF·테마</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-explore" hidden><li><a class="tree-leaf" data-leaf="explore/picks" href="#view/explore/picks">관찰 구간 TOP 5</a></li><li><a class="tree-leaf" href="relations.html">기업 관계도(수주·공시)</a></li><li><a class="tree-leaf" data-leaf="explore/flow" href="#view/explore/flow">수급·공매도</a></li><li><a class="tree-leaf" data-leaf="explore/etf" href="#view/explore/etf">ETF 2안</a></li><li><a class="tree-leaf" data-leaf="explore/themes" href="#view/explore/themes">테마 레이더</a></li><li><a class="tree-leaf" data-leaf="explore/etf-lab" href="#view/explore/etf-lab">ETF 일일 원장</a></li></ul></li><li class="tree-branch" data-branch="research"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-research" aria-expanded="false"><span class="tree-number">04</span><span class="tree-parent-text"><strong>리서치</strong><small>우리 리포트·시황</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-research" hidden><li><a class="tree-leaf" data-leaf="research/reports" href="reports/index.html">우리 리포트</a></li><li><a class="tree-leaf" data-leaf="research/briefing" href="market-briefing.html">시황 브리핑</a></li><li><a class="tree-leaf" data-leaf="research/glossary" href="glossary/index.html">그림 용어집</a></li><li><a class="tree-leaf" href="orbit.html">돈의 궤도</a></li></ul></li><li class="tree-branch" data-branch="verify"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-verify" aria-expanded="false"><span class="tree-number">05</span><span class="tree-parent-text"><strong>검증</strong><small>성과·방법·기록</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-verify" hidden><li><a class="tree-leaf" data-leaf="verify/scorecard" href="#view/verify/scorecard">전략 성적표</a></li><li><a class="tree-leaf" data-leaf="verify/content" href="#view/verify/content">영상 허브</a></li><li><a class="tree-leaf" data-leaf="verify/guide" href="#view/verify/guide">보는 법·방법론</a></li><li><a class="tree-leaf" data-leaf="verify/combo" href="#view/verify/combo">연결 데이터 예시</a></li><li><a class="tree-leaf" data-leaf="verify/battle" href="#view/verify/battle">큰손 13F 보유</a></li><li><a class="tree-leaf" data-leaf="verify/league" href="#view/verify/league">개인 예측 기록</a></li></ul></li><li class="tree-branch" data-branch="my"><div class="tree-row"><button class="tree-toggle" type="button" aria-controls="tnav-my" aria-expanded="false"><span class="tree-number">06</span><span class="tree-parent-text"><strong>내 보드</strong><small>관심종목·투자계획</small></span><span class="tree-chevron" aria-hidden="true"></span></button></div><ul class="tree-sub" id="tnav-my" hidden><li><a class="tree-leaf" data-leaf="my/watch" href="#view/my/watch">관심종목·계획</a></li></ul></li></ul></nav>
     <div class="side-foot">
-      <button class="side-btn install-btn" type="button" data-install data-install-slot><span data-install-label>앱으로 설치</span></button>
+      <button class="side-btn install-btn" type="button" data-install data-install-slot><span aria-hidden="true">↓</span> <span data-install-label>앱으로 설치</span></button>
       <button class="side-btn" id="helpBtn2" type="button">? 도움말 센터</button>
       <button class="side-btn" id="settingsBtn" type="button">⚙ 표시 설정</button>
       <p class="side-note">공개 시장 데이터</p>
@@ -184,7 +186,7 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       <div class="l2-body">
     <div class="hero-grid">
       <div class="hero-main">
-        <div class="ds-strip" role="group" aria-label="지표별 데이터 기준 시각"><button class="ds-toggle" type="button" aria-expanded="false" aria-controls="dsList">기준 12/11 15:30 마감 <span class="ds-i" aria-hidden="true">ⓘ</span><span class="sr-only">지표별 기준 시각 펼치기</span></button><div class="ds-list" id="dsList"><span class="ds-item"><i class="ds-dot st-closed"></i>코스피 <b>2026-12-11 15:30 마감</b></span><span class="ds-item"><i class="ds-dot st-closed"></i>코스닥 <b>2026-12-11 15:30 마감</b></span><span class="ds-item"><i class="ds-dot st-conf"></i>나스닥100 선물 <b>2026-12-02 종가</b></span><span class="ds-item"><i class="ds-dot st-conf"></i>VIX 변동성 <b>2026-12-02 종가</b></span><p>지수는 국내 정규장, 선물·해외 지수는 각 시장의 마지막 체결 기준입니다. 선물은 24시간 거래되어 영역별 기준 시각이 다를 수 있습니다.</p></div></div>
+        <div class="ds-strip" role="group" aria-label="지표별 데이터 기준 시각"><button class="ds-toggle" type="button" aria-expanded="false" aria-controls="dsList">기준 12/11 15:30 마감 <span class="ds-i" aria-hidden="true">ⓘ</span><span class="sr-only">지표별 기준 시각 펼치기</span></button><div class="ds-list" id="dsList"><span class="ds-item"><i class="ds-dot st-closed"></i>코스피 <b>2026-12-11 15:30 마감</b></span><span class="ds-item"><i class="ds-dot st-closed"></i>코스닥 <b>2026-12-11 15:30 마감</b></span><span class="ds-item"><i class="ds-dot st-conf"></i>나스닥100 선물 <b data-macro-date="NQ">2026-12-02 종가</b></span><span class="ds-item"><i class="ds-dot st-conf"></i>VIX 변동성 <b data-macro-date="VIX">2026-12-02 종가</b></span><p>지수는 국내 정규장, 선물·해외 지수는 각 시장의 마지막 체결 기준입니다. 선물은 24시간 거래되어 영역별 기준 시각이 다를 수 있습니다.</p></div></div>
         <p class="lead">코스피는 5,064.32로 −5.36% 마감 · 코스닥은 707.88(−3.53%). 매크로 방향 점수는 롱 50 : 숏 50에서 롱 58 : 숏 42로 재편됐고, 국면은 &#x27;롱 우위(약)&#x27;입니다.</p>
         <div class="stat-grid v3-market-grid"><article class="stat">
       <div class="stat-top"><span class="stat-label"><a class="row-link" href="#detail/index/KOSPI" data-entity="index:KOSPI">코스피 →</a><span class="stat-state st-closed">마감</span></span>
@@ -200,14 +202,14 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <span class="chg down">−3.53%</span></div>
       <div class="stat-foot">2026-12-11 15:30 마감 · 정규장 종가</div>
       <svg class="spark down" viewBox="0 0 128 40" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="M3.0,40.0 L3.0,35.8 L14.1,16.6 L25.2,16.6 L36.3,20.0 L47.4,19.7 L58.5,3.0 L69.5,34.1 L80.6,37.0 L91.7,21.5 L102.8,24.9 L113.9,18.6 L125.0,36.6 L125.0,40.0 Z"/><polyline class="spark-line" points="3.0,35.8 14.1,16.6 25.2,16.6 36.3,20.0 47.4,19.7 58.5,3.0 69.5,34.1 80.6,37.0 91.7,21.5 102.8,24.9 113.9,18.6 125.0,36.6"/></svg>
-    </article><article class="stat">
+    </article><article class="stat" data-macro-card="NQ">
       <div class="stat-top"><span class="stat-label"><a class="row-link" href="#metric/NQ">나스닥100 선물 →</a><span class="stat-state st-conf">확정</span></span>
         <span class="stat-src">확정치</span></div>
       <div class="stat-value">27,415.0
         <span class="chg down">−0.54%</span></div>
       <div class="stat-foot">2026-12-02 종가 · 마지막 확정치</div>
       
-    </article><article class="stat">
+    </article><article class="stat" data-macro-card="VIX">
       <div class="stat-top"><span class="stat-label"><a class="row-link" href="#metric/VIX">VIX 변동성 →</a><span class="stat-state st-conf">확정</span></span>
         <span class="stat-src">확정 종가</span></div>
       <div class="stat-value">18.38
@@ -366,24 +368,31 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
     <div class="card sc-table">
       <div class="card-head"><h3>전략별 성적 — 방향 vs 가상 체결</h3>
         <span class="asof">합산 없음 · 표본·기간 함께</span></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr>
-        <th>전략</th><th>채점</th><th>예측 적중(방향)</th><th>가상 체결(경로)</th>
-        <th>EV<button type="button" class="gl-q" data-gloss="ev" aria-label="EV(기대값) 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th>코스피 대비 초과<button type="button" class="gl-q" data-gloss="alpha" aria-label="α(초과수익률) 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th>MDD<button type="button" class="gl-q" data-gloss="mdd" aria-label="MDD 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th title="이긴 건 평균 수익 ÷ 진 건 평균 손실">평균 손익비</th><th class="mob-hide">채점 기준</th>
-      </tr></thead><tbody><tr><td class="nm">코스피100 선점 · T+1<em>2026-11-25 ~ 2026-11-26</em></td><td class="num">10/30</td><td class="num"><b>8/10건</b><em>표본 적음 · 80%</em></td><td class="num"><b>7/10건</b><em>표본 적음 · 70%</em></td><td class="num up">+0.68%</td><td class="num down">−1.63%<em>α</em></td><td class="num" data-bind="mdd-kospi100">−1.84%</td><td class="num">1.02</td><td class="sig">종가 기준 원 채점 + 경로(브래킷) 보정</td></tr><tr><td class="nm">수급 역행 · T+1<em>2026-11-13 ~ 2026-11-26</em></td><td class="num">80/116</td><td class="num"><b>47.5%</b><em>38/80건</em></td><td class="num"><b>47.5%</b><em>38/80건</em></td><td class="num up">+0.10%</td><td class="num up">+0.76%<em>α</em></td><td class="num">−40.96%</td><td class="num">1.18</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm">수급 역행 · T+3<em>2026-11-13 ~ 2026-11-24</em></td><td class="num">64/116</td><td class="num"><b>45.3%</b><em>29/64건</em></td><td class="num"><b>45.3%</b><em>29/64건</em></td><td class="num up">+0.02%</td><td class="num up">+3.96%<em>α</em></td><td class="num">−22.73%</td><td class="num">1.22</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm">수급 역행 · T+5<em>2026-11-13 ~ 2026-11-20</em></td><td class="num">48/116</td><td class="num"><b>43.8%</b><em>21/48건</em></td><td class="num"><b>43.8%</b><em>21/48건</em></td><td class="num down">−1.59%</td><td class="num up">+5.90%<em>α</em></td><td class="num">−57.83%</td><td class="num">0.66</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm">장중 트리거 · 장중<em>2026-11-25 ~ 2026-11-25</em></td><td class="num">1/4</td><td class="num"><b>0/1건</b><em>표본 적음 · 0%</em></td><td class="num"><b>0/1건</b><em>표본 적음 · 0%</em></td><td class="num down">−1.55%</td><td class="num up">+4.61%<em>α</em></td><td class="num">−1.55%</td><td class="num">—</td><td class="sig">트리거 체결→종가 청산(1분봉 채점 기반)</td></tr></tbody></table></div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="성적표 가로 스크롤"><table class="tbl"><thead><tr>
+        <th>전략</th><th>채점<button type="button" class="gl-q" data-gloss="grade" aria-label="채점 도움말" aria-expanded="false" aria-controls="glTip">?</button></th><th>예측 적중(방향)<button type="button" class="gl-q" data-gloss="prediction" aria-label="예측 적중(방향) 도움말" aria-expanded="false" aria-controls="glTip">?</button></th><th>가상 체결(경로)<button type="button" class="gl-q" data-gloss="execution" aria-label="가상 체결(경로) 도움말" aria-expanded="false" aria-controls="glTip">?</button></th>
+        <th>EV<button type="button" class="gl-q" data-gloss="ev" aria-label="EV(기대값) 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th>코스피 대비 초과<button type="button" class="gl-q" data-gloss="alpha" aria-label="α(초과수익률) 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th>MDD<button type="button" class="gl-q" data-gloss="mdd" aria-label="MDD 뜻 보기" aria-expanded="false" aria-controls="glTip">?</button></th><th title="이긴 건 평균 수익 ÷ 진 건 평균 손실">평균 손익비<button type="button" class="gl-q" data-gloss="realized-rr" aria-label="평균 손익비 도움말" aria-expanded="false" aria-controls="glTip">?</button></th><th>채점 기준<button type="button" class="gl-q" data-gloss="grading-criteria" aria-label="채점 기준 도움말" aria-expanded="false" aria-controls="glTip">?</button></th>
+      </tr></thead><tbody><tr><td class="nm"><a class="row-link" href="#score-k100">코스피100 선점 · T+1</a><em>2026-11-25 ~ 2026-11-26</em></td><td class="num">10/30</td><td class="num"><b>8/10건</b><em>표본 적음 · 80%</em></td><td class="num"><b>7/10건</b><em>표본 적음 · 70%</em></td><td class="num up">+0.68%</td><td class="num down">−1.63%<em>α</em></td><td class="num" data-bind="mdd-kospi100">−1.84%</td><td class="num">1.02</td><td class="sig">종가 기준 원 채점 + 경로(브래킷) 보정</td></tr><tr><td class="nm"><a class="row-link" href="#score-flow-1">수급 역행 · T+1</a><em>2026-11-13 ~ 2026-11-26</em></td><td class="num">80/116</td><td class="num"><b>47.5%</b><em>38/80건</em></td><td class="num"><b>47.5%</b><em>38/80건</em></td><td class="num up">+0.10%</td><td class="num up">+0.76%<em>α</em></td><td class="num">−40.96%</td><td class="num">1.18</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm"><a class="row-link" href="#score-flow-3">수급 역행 · T+3</a><em>2026-11-13 ~ 2026-11-24</em></td><td class="num">64/116</td><td class="num"><b>45.3%</b><em>29/64건</em></td><td class="num"><b>45.3%</b><em>29/64건</em></td><td class="num up">+0.02%</td><td class="num up">+3.96%<em>α</em></td><td class="num">−22.73%</td><td class="num">1.22</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm"><a class="row-link" href="#score-flow-5">수급 역행 · T+5</a><em>2026-11-13 ~ 2026-11-20</em></td><td class="num">48/116</td><td class="num"><b>43.8%</b><em>21/48건</em></td><td class="num"><b>43.8%</b><em>21/48건</em></td><td class="num down">−1.59%</td><td class="num up">+5.90%<em>α</em></td><td class="num">−57.83%</td><td class="num">0.66</td><td class="sig">방향보정(OUTFLOW는 하락이 적중)</td></tr><tr><td class="nm"><a class="row-link" href="#score-trigger">장중 트리거 · 장중</a><em>2026-11-25 ~ 2026-11-25</em></td><td class="num">1/4</td><td class="num"><b>0/1건</b><em>표본 적음 · 0%</em></td><td class="num"><b>0/1건</b><em>표본 적음 · 0%</em></td><td class="num down">−1.55%</td><td class="num up">+4.61%<em>α</em></td><td class="num">−1.55%</td><td class="num">—</td><td class="sig">트리거 체결→종가 청산(1분봉 채점 기반)</td></tr></tbody></table></div>
       <p class="mini-note">코스피100은 종가 기준 원 채점과 경로 보정 채점을 함께 적었습니다(원 채점 80%는 손절 터치 1건을 적중으로 세던 값).
         수급 역행은 유입=상승·유출=하락을 적중으로 채점하고, 지수가 급락한 구간이 섞여 있어 코스피 대비 초과수익률(α)을 함께 봅니다.</p>
     </div>
 
     <div class="sc-details">
-      <div class="card sc-detail wide">
+      <div class="card sc-detail wide" id="score-k100" tabindex="-1">
         <div class="card-head"><h3>코스피100 선점 — 개별 채점(경로 기준)</h3>
           <span class="asof">최근 10건 · 손절 터치 = 가상 손실</span></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr>
-          <th class="mob-hide">추천일</th><th>종목</th><th>기준가</th><th>익일 종가</th><th>종가 수익</th><th>가상 체결</th><th>판정</th>
-        </tr></thead><tbody><tr><td class="mob-hide">11/26(목)</td><td class="nm">HMM<em>011200</em></td><td class="num">22,200</td><td class="num">22,300</td><td class="num up">+0.45%</td><td class="num up"><b>+0.45%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="mob-hide">11/26(목)</td><td class="nm">하이브<em>352820</em></td><td class="num">187,500</td><td class="num">188,300</td><td class="num up">+0.43%</td><td class="num up"><b>+0.43%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="mob-hide">11/26(목)</td><td class="nm">미래에셋증권<em>006800</em></td><td class="num">20,100</td><td class="num">23,250</td><td class="num up">+15.67%</td><td class="num up"><b>+3.48%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="mob-hide">11/26(목)</td><td class="nm">삼양식품<em>003230</em></td><td class="num">1,321,000</td><td class="num">1,299,000</td><td class="num down">−1.67%</td><td class="num down"><b>−1.74%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr><tr><td class="mob-hide">11/26(목)</td><td class="nm">HD한국조선해양<em>009540</em></td><td class="num">225,000</td><td class="num">230,500</td><td class="num up">+2.44%</td><td class="num up"><b>+2.67%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="mob-hide">11/25(수)</td><td class="nm">HMM<em>011200</em></td><td class="num">22,050</td><td class="num">22,150</td><td class="num up">+0.45%</td><td class="num up"><b>+0.45%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="mob-hide">11/25(수)</td><td class="nm">NAVER<em>035420</em></td><td class="num">158,800</td><td class="num">160,400</td><td class="num up">+1.01%</td><td class="num up"><b>+1.01%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="mob-hide">11/25(수)</td><td class="nm">LG생활건강<em>051900</em></td><td class="num">259,000</td><td class="num">252,000</td><td class="num down">−2.70%</td><td class="num down"><b>−1.35%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr><tr><td class="mob-hide">11/25(수)</td><td class="nm">미래에셋증권<em>006800</em></td><td class="num">18,600</td><td class="num">20,300</td><td class="num up">+9.14%</td><td class="num up"><b>+3.28%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="mob-hide">11/25(수)</td><td class="nm">삼양식품<em>003230</em></td><td class="num">1,304,000</td><td class="num">1,316,000</td><td class="num up">+0.92%</td><td class="num down"><b>−1.84%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr></tbody></table></div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="성적표 가로 스크롤"><table class="tbl"><thead><tr>
+          <th>추천일</th><th>종목</th><th>기준가</th><th>익일 종가</th><th>종가 수익</th><th>가상 체결</th><th>판정</th>
+        </tr></thead><tbody><tr><td class="score-date">11/26(목)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/011200">HMM</a><em>011200</em></td><td class="num">22,200</td><td class="num">22,300</td><td class="num up">+0.45%</td><td class="num up"><b>+0.45%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="score-date">11/26(목)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/352820">하이브</a><em>352820</em></td><td class="num">187,500</td><td class="num">188,300</td><td class="num up">+0.43%</td><td class="num up"><b>+0.43%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="score-date">11/26(목)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/006800">미래에셋증권</a><em>006800</em></td><td class="num">20,100</td><td class="num">23,250</td><td class="num up">+15.67%</td><td class="num up"><b>+3.48%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="score-date">11/26(목)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/003230">삼양식품</a><em>003230</em></td><td class="num">1,321,000</td><td class="num">1,299,000</td><td class="num down">−1.67%</td><td class="num down"><b>−1.74%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr><tr><td class="score-date">11/26(목)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/009540">HD한국조선해양</a><em>009540</em></td><td class="num">225,000</td><td class="num">230,500</td><td class="num up">+2.44%</td><td class="num up"><b>+2.67%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="score-date">11/25(수)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/011200">HMM</a><em>011200</em></td><td class="num">22,050</td><td class="num">22,150</td><td class="num up">+0.45%</td><td class="num up"><b>+0.45%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="score-date">11/25(수)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/035420">NAVER</a><em>035420</em></td><td class="num">158,800</td><td class="num">160,400</td><td class="num up">+1.01%</td><td class="num up"><b>+1.01%</b></td><td class="sig"><span class="hit-tag hit-y">승</span></td></tr><tr><td class="score-date">11/25(수)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/051900">LG생활건강</a><em>051900</em></td><td class="num">259,000</td><td class="num">252,000</td><td class="num down">−2.70%</td><td class="num down"><b>−1.35%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr><tr><td class="score-date">11/25(수)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/006800">미래에셋증권</a><em>006800</em></td><td class="num">18,600</td><td class="num">20,300</td><td class="num up">+9.14%</td><td class="num up"><b>+3.28%</b></td><td class="sig"><span class="hit-tag hit-y">승</span><em class=hit-memo>목표 도달</em></td></tr><tr><td class="score-date">11/25(수)</td><td class="nm score-stock"><a class="row-link" href="#detail/stock/003230">삼양식품</a><em>003230</em></td><td class="num">1,304,000</td><td class="num">1,316,000</td><td class="num up">+0.92%</td><td class="num down"><b>−1.84%</b></td><td class="sig"><span class="hit-tag hit-n">패</span><em class=hit-memo>장중 손절 터치 → 손절 실패</em></td></tr></tbody></table></div>
         <p class="mini-note">‘종가 수익’은 종가만 본 값, ‘가상 체결’은 목표 익절·손절 체결을 신호 가격에 적용한 값입니다(거래비용·슬리피지 미반영).
           손절가를 터치한 건은 종가가 올라도 판정이 ‘패’입니다.</p>
       </div>
+    </div>
+
+    <div class="sc-details score-evidence" aria-label="전략별 근거">
+      <article class="card sc-detail" id="score-flow-1" tabindex="-1"><h3>수급 역행 · T+1 근거</h3><p>신호 후 첫 거래일의 움직임을 비교합니다. 유입은 상승, 유출은 하락을 적중으로 봅니다.</p><a class="row-link" href="#view/explore/flow">수급·공매도 근거 →</a></article>
+      <article class="card sc-detail" id="score-flow-3" tabindex="-1"><h3>수급 역행 · T+3 근거</h3><p>신호 후 세 거래일의 움직임을 비교합니다. T+1과 표본 수가 다르므로 적중률만 비교하지 않습니다.</p><a class="row-link" href="#view/explore/flow">수급·공매도 근거 →</a></article>
+      <article class="card sc-detail" id="score-flow-5" tabindex="-1"><h3>수급 역행 · T+5 근거</h3><p>신호 후 다섯 거래일의 움직임을 비교합니다. 시장 대비 성과와 가상 체결 수익률은 따로 봅니다.</p><a class="row-link" href="#view/explore/flow">수급·공매도 근거 →</a></article>
+      <article class="card sc-detail" id="score-trigger" tabindex="-1"><h3>장중 트리거 · 장중 근거</h3><p>장중에 관찰 구간에 닿은 뒤 종가까지의 결과를 봅니다. 실제 주문이나 체결을 뜻하지 않습니다.</p><a class="row-link" href="#view/explore/picks">관찰 구간 근거 →</a></article>
     </div>
 
     <div class="sc-details">
@@ -472,28 +481,28 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         </div>
         <div class="relay-avg"><b class="down">−2.70%</b>
           <span>7개 지수 평균 · 약세</span></div>
-        <ul class="relay-list"><li class="rl"><span class="rl-name">코스피</span>
+        <ul class="relay-list"><li class="rl"><a class="rl-link" href="#detail/index/KOSPI"><span class="rl-name">코스피</span>
             <span class="rl-price">5,064.32</span>
             <b class="chg down">−5.36%</b>
-            <span class="rl-asof">12/11 마감</span></li><li class="rl"><span class="rl-name">코스닥</span>
+            <span class="rl-asof">12/11 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/KOSDAQ"><span class="rl-name">코스닥</span>
             <span class="rl-price">707.88</span>
             <b class="chg down">−3.53%</b>
-            <span class="rl-asof">12/11 마감</span></li><li class="rl"><span class="rl-name">닛케이225</span>
+            <span class="rl-asof">12/11 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EN225"><span class="rl-name">닛케이225</span>
             <span class="rl-price">57,564.61</span>
             <b class="chg down">−3.76%</b>
-            <span class="rl-asof">12/11 마감</span></li><li class="rl"><span class="rl-name">중국 상해종합</span>
+            <span class="rl-asof">12/11 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/000001.SS"><span class="rl-name">중국 상해종합</span>
             <span class="rl-price">3,629.10</span>
             <b class="chg down">−0.65%</b>
-            <span class="rl-asof">12/11 마감</span></li><li class="rl"><span class="rl-name">홍콩 항셍<em>⚡</em></span>
+            <span class="rl-asof">12/11 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EHSI"><span class="rl-name">홍콩 항셍<em>⚡</em></span>
             <span class="rl-price">22,193.41</span>
             <b class="chg down">−1.03%</b>
-            <span class="rl-asof">12/11 16:51</span></li><li class="rl"><span class="rl-name">대만 가권</span>
+            <span class="rl-asof">12/11 16:51</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5ETWII"><span class="rl-name">대만 가권</span>
             <span class="rl-price">36,814.39</span>
             <b class="chg down">−5.31%</b>
-            <span class="rl-asof">12/11 마감</span></li><li class="rl"><span class="rl-name">인도 센섹스<em>⚡</em></span>
+            <span class="rl-asof">12/11 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EBSESN"><span class="rl-name">인도 센섹스<em>⚡</em></span>
             <span class="rl-price">84,432.66</span>
             <b class="chg up">+0.71%</b>
-            <span class="rl-asof">12/11 16:51</span></li></ul>
+            <span class="rl-asof">12/11 16:51</span></a></li></ul>
       </article><article class="relay-card reveal">
         <div class="relay-head">
           <span class="relay-emoji">🌍</span>
@@ -502,19 +511,19 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         </div>
         <div class="relay-avg"><b class="down">−1.29%</b>
           <span>4개 지수 평균 · 약세</span></div>
-        <ul class="relay-list"><li class="rl"><span class="rl-name">독일 DAX<em>⚡</em></span>
+        <ul class="relay-list"><li class="rl"><a class="rl-link" href="#detail/index/%5EGDAXI"><span class="rl-name">독일 DAX<em>⚡</em></span>
             <span class="rl-price">25,605.05</span>
             <b class="chg down">−1.43%</b>
-            <span class="rl-asof">12/11 02:00</span></li><li class="rl"><span class="rl-name">영국 FTSE100<em>⚡</em></span>
+            <span class="rl-asof">12/11 02:00</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EFTSE"><span class="rl-name">영국 FTSE100<em>⚡</em></span>
             <span class="rl-price">10,877.30</span>
             <b class="chg down">−0.92%</b>
-            <span class="rl-asof">12/11 01:35</span></li><li class="rl"><span class="rl-name">유로스톡스50<em>⚡</em></span>
+            <span class="rl-asof">12/11 01:35</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5ESTOXX50E"><span class="rl-name">유로스톡스50<em>⚡</em></span>
             <span class="rl-price">6,120.96</span>
             <b class="chg down">−1.44%</b>
-            <span class="rl-asof">12/11 02:00</span></li><li class="rl"><span class="rl-name">프랑스 CAC40<em>⚡</em></span>
+            <span class="rl-asof">12/11 02:00</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EFCHI"><span class="rl-name">프랑스 CAC40<em>⚡</em></span>
             <span class="rl-price">8,260.81</span>
             <b class="chg down">−1.37%</b>
-            <span class="rl-asof">12/11 02:05</span></li></ul>
+            <span class="rl-asof">12/11 02:05</span></a></li></ul>
       </article><article class="relay-card reveal">
         <div class="relay-head">
           <span class="relay-emoji">🌎</span>
@@ -523,19 +532,19 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         </div>
         <div class="relay-avg"><b class="down">−3.44%</b>
           <span>4개 지수 평균 · 약세</span></div>
-        <ul class="relay-list"><li class="rl"><span class="rl-name">다우존스<em>⏸</em></span>
+        <ul class="relay-list"><li class="rl"><a class="rl-link" href="#detail/index/%5EDJI"><span class="rl-name">다우존스<em>⏸</em></span>
             <span class="rl-price">49,148.59</span>
             <b class="chg down">−3.13%</b>
-            <span class="rl-asof">12/10 마감</span></li><li class="rl"><span class="rl-name">S&amp;P500<em>⏸</em></span>
+            <span class="rl-asof">12/10 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EGSPC"><span class="rl-name">S&amp;P500<em>⏸</em></span>
             <span class="rl-price">7,046.57</span>
             <b class="chg down">−2.91%</b>
-            <span class="rl-asof">12/10 마감</span></li><li class="rl"><span class="rl-name">나스닥<em>⏸</em></span>
+            <span class="rl-asof">12/10 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5EIXIC"><span class="rl-name">나스닥<em>⏸</em></span>
             <span class="rl-price">23,334.34</span>
             <b class="chg down">−3.03%</b>
-            <span class="rl-asof">12/10 마감</span></li><li class="rl"><span class="rl-name">필라델피아 반도체<em>⏸</em></span>
+            <span class="rl-asof">12/10 마감</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/%5ESOX"><span class="rl-name">필라델피아 반도체<em>⏸</em></span>
             <span class="rl-price">8,794.95</span>
             <b class="chg down">−4.69%</b>
-            <span class="rl-asof">12/10 마감</span></li></ul>
+            <span class="rl-asof">12/10 마감</span></a></li></ul>
       </article><article class="relay-card reveal">
         <div class="relay-head">
           <span class="relay-emoji">⏭</span>
@@ -544,13 +553,13 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         </div>
         <div class="relay-avg"><b class="down">−0.77%</b>
           <span>2개 지수 평균 · 보합권</span></div>
-        <ul class="relay-list"><li class="rl"><span class="rl-name">나스닥 선물<em>⚡</em></span>
+        <ul class="relay-list"><li class="rl"><a class="rl-link" href="#detail/index/NQ%3DF"><span class="rl-name">나스닥 선물<em>⚡</em></span>
             <span class="rl-price">25,767.50</span>
             <b class="chg down">−0.95%</b>
-            <span class="rl-asof">12/11 16:56</span></li><li class="rl"><span class="rl-name">S&amp;P500 선물<em>⚡</em></span>
+            <span class="rl-asof">12/11 16:56</span></a></li><li class="rl"><a class="rl-link" href="#detail/index/ES%3DF"><span class="rl-name">S&amp;P500 선물<em>⚡</em></span>
             <span class="rl-price">7,011.25</span>
             <b class="chg down">−0.59%</b>
-            <span class="rl-asof">12/11 16:56</span></li></ul>
+            <span class="rl-asof">12/11 16:56</span></a></li></ul>
       </article></div>
     <div class="card internals reveal">
       <div class="card-head"><h3>📊 시장 내부 강도 (Internals)</h3>
@@ -610,13 +619,13 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       <div class="l2-body">
     <div class="sec-head">
       <div>
-        <div class="eyebrow">2주 시나리오 일정표</div>
+        <div class="eyebrow">2주 통합 롱숏 일정표</div>
         
-        <p>지난 10거래일의 <b>실제 결과</b>와 11/29~12/04의 <b>조건부 콜·풋</b>, 주요 지표·정책 일정을
+        <p>지난 10거래일의 <b>실제 결과</b>와 기록된 기간의 <b>조건부 콜·풋</b>, 주요 지표·정책 일정을
            <b>달력 한 장</b>에 겹쳐 놓았습니다. 칸을 누르면 그날의 결과와 조건이 열리고,
            목록 뷰에서는 표로 길게 볼 수 있습니다.</p>
       </div>
-      <span class="asof-chip" data-bind="calendar.as_of">기준 2026-11-27(금) 13:16</span>
+      <span class="asof-chip" data-bind="calendar.as_of">일정 자료 기준일 확인 중</span>
     </div>
     <details class="guide" id="g-calendar">
       <summary><span class="q">?</span>보는 법<em>2주 콜·풋 일정표</em></summary>
@@ -626,14 +635,6 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <div class="g-row g-limit"><span class="g-k">한계</span><p>확인된 지표 결과로 방향을 정하는 시나리오라, 장중 급변에는 늦게 반응합니다.</p></div>
       </div>
     </details>
-    <div class="card macro-cmp reveal">
-        <div class="card-head"><h3>🇺🇸 미국 거시지표 — 예상 vs 실제</h3>
-          <a class="asof link" href="#scorecard">성적표에서 전체 보기 →</a></div>
-        <div class="tbl-wrap"><table class="tbl sched"><thead><tr>
-          <th>발표일</th><th>지표</th><th class="mob-hide">예상 범위</th><th>실제</th><th>서프라이즈</th><th>판정</th>
-        </tr></thead><tbody><tr><td class="sched-when">12/3(목)</td><td class="sched-what">서비스 구매관리자지수 (11월)<span class="mob-only">예상 52.00~57.00</span></td><td class="num mob-hide">52.00~57.00</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">12/3(목)</td><td class="sched-what">신규 실업수당청구건수<span class="mob-only">예상 184,000~196,000</span></td><td class="num mob-hide">184,000~196,000</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">12/2(수)</td><td class="sched-what">ADP 비농업부문 고용 변화 (11월)<span class="mob-only">예상 81,700~90,300</span></td><td class="num mob-hide">81,700~90,300</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">12/2(수)</td><td class="sched-what">ISM 제조업구매자지수 (11월)<span class="mob-only">예상 52.00~58.00</span></td><td class="num mob-hide">52.00~58.00</td><td class="num"><b>55.40</b></td><td class="num up">+0.20</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr><tr><td class="sched-when">12/1(화)</td><td class="sched-what">제조업 구매관리자지수 (11월)<span class="mob-only">예상 52.00~57.00</span></td><td class="num mob-hide">52.00~57.00</td><td class="num"><b>53.80</b></td><td class="num down">-0.70</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr><tr><td class="sched-when">11/26(목)</td><td class="sched-what">신규 주택판매 (10월)<span class="mob-only">예상 640,000~660,000</span></td><td class="num mob-hide">640,000~660,000</td><td class="num"><b>701,000</b></td><td class="num up">+51,000</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">11/25(수)</td><td class="sched-what">GDP (QoQ) (3분기)<span class="mob-only">예상 3.40~3.50</span></td><td class="num mob-hide">3.40~3.50</td><td class="num"><b>4.30</b></td><td class="num up">+0.80</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">11/25(수)</td><td class="sched-what">개인소비지출 물가 지수 (YoY) (10월)<span class="mob-only">예상 3.78~3.82</span></td><td class="num mob-hide">3.78~3.82</td><td class="num"><b>3.80</b></td><td class="num flat">+0.00</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr></tbody></table></div>
-        <p class="mini-note">지표 발표 전에 적어 둔 예상 범위와 실제 발표치를 그대로 비교합니다. 예상 범위를 벗어난 날도 지우지 않았습니다.</p>
-      </div>
 
     <div class="cal-views" role="tablist" aria-label="일정표 보기 방식">
       <button class="cal-v active" type="button" role="tab" aria-selected="true" data-view="grid">🗓 달력 뷰</button>
@@ -955,6 +956,15 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       </div>
     </div>
     </div>
+
+    <div class="card macro-cmp reveal">
+        <div class="card-head"><h3>🇺🇸 미국 거시지표 — 예상 vs 실제</h3>
+          <a class="asof link" href="#scorecard">성적표에서 전체 보기 →</a></div>
+        <div class="tbl-wrap"><table class="tbl sched"><thead><tr>
+          <th>발표일</th><th>지표</th><th class="mob-hide">예상 범위</th><th>실제</th><th>서프라이즈</th><th>판정</th>
+        </tr></thead><tbody><tr><td class="sched-when">12/3(목)</td><td class="sched-what">서비스 구매관리자지수 (11월)<span class="mob-only">예상 52.00~57.00</span></td><td class="num mob-hide">52.00~57.00</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-w">미발표/확인 대기</span></td></tr><tr><td class="sched-when">12/3(목)</td><td class="sched-what">신규 실업수당청구건수<span class="mob-only">예상 184,000~196,000</span></td><td class="num mob-hide">184,000~196,000</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-w">미발표/확인 대기</span></td></tr><tr><td class="sched-when">12/2(수)</td><td class="sched-what">ADP 비농업부문 고용 변화 (11월)<span class="mob-only">예상 81,700~90,300</span></td><td class="num mob-hide">81,700~90,300</td><td class="num"><b>—</b></td><td class="num flat">—</td><td class="sig"><span class="hit-tag hit-w">미발표/확인 대기</span></td></tr><tr><td class="sched-when">12/2(수)</td><td class="sched-what">ISM 제조업구매자지수 (11월)<span class="mob-only">예상 52.00~58.00</span></td><td class="num mob-hide">52.00~58.00</td><td class="num"><b>55.40</b></td><td class="num up">+0.20</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr><tr><td class="sched-when">12/1(화)</td><td class="sched-what">제조업 구매관리자지수 (11월)<span class="mob-only">예상 52.00~57.00</span></td><td class="num mob-hide">52.00~57.00</td><td class="num"><b>53.80</b></td><td class="num down">-0.70</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr><tr><td class="sched-when">11/26(목)</td><td class="sched-what">신규 주택판매 (10월)<span class="mob-only">예상 640,000~660,000</span></td><td class="num mob-hide">640,000~660,000</td><td class="num"><b>701,000</b></td><td class="num up">+51,000</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">11/25(수)</td><td class="sched-what">GDP (QoQ) (3분기)<span class="mob-only">예상 3.40~3.50</span></td><td class="num mob-hide">3.40~3.50</td><td class="num"><b>4.30</b></td><td class="num up">+0.80</td><td class="sig"><span class="hit-tag hit-n">범위 밖</span></td></tr><tr><td class="sched-when">11/25(수)</td><td class="sched-what">개인소비지출 물가 지수 (YoY) (10월)<span class="mob-only">예상 3.78~3.82</span></td><td class="num mob-hide">3.78~3.82</td><td class="num"><b>3.80</b></td><td class="num flat">+0.00</td><td class="sig"><span class="hit-tag hit-y">범위 안</span></td></tr></tbody></table></div>
+        <p class="mini-note">지표 발표 전에 적어 둔 예상 범위와 실제 발표치를 그대로 비교합니다. 예상 범위를 벗어난 날도 지우지 않았습니다.</p>
+      </div>
         </div>
     </details>
   </div>
@@ -1205,9 +1215,9 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
       <div>
         <div class="eyebrow">섹터 자금 이동</div>
         
-        <p>오늘 장중 주도 업종과 전일 확정 자금 유입을 나란히 놓고, T+1~T+3 경향을 적중률·표본과 함께 보여줍니다.</p>
+        <p>장중 주도 업종 기록과 전일 확정 자금 유입을 나란히 놓고, T+1~T+3 경향을 적중률·표본과 함께 보여줍니다.</p>
       </div>
-      <span class="asof-chip">확정 자금 2026-12-09 · 장중 15:06</span>
+      <span class="asof-chip" data-bind="sectors.as_of">확정 자금 기준일 확인 중</span>
     </div>
     <details class="guide" id="g-sectors">
       <summary><span class="q">?</span>보는 법<em>섹터 자금이동 · T+1~T+3</em></summary>
@@ -1220,7 +1230,7 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 
     <div class="sector-top">
       <div class="card intraday reveal">
-        <div class="card-head"><h3>오늘 장중 주도 업종</h3><span class="asof">11/27 15:06 장중 집계</span></div>
+        <div class="card-head"><h3>장중 주도 업종 기록</h3><span class="asof">11/27 15:06 장중 집계</span></div>
         <div class="bars"><div class="bar-row">
           <span class="bar-name">증권</span>
           <div class="bar-track"><i class="up" style="width:100.0%"></i></div>
@@ -1255,7 +1265,7 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <p class="mini-note">막대는 당일 업종 등락률, 옆 숫자는 평소 대비 거래대금과 상승 종목 비율입니다.</p>
       </div>
       <div class="card inflow-wrap reveal">
-        <div class="card-head"><h3>전일 확정 자금 유입 상위</h3><span class="asof">2026-12-09 확정</span></div>
+        <div class="card-head"><h3>확정 자금 유입 상위</h3><span class="asof" data-bind="sectors.confirmed">확정 자료 기준일 확인 중</span></div>
         <div class="flow-grid"><article class="flow-card reveal" id="sec-0" data-sector="자동차부품">
         <div class="flow-head"><h4><a href="#e/sector/270" data-entity="sector:270">자동차부품</a></h4>
           <span class="chip good">유입 1일차</span></div>
@@ -1505,9 +1515,9 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
         <h2><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5c2.4 0 2.4 2 4.8 2s2.4-2 4.7-2 2.4 2 4.8 2 2.4-2 4.7-2" stroke-linecap="round"/><path d="M2.5 15.5c2.4 0 2.4 2 4.8 2s2.4-2 4.7-2 2.4 2 4.8 2 2.4-2 4.7-2" stroke-linecap="round"/></svg></span>테마 레이더</h2>
         <p>거래대금이 붙은 테마 상위 8개입니다. 테마 분류 기준이며 구성 종목은 <b>검수된 테마만 상위 3종</b> 적었습니다(전체 구성이 아님).</p>
       </div>
-      <span class="asof-chip">2026-12-09 기준</span>
+      <span class="asof-chip" data-bind="themes.as_of">테마 자료 기준일 확인 중</span>
     </div>
-    <div class="theme-grid"><article class="theme-card"><h4><a href="#e/theme/384" data-entity="theme:384">편의점</a></h4><div class="tc-n"><span>등락 <b class="up">+2.09%</b></span><span>거래대금 <b>438억</b></span></div><ul><li>BGF리테일</li><li>GS리테일</li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/497" data-entity="theme:497">토스(toss)</a></h4><div class="tc-n"><span>등락 <b class="up">+4.86%</b></span><span>거래대금 <b>2,178억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/505" data-entity="theme:505">로봇(산업용/협동로봇 등)</a></h4><div class="tc-n"><span>등락 <b class="up">+2.47%</b></span><span>거래대금 <b>18,673억</b></span></div><ul><li>레인보우로보틱스</li><li>두산로보틱스</li><li>유진로봇</li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/587" data-entity="theme:587">피지컬 AI/휴머노이드 로봇</a></h4><div class="tc-n"><span>등락 <b class="up">+2.26%</b></span><span>거래대금 <b>39,858억</b></span></div><ul><li>레인보우로보틱스</li><li>두산로보틱스</li><li>유진로봇</li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/45" data-entity="theme:45">캐릭터상품</a></h4><div class="tc-n"><span>등락 <b class="up">+2.69%</b></span><span>거래대금 <b>32억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/159" data-entity="theme:159">자동차 대표주</a></h4><div class="tc-n"><span>등락 <b class="up">+2.46%</b></span><span>거래대금 <b>5,510억</b></span></div><ul><li>현대차</li><li>기아</li><li>현대모비스</li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/52" data-entity="theme:52">교육/온라인 교육</a></h4><div class="tc-n"><span>등락 <b class="up">+2.11%</b></span><span>거래대금 <b>76억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#e/theme/59" data-entity="theme:59">광고</a></h4><div class="tc-n"><span>등락 <b class="up">+2.23%</b></span><span>거래대금 <b>854억</b></span></div><ul><li>제일기획</li><li>이노션</li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article></div>
+    <div class="theme-grid"><article class="theme-card"><h4><a href="#detail/theme/384" data-entity="theme:384">편의점</a></h4><div class="tc-n"><span>등락 <b class="up">+2.09%</b></span><span>거래대금 <b>438억</b></span></div><ul><li><a href="#detail/stock/282330">BGF리테일</a></li><li><a href="#detail/stock/007070">GS리테일</a></li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/497" data-entity="theme:497">토스(toss)</a></h4><div class="tc-n"><span>등락 <b class="up">+4.86%</b></span><span>거래대금 <b>2,178억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/505" data-entity="theme:505">로봇(산업용/협동로봇 등)</a></h4><div class="tc-n"><span>등락 <b class="up">+2.47%</b></span><span>거래대금 <b>18,673억</b></span></div><ul><li><a href="#detail/stock/277810">레인보우로보틱스</a></li><li><a href="#detail/stock/454910">두산로보틱스</a></li><li><a href="#detail/stock/056080">유진로봇</a></li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/587" data-entity="theme:587">피지컬 AI/휴머노이드 로봇</a></h4><div class="tc-n"><span>등락 <b class="up">+2.26%</b></span><span>거래대금 <b>39,858억</b></span></div><ul><li><a href="#detail/stock/277810">레인보우로보틱스</a></li><li><a href="#detail/stock/454910">두산로보틱스</a></li><li><a href="#detail/stock/056080">유진로봇</a></li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/45" data-entity="theme:45">캐릭터상품</a></h4><div class="tc-n"><span>등락 <b class="up">+2.69%</b></span><span>거래대금 <b>32억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/159" data-entity="theme:159">자동차 대표주</a></h4><div class="tc-n"><span>등락 <b class="up">+2.46%</b></span><span>거래대금 <b>5,510억</b></span></div><ul><li><a href="#detail/stock/005380">현대차</a></li><li><a href="#detail/stock/000270">기아</a></li><li><a href="#detail/stock/012330">현대모비스</a></li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/52" data-entity="theme:52">교육/온라인 교육</a></h4><div class="tc-n"><span>등락 <b class="up">+2.11%</b></span><span>거래대금 <b>76억</b></span></div><ul></ul><small>구성 종목 미확인 · 2026-12-09</small></article><article class="theme-card"><h4><a href="#detail/theme/59" data-entity="theme:59">광고</a></h4><div class="tc-n"><span>등락 <b class="up">+2.23%</b></span><span>거래대금 <b>854억</b></span></div><ul><li><a href="#detail/stock/030000">제일기획</a></li><li><a href="#detail/stock/214320">이노션</a></li></ul><small>구성 상위 3종(전체 아님) · 2026-12-09</small></article></div>
   </div>
 </section><section class="section l2" id="content" data-tab="verify" data-site-view="verify/content">
   <div class="wrap">
@@ -1885,17 +1895,22 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
     <button class="btn" id="pfClose" type="button">닫기</button></header>
   <p>이 브라우저에만 저장됩니다 · 서버로 보내지 않습니다</p>
   <form id="pfForm" method="dialog">
-    <label>종목 검색<input id="pfCode" list="pfOptions" autocomplete="off" required></label>
-    <datalist id="pfOptions"></datalist>
+    <div class="pf-search-field">
+      <label for="pfCode">종목 검색</label>
+      <input id="pfCode" role="combobox" aria-autocomplete="list" aria-controls="pfOptions" aria-expanded="false" autocomplete="off" required>
+      <ul id="pfOptions" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+    </div>
     <label>수량<input id="pfQty" type="number" min="0.000001" max="1000000000000" step="any"></label>
     <label>평균 매입가<input id="pfAvg" type="number" min="0.000001" max="1000000000000" step="any"></label>
     <label>입력 비중 (%)<input id="pfWeight" type="number" min="0.0001" max="100" step="any"></label>
     <label>메모<input id="pfNote" maxlength="240" autocomplete="off"></label>
-    <button class="btn" type="submit">저장</button>
+    <div class="pf-form-actions">
+      <button class="btn" type="submit">저장</button>
+      <button class="btn" id="pfClear" type="button">전체 삭제</button>
+    </div>
   </form>
   <p id="pfStatus" role="status"></p>
   <ul id="pfRows"></ul>
-  <button class="btn" id="pfClear" type="button">전체 삭제</button>
   <h3>섹터별 비중</h3>
   <p>직접 비중을 입력하거나 수량과 평균 매입가를 넣으세요. 한 포트폴리오에서는 한 방식만 사용합니다. 입력 비중은 합계를 100%로 환산합니다. 수량 방식은 확인된 종가를 쓰고, 종가가 없으면 평균 매입가를 씁니다.</p>
   <ul id="pfSectors"></ul>
@@ -1914,17 +1929,17 @@ html[lang|="en"] #domestic-data-notice [lang="en"]{display:inline}
 <script src="locale.js?v=2" defer></script>
 <script src="portfolio-review.js?v=20261213-unseen" defer></script>
 <script src="technical.js?v=1" defer></script>
-<link rel="stylesheet" href="video-references.css?v=20261208"><script src="video-reference-data.js?v=20261208" defer></script><script src="video-references.js?v=20261208" defer></script><script src="stock-event-timeline.js?v=audit-web07-2" defer></script><script src="chart.js?v=audit-web07-2" defer></script>
+<link rel="stylesheet" href="video-references.css?v=20261208"><script src="video-reference-data.js?v=20261208" defer></script><script src="video-references.js?v=20261208" defer></script><script src="stock-event-timeline.js?v=audit-web07-2" defer></script><script src="chart.js?v=issue158-market" defer></script>
 <script src="a2ui-renderer.js?v=1" defer></script>
 <script src="indicator-panel.js?v=20261215" defer></script>
 <script defer src="market-entity.js?v=1"></script>
 <script src="relationships.js?v=20261209-sector-master" defer></script>
-<script src="app.js?v=duet-v2-evidence-1" defer></script>
+<script src="app.js?v=issue158-1" defer></script>
 <script src="market-context.js?v=20261207-market-context" defer></script>
 <script src="site-shared.js?v=1" defer></script>
-<script src="v3-desk.js?v=signals-20261213" defer></script>
+<script src="v3-desk.js?v=issue158-1" defer></script>
 <script src="v3-mobile.js?v=1" defer></script>
-<script src="ui-phase1.js?v=signals-20261213" defer></script>
+<script src="ui-phase1.js?v=issue158-help" defer></script>
 <script src="ui-phase2.js?v=signals-20261213" defer></script>
 </body>
 </html>

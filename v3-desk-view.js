@@ -119,12 +119,18 @@ window.V3Desk = class extends window.V3Logic {
       return '지난 일정';
     };
     const evs = D.events.map(e => { const added = !!s.added[e.id], k = e.cons, next = e.id === nx.id && e.at > s.now;
-      const out = { d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cdTxt : relOf(e), rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)',
+      const timestamp = e.announced || (e.impactDate + 'T' + (e.t || ''));
+      const out = { eventDay: e.announcementDate, detailHref: 'market-detail.html#event/' + encodeURIComponent(timestamp) + '/' + encodeURIComponent(e.name), d: e.d, t: e.t, name: e.name, imp: e.imp, rel: next ? cdTxt : relOf(e), rw: next ? 700 : 500, rc: next ? 'var(--wn)' : 'var(--i2)',
         next, bg0: next ? 'var(--pn2)' : 'transparent', added, hasCons: !!k, hasMid: !!(k && k[2] !== null), cl: '0', cw: '0', cc: '0', hasNote: !!e.note, note: e.note || '',
         bg: added ? 'var(--sel)' : 'transparent', fg: added ? 'var(--onsel)' : 'var(--ink)', bd: added ? 'var(--sel)' : 'var(--ln2)', icon: added ? IC.check : IC.plus, aria: added ? e.name + ' 내 일정에서 빼기' : e.name + ' 내 일정에 담기',
         toggle: () => { this.setState(x => ({ added: Object.assign({}, x.added, { [e.id]: !x.added[e.id] }) })); this.say(added ? '내 일정에서 뺌 · ' + e.name : '내 일정에 담음 · ' + e.name); } };
       if (k) { const w = k[4] - k[3]; out.cl = ((k[0] - k[3]) / w * 100).toFixed(1); out.cw = ((k[1] - k[0]) / w * 100).toFixed(1); out.cc = k[2] !== null ? ((k[2] - k[3]) / w * 100).toFixed(1) : '0'; }
       return out; });
+    const eventDays = Array.from(new Set(evs.map(e => e.eventDay).filter(Boolean))).sort().map(day => ({
+      day, items: evs.filter(e => e.eventDay === day)
+    }));
+    const eventCalendar = s.eventCalendar === true;
+    const setEventCalendar = (eventCalendar) => this.setState({ eventCalendar });
 
     const sorters = { score: (a, b) => b.score - a.score, now: (a, b) => b.now - a.now, up: (a, b) => b.up - a.up, chg: (a, b) => b.chg - a.chg };
     const sortTabs = [['score', '점수'], ['now', '손익비'], ['up', '상승여력'], ['chg', '등락']].map(d => Object.assign({ label: d[1], on: s.sortKey === d[0], pick: () => this.setState({ sortKey: d[0] }) }, seg(s.sortKey === d[0])));
@@ -204,7 +210,7 @@ window.V3Desk = class extends window.V3Logic {
       tipOn: tip.on, tipL: tip.l, tipT: tip.t, tipPos: tip.pos, tipD: tip.d, tipClose: tip.close, tipChg: tip.chg, tipCol: tip.col, tipVsLow: tip.vsLow, tipHasV: tip.hasV, tipV: tip.v, tipMk: tip.mk, tipS: tip.s,
       railMarks, gauge, drivers, risk, flowTabs, flowRows, flowSum: F.sum,
       brV: fixed(br[0], 1) + '%', brW: fixed(br[0], 1), brN: fmt(br[1]) + ' 상승 / ' + fmt(br[2]) + ' 하락', brD: pp(Number.isFinite(br[0]) ? br[0] - 50 : null, 1),
-      evs, sortTabs, rows, secTabs, secRows, verifyVisible: s.nav === navDefs.findIndex(m => m.key === 'verify'), secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
+      evs, eventDays, eventCalendar, eventListMode: !eventCalendar, showEventsList: () => setEventCalendar(false), showEventsCalendar: () => setEventCalendar(true), sortTabs, rows, secTabs, secRows, verifyVisible: s.nav === navDefs.findIndex(m => m.key === 'verify'), secAt: inflow ? (D.sectorsAt || '기준일 미확인') : '공개 장중 관측',
       pickSignal, secTierLine: secTiers ? secTiers.line : '',
       secTierHelp: '확정 = 주도 지속·2일차 이상 연속 흐름, 또는 점수 90↑ + 상승 비율 60%↑ + 거래대금 1,000억↑ · 그 밖은 관찰',
       secNote: inflow ? '시장 대비 = 업종 등락 − 같은 날 코스피 등락 · 세로선 = 평소 거래대금(×1.00) · 확정 = 주도 지속 또는 점수 90↑·상승 비율 60%↑·거래대금 1,000억↑, 그 밖은 관찰' : '장중 급등 업종은 거래대금 배수가 평소 수준이라 ‘가격만 상승’으로 분류됩니다',

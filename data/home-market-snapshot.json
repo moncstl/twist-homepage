@@ -30,7 +30,12 @@
         27,
         36
       ],
-      "zero": null
+      "zero": null,
+      "quote": {
+        "value": 1325.4990757855821,
+        "previous": 1322.2385997236297,
+        "previous_date": "2026-12-10"
+      }
     },
     "us-ten-year": {
       "from": "2026-11-16",
@@ -56,7 +61,12 @@
         30,
         11
       ],
-      "zero": null
+      "zero": null,
+      "quote": {
+        "value": 4.88,
+        "previous": 4.93,
+        "previous_date": "2026-12-10"
+      }
     },
     "nasdaq-mini-position": {
       "from": "2026-10-20",
@@ -70,7 +80,12 @@
         28,
         0
       ],
-      "zero": 56
+      "zero": 56,
+      "quote": {
+        "value": -18061,
+        "previous": -8937,
+        "previous_date": "2026-11-24"
+      }
     }
   },
   "flow_bands": {

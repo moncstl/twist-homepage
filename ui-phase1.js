@@ -416,7 +416,7 @@
     /* 화면(섹션) 제목 줄 — 접혀 있어도 같은 자리에 보인다 */
     $$('#main > section').forEach((sec) => {
       const date = sectionDate(sec);
-      if (!date) return;
+      if (!date || sec.id === 'themes' || sec.id === 'calendar') return;
       const sum = sec.querySelector(':scope > .wrap > .l2-fold > .l2-sum');
       if (sum) put(sum, date, sec.id);
       else {
@@ -437,6 +437,7 @@
       if (!date && sec) date = sectionDate(sec);
       if (!date) return;
       const inline = head.querySelector('.asof, [data-asof], .l1-asof, [data-l1$="-asof"]');
+      if (inline?.matches('[data-bind]')) return;
       if (inline && /\d/.test(inline.textContent || '')) {
         const c = chipFor(date, card.className);
         if (c) {
@@ -755,9 +756,18 @@
           '발표 다음 거래일 코스피 방향', '대기 ' + (gauge.pending ?? '—') + '건 · ' + (gauge.period || '')]
       ];
       grid.replaceChildren();
-      tiles.forEach(([label, value, em, small]) => {
-        const tile = el('div', 'sc-tile');
-        tile.append(el('span', 'sc-label', label), el('b', 'sc-value', value), el('em', '', em), el('small', '', small));
+      const tileHelp = ['prediction', 'execution', 'macro-range', 'gauge-direction'];
+      tiles.forEach(([label, value, em, small], i) => {
+        const tile = el('div', 'sc-tile'), name = el('span', 'sc-label', label);
+        const button = el('button', 'gl-q', '?');
+        button.type = 'button';
+        button.dataset.gloss = tileHelp[i];
+        button.setAttribute('aria-label', label + ' 도움말');
+        button.setAttribute('aria-controls', 'glTip');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-describedby', 'gld-' + tileHelp[i]);
+        name.append(button);
+        tile.append(name, el('b', 'sc-value', value), el('em', '', em), el('small', '', small));
         grid.append(tile);
       });
       let note = sec.querySelector('#scoreWindowNote');

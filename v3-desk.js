@@ -309,6 +309,28 @@
   eventBoard.append(eventList);
   $('#watch > .wrap')?.prepend(eventBoard);
   const sourceSchedule = (d.schedule || []).filter(x => x && x.name && (x.announce_at || x.date));
+  const exactEvent = x => '#event/' + encodeURIComponent(x.announce_at || (x.date + 'T' + (x.time || ''))) + '/' + encodeURIComponent(x.name);
+  const eventMode = el('div','td-tabs');
+  eventMode.setAttribute('role','group'); eventMode.setAttribute('aria-label','경제 일정 보기 방식');
+  const eventsList = el('div','td-events-list'), eventsGrid = el('div','td-events-days');
+  const showMode = isGrid => {
+    eventsList.hidden = isGrid; eventsGrid.hidden = !isGrid;
+    [...eventMode.children].forEach((b, i) => b.setAttribute('aria-pressed',String(isGrid === (i === 1))));
+  };
+  ['목록','달력'].forEach((s,i) => {
+    const b = el('button','btn',s); b.type='button';
+    b.addEventListener('click',() => showMode(i === 1)); eventMode.append(b);
+  });
+  events.append(eventMode,eventsList,eventsGrid); showMode(false);
+  const eventDays = new Map();
+  for (const x of [...sourceSchedule].sort((a,b) => String(a.announce_at || a.date).localeCompare(String(b.announce_at || b.date)))) {
+    const day = String(x.announce_at || x.date).slice(0,10);
+    if (!eventDays.has(day)) {
+      const group = el('div','td-event-day');
+      group.append(el('b','',day)); eventsGrid.append(group); eventDays.set(day,group);
+    }
+    eventDays.get(day).append(link(exactEvent(x),x.name));
+  }
   const kstDay = () => new Intl.DateTimeFormat('fr-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(new Date());
   const upcoming = sourceSchedule.filter(x => x.announce_at ? Date.parse(x.announce_at) >= Date.now() : x.date >= kstDay())
     .sort((a,b) => String(a.announce_at || a.date).localeCompare(String(b.announce_at || b.date)));
@@ -333,10 +355,10 @@
       b.textContent = active ? '✓ 담음' : '+ 담기';
     });
   }
-  if (!upcoming.length) empty(events,'현재 스냅샷에 다음 발표가 없습니다. 전체 일정에서 기존 기록을 볼 수 있습니다.');
+  if (!upcoming.length) empty(eventsList,'현재 스냅샷에 다음 발표가 없습니다. 전체 일정에서 기존 기록을 볼 수 있습니다.');
   upcoming.slice(0,7).forEach(x => {
     const when = x.announce_at ? x.announce_label || x.announce_at : x.date + ' · 시각 미확인';
-    const r = row(events,x.name,when,x.forecast == null ? null : String(x.forecast),'',calendar);
+    const r = row(eventsList,x.name,when,x.forecast == null ? null : String(x.forecast),'',exactEvent(x));
     const key = eventKey(x), active = saved.some(s => s?.key === key);
     const b = el('button','td-save-event',active ? '✓ 담음' : '+ 담기');
     b.type='button'; b.dataset.saveEvent=key; b.setAttribute('aria-pressed',String(active));
@@ -569,7 +591,13 @@
         if (!item.id || !item.title || !Array.isArray(item.nodes)) return;
         const drawer=el('details','td-story-details');
         drawer.append(el('summary','',item.title));
-        item.nodes.slice(0,6).forEach(x=>row(drawer,x.step,[x.text,x.src,x.as_of].filter(Boolean).join(' · ')));
+        const nodes=el('ol','ui158-story-nodes');
+        item.nodes.slice(0,6).forEach(x=>{
+          const card=el('li');
+          card.append(el('strong','',x.step),el('p','ui158-story-copy',x.text),el('small','td-meta',[x.src,x.as_of].filter(Boolean).join(' · ')));
+          nodes.append(card);
+        });
+        drawer.append(nodes);
         drawer.append(link('#story/'+encodeURIComponent(item.id),'관련 화면과 전체 근거 →'));
         story.append(drawer);
       });

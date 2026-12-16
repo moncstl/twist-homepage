@@ -1,0 +1,13 @@
+.ui158-entity-link{text-decoration:underline;text-underline-offset:.17em;text-decoration-thickness:.08em;color:inherit}
+.ui158-entity-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Market story keeps the six basis cards on a stable 3-by-2 / 1-column grid. */
+#story .ui158-story-nodes{list-style:none;margin:0;padding:0 var(--hp) 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;animation:in .25s ease both}
+#story .ui158-story-nodes li{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#story .ui158-story-copy{text-wrap:pretty}
+@media(max-width:650px){#story .ui158-story-nodes{grid-template-columns:minmax(0,1fr)}}
+
+.ui158-story-nodes.st-nodes,.td-story-details .ui158-story-nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:12px 0}
+.ui158-story-nodes.st-nodes li,.td-story-details .ui158-story-nodes li{min-width:0;padding:10px;border:1px solid var(--line,var(--td-line,#8885));border-radius:8px;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+.ui158-story-nodes p{margin:4px 0}
+@media(max-width:650px){.ui158-story-nodes.st-nodes,.td-story-details .ui158-story-nodes{grid-template-columns:minmax(0,1fr)}}

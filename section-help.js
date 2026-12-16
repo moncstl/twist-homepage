@@ -148,7 +148,9 @@
     var st = document.createElement('style');
     st.id = 'helpStyle';
     st.textContent = [
-      '.sec-help{background:none;padding:0;cursor:pointer;font:inherit}',
+      '.sec-help,.metric-help{display:inline-grid;place-items:center;vertical-align:middle;min-width:1.45em;min-height:1.45em;margin-inline-start:.3em;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;padding:0;cursor:pointer;font:700 .8em/1 system-ui}',
+      '.metric-help{margin-inline-start:.45em}',
+      '.sec-help:focus-visible,.metric-help:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
       '.help-modal[hidden]{display:none}',
       '.help-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}',
       '.hm-back{position:absolute;inset:0;background:#000b;backdrop-filter:blur(4px)}',
@@ -172,6 +174,7 @@
     ].join('\n');
     document.head.appendChild(st);
   }
+  var opener = null;
   function ensure() {
     style();
     if (document.getElementById('helpModal')) return;
@@ -186,10 +189,24 @@
       '<div class="hm-links"><a class="primary" id="hmGuide" href="guide.html">긴 설명 보기</a><a id="hmFile" href="#" target="_blank" rel="noopener">그림 파일 열기</a></div></div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) { if (e.target.closest('[data-hm-close]')) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', function (e) {
+      if (d.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      if (e.key === 'Tab') {
+        var items = d.querySelectorAll('button, a[href]');
+        if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items[items.length - 1].focus(); }
+        if (!e.shiftKey && document.activeElement === items[items.length - 1]) { e.preventDefault(); items[0].focus(); }
+      }
+    }, true);
   }
-  function close() { var d = document.getElementById('helpModal'); if (d) d.hidden = true; }
-  function open(no, label) {
+  function close() {
+    var d = document.getElementById('helpModal');
+    if (!d || d.hidden) return;
+    d.hidden = true;
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); if (opener.isConnected) opener.focus({preventScroll:true}); }
+    opener = null;
+  }
+  function open(no, label, invoker) {
     var c = CARDS[no] || CARDS['00'];
     ensure();
     document.getElementById('hmTitle').textContent = label || c.t;
@@ -205,7 +222,10 @@
     document.getElementById('hmGuide').href = 'guide.html#s' + no;
     document.getElementById('hmFile').href = c.img;
     var d = document.getElementById('helpModal'); d.hidden = false;
+    opener = invoker || document.activeElement;
+    if (opener) opener.setAttribute('aria-expanded', 'true');
     d.querySelector('.hm-card').scrollTop = 0;
+    d.querySelector('.hm-close').focus({preventScroll:true});
   }
 
   function run() {
@@ -233,12 +253,13 @@
       b.title = txt.slice(0, 28) + ' — 보는 법';
       b.setAttribute('aria-label', '이 섹션의 보는 법');
       b.setAttribute('aria-haspopup', 'dialog');
+      b.setAttribute('aria-expanded', 'false');
       b.textContent = '?';
       b.addEventListener('click', (function (n, l) {
         return function (e) {
           e.preventDefault();
           e.stopPropagation();  /* <summary> 안에서 눌러도 접히지 않게 */
-          open(n, l);
+          open(n, l, this);
         };
       })(no, txt));
       h.appendChild(document.createTextNode(' '));
@@ -252,7 +273,13 @@
     var m = document.querySelectorAll('.l2-more');
     for (var i = 0; i < m.length; i++) m[i].setAttribute('aria-hidden', 'true');
   }
-  function boot() { run(); a11y(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest?.('button[data-metric-help]');
+    if (!b) return;
+    e.preventDefault();
+    open(b.dataset.metricHelp, b.dataset.metricLabel, b);
+  });
+  function boot() { style(); run(); a11y(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   /* 지연 생성 섹션과 화면 전환만 따라간다(예전 1.5초 반복은 깜박임의 원인이었다). */

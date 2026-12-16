@@ -26,3 +26,24 @@ body.mv #site-map-title{font-size:var(--market-text-section)}
 #v3-root .market-overview-scan .desktop-next-release,.market-overview-scan .desktop-next-release{margin:0}
 .home-index-overview{margin:8px 0}
 @media(max-width:780px){.market-overview-scan{grid-template-columns:minmax(0,1fr)}}
+
+/* The same three full-width chart cards on the two overview entries. */
+#v3-root .desktop-latest .overview-three-charts,
+.desktop-latest .overview-three-charts,.mv .overview-three-charts{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
+}
+.overview-three-charts figure{min-width:0;margin:0;border:1px solid var(--ln,#d9e4eb);padding:8px}
+.overview-three-charts figcaption{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;word-break:keep-all}
+.overview-three-charts time{white-space:nowrap}
+.overview-three-charts .overview-quote{min-width:0;margin:4px 0;word-break:keep-all}
+.overview-three-charts .overview-quote strong,.overview-three-charts .overview-quote small{display:block}
+#v3-root .desktop-latest .overview-three-charts .db-plot,
+.desktop-latest .overview-three-charts .db-plot,.mv .overview-three-charts .db-plot{
+  display:block;width:100%;max-width:none;height:auto;max-height:none;
+}
+.overview-three-charts .home-flow{margin:0;padding:0}
+.overview-three-charts .position-chart{margin:0}
+@media(max-width:780px){
+  #v3-root .desktop-latest .overview-three-charts,
+  .desktop-latest .overview-three-charts,.mv .overview-three-charts{grid-template-columns:minmax(0,1fr)}
+}
