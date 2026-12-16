@@ -60,7 +60,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  assert.doesNotMatch(noZero.node('.candle-meta').textContent,/2026-12-04/);
  assert.equal(context.window.RadarChart.rows([['2020-04-20',-30,-20,-40,-37,1]],false).length,1);
  const c=view('etf-MISSING'); context.window.RadarChart.mount(c.scope); await tick();
- assert.match(c.node('.candle-load-note').textContent,/Public price files are not provided/);
+ assert.match(c.node('.candle-load-note').textContent,/daily source for this instrument is not connected yet/);
  assert(c.node('.candle-top .candle-periods').hidden && c.node('.tech-controls').hidden);
  assert(c.node('.candle-plot').hidden && c.node('.candle-empty').hidden);
  assert(c.node('.candle-retry').hidden && c.node('.candle-retry').disabled);
@@ -70,5 +70,16 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  assert(b.buttons.at(-1).disabled);
  assert.equal(b.node('.candle-top .candle-periods').hidden,false);
  assert(!requests.some(u=>!u.startsWith('data/charts/')));
+ // 공개 빌드: 없는 차트는 '공개 가격 원본 미제공' 안내이고, 지수 포인트 원본(data/private)은 요청하지 않는다
+ const pubRequests=[];
+ const pubContext={window:{},document:{documentElement:{lang:'en',getAttribute:k=>k==='data-build'?'public':null},createTextNode:String,createElement:element},
+   fetch:async url=>{pubRequests.push(url);return {ok:false,status:404};}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','technical.js'),'utf8'),pubContext);
+ vm.runInNewContext(code,pubContext);
+ const pc=view('etf-MISSING'); pubContext.window.RadarChart.mount(pc.scope); await tick();
+ assert.match(pc.node('.candle-load-note').textContent,/Public price files are not provided/);
+ const pi=view('index-KOSPI'); pubContext.window.RadarChart.mount(pi.scope); await tick();
+ assert.match(pi.node('.candle-load-note').textContent,/Public price files are not provided/);
+ assert(!pubRequests.some(u=>u.includes('data/private/')));
  console.log('chart history: 503 + same-page retry, 1432 across six windows, daily reset, 404 fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
