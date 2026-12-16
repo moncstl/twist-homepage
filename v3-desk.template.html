@@ -74,7 +74,7 @@
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
     <section id="idx" class="pn" aria-labelledby="h1" style="flex:8 1 640px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h1" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">01</span>지수 · 2주 흐름과 콜·풋 판정</h2>
+        <h2 id="h1" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">01</span>지수 · 2주 흐름과 콜·풋 판정<button type="button" class="metric-help" data-metric-help="01" data-metric-label="지수와 2주 흐름" aria-label="지수와 2주 흐름 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <div role="group" aria-label="지수" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{idxTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 12px;border-radius:6px;font-size:12.5px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
           <button aria-pressed="{{rail}}" onClick="{{toggleRail}}" style="display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);font-size:12.5px;font-weight:600;color:var(--i2)"><span style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--i2);display:grid;place-items:center;background:{{railBg}};color:var(--onsel)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>판정 레일</button>
@@ -129,7 +129,7 @@
 
     <section id="dir" class="pn" aria-labelledby="h2" style="flex:4 1 380px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h2" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">02</span>방향 · 롱숏 국면</h2>
+        <h2 id="h2" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">02</span>방향 · 롱숏 국면<button type="button" class="metric-help" data-metric-help="02" data-metric-label="롱·숏 국면" aria-label="롱·숏 국면 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--up)"><span style="width:22px;height:22px;border-radius:6px;background:var(--upb);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></span>롱 우위(약)</span>
       </div>
       <div style="padding:12px var(--hp)">
@@ -165,7 +165,7 @@
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
     <section id="risk" class="pn" aria-labelledby="h3" style="flex:1 1 380px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h3" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">03</span>위험 지표</h2>
+        <h2 id="h3" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">03</span>위험 지표<button type="button" class="metric-help" data-metric-help="03" data-metric-label="위험 지표" aria-label="위험 지표 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700"><span style="width:22px;height:22px;border-radius:6px;background:var(--nb);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>{{ui.riskTitle}} · 각 기준 대비</span>
       </div>
       <p class="lb" style="margin:0;padding:6px var(--hp) 2px;display:flex;gap:14px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:-1px;margin-right:5px"></span>현재</span><span><span style="display:inline-block;width:2px;height:10px;background:var(--i3);vertical-align:-1px;margin-right:5px"></span>비교 기준</span></p>
@@ -181,7 +181,7 @@
 
     <section id="flow" class="pn" aria-labelledby="h4" style="flex:1 1 380px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h4" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">04</span>수급 · {{ui.flowAt}} 투자자별 순매수</h2>
+        <h2 id="h4" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">04</span>수급 · {{ui.flowAt}} 투자자별 순매수<button type="button" class="metric-help" data-metric-help="04" data-metric-label="투자자별 순매수" aria-label="투자자별 순매수 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <div role="group" aria-label="시장" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{flowTabs}}" as="t"><button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
       </div>
       <p class="lb" style="margin:0;padding:6px var(--hp) 2px;display:flex;flex-wrap:wrap;gap:4px 14px"><span><span style="display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--i2);vertical-align:0;margin-right:5px"></span>{{ui.flowAt}}</span><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink);vertical-align:0;margin-right:5px"></span>직전 거래일</span><span><span style="display:inline-block;width:0;height:10px;border-left:2px dashed var(--ink);vertical-align:-1px;margin-right:5px"></span>20일 평균</span></p>
@@ -207,28 +207,42 @@
 
     <section id="events" class="pn" aria-labelledby="h5" style="flex:1 1 380px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h5" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">05</span>다음 변수 · 경제 일정</h2>
+        <h2 id="h5" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">05</span>다음 변수 · 경제 일정<button type="button" class="metric-help" data-metric-help="05" data-metric-label="경제 일정" aria-label="경제 일정 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <span class="m lb">발표 시각 KST</span>
       </div>
-      <sc-for list="{{evs}}" as="e">
+      <div role="group" aria-label="경제 일정 보기 방식" style="display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px">
+        <button type="button" onClick="{{showEventsList}}" aria-pressed="{{eventListMode}}">목록</button>
+        <button type="button" onClick="{{showEventsCalendar}}" aria-pressed="{{eventCalendar}}">달력</button>
+      </div>
+      <sc-if value="{{eventCalendar}}">
+        <div aria-label="발표가 있는 날짜" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:6px;padding:8px 12px">
+          <sc-for list="{{eventDays}}" as="day">
+            <div style="min-width:0;padding:6px;border:1px solid var(--ln);border-radius:6px">
+              <b>{{day.day}}</b>
+              <sc-for list="{{day.items}}" as="evt"><a href="{{evt.detailHref}}" style="display:block;word-break:keep-all;overflow-wrap:anywhere">{{evt.t}} {{evt.name}}</a></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{eventListMode}}"><sc-for list="{{evs}}" as="e">
         <div style="display:grid;grid-template-columns:62px minmax(0,1fr) 86px 40px;gap:10px;align-items:center;padding:var(--rp) var(--hp);border-bottom:1px solid var(--ln);background:{{e.bg0}}">
           <span class="n" style="font-size:12px;line-height:1.35"><span style="display:block;font-weight:650">{{e.d}}</span><span class="m" style="color:var(--i3)">{{e.t}}</span></span>
           <span style="min-width:0;display:flex;flex-direction:column;gap:4px">
-            <span style="display:flex;align-items:center;gap:6px;min-width:0"><sc-if value="{{e.next}}"><span style="display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px 1px 4px;border-radius:6px;background:var(--wnb);color:var(--wn);font-size:10.5px;font-weight:750"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"></path></svg>다음</span></sc-if><span style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.name}}</span><span style="font-size:10.5px;color:var(--wn);white-space:nowrap">{{e.imp}}</span></span>
+            <span style="display:flex;align-items:center;gap:6px;min-width:0"><sc-if value="{{e.next}}"><span style="display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px 1px 4px;border-radius:6px;background:var(--wnb);color:var(--wn);font-size:10.5px;font-weight:750"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"></path></svg>다음</span></sc-if><a href="{{e.detailHref}}" style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.name}}</a><span style="font-size:10.5px;color:var(--wn);white-space:nowrap">{{e.imp}}</span></span>
             <sc-if value="{{e.hasCons}}"><span style="display:block;position:relative;height:6px;border-radius:3px;background:var(--wl)"><span style="position:absolute;top:0;bottom:0;left:{{e.cl}}%;width:{{e.cw}}%;border-radius:3px;background:var(--ln2)"></span><sc-if value="{{e.hasMid}}"><span style="position:absolute;top:-3px;bottom:-3px;left:{{e.cc}}%;width:2px;background:var(--ink)"></span></sc-if></span></sc-if>
             <sc-if value="{{e.hasNote}}"><span class="n" style="font-size:11.5px;color:var(--i2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.note}}</span></sc-if>
           </span>
           <span class="m" style="text-align:right;font-size:12px;font-weight:{{e.rw}};color:{{e.rc}};white-space:nowrap">{{e.rel}}</span>
           <button onClick="{{e.toggle}}" aria-label="{{e.aria}}" aria-pressed="{{e.added}}" style="width:40px;height:40px;border-radius:9px;border:1px solid {{e.bd}};background:{{e.bg}};color:{{e.fg}};display:grid;place-items:center;transition:background .2s,color .2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.icon}}"></path></svg></button>
         </div>
-      </sc-for>
+      </sc-for></sc-if>
       <p style="margin:auto 0 0;padding:9px var(--hp);font-size:11.5px;color:var(--i3)">막대 = 예상 범위 · 세로선 = 컨센서스 · 모래시계 = 다음 발표 · + 는 내 보드 일정에 담기</p>
     </section>
   </div>
 
   <section id="story" class="pn" aria-labelledby="h9" style="flex:8 1 640px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h9" style="margin:0;font-size:14px;font-weight:750">시장 해설 · {{ui.storyCount}}건</h2>
+        <h2 id="h9" style="margin:0;font-size:14px;font-weight:750">시장 해설 · {{ui.storyCount}}건<button type="button" class="metric-help" data-metric-help="09" data-metric-label="시장 해설" aria-label="시장 해설 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <span class="lb">{{ui.storyAt}} · 누르면 근거 보기</span>
       </div>
       <sc-for list="{{stories}}" as="r">
@@ -239,8 +253,8 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="color:var(--i3);transform:{{r.chev}};transition:transform .25s"><path d="m6 9 6 6 6-6"></path></svg>
           </button>
           <sc-if value="{{r.open}}">
-            <ol style="list-style:none;margin:0;padding:0 var(--hp) 14px 62px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px;animation:in .25s ease both">
-              <sc-for list="{{r.nodes}}" as="nd"><li style="padding:8px 10px;border-radius:8px;border:1px {{nd.bs}} {{nd.bc}};font-size:12.5px;line-height:1.5"><span style="display:flex;justify-content:space-between" class="lb"><span>{{nd.k}}</span><span style="color:{{nd.tc}}">{{nd.tag}}</span></span>{{nd.txt}}</li></sc-for>
+            <ol class="ui158-story-nodes">
+              <sc-for list="{{r.nodes}}" as="nd"><li style="padding:8px 10px;border-radius:8px;border:1px {{nd.bs}} {{nd.bc}};font-size:12.5px;line-height:1.5"><span style="display:flex;justify-content:space-between" class="lb"><span>{{nd.k}}</span><span style="color:{{nd.tc}}">{{nd.tag}}</span></span><span class="ui158-story-copy">{{nd.txt}}</span></li></sc-for>
             </ol>
           </sc-if>
         </div>
@@ -248,7 +262,7 @@
     </section>
 <section id="sector" class="pn" aria-labelledby="h7" style="flex:6 1 560px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h7" style="margin:0;font-size:14px;font-weight:750">섹터 흐름</h2>
+        <h2 id="h7" style="margin:0;font-size:14px;font-weight:750">섹터 흐름<button type="button" class="metric-help" data-metric-help="07" data-metric-label="섹터 흐름" aria-label="섹터 흐름 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <div style="display:flex;gap:10px;align-items:center"><span class="lb">{{secAt}}</span><sc-if value="{{secTierLine}}"><span class="lb" title="{{secTierHelp}}" style="white-space:nowrap">{{secTierLine}}</span></sc-if><div role="tablist" aria-label="섹터 보기" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{secTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div></div>
       </div>
       <div style="overflow-x:auto"><div style="min-width:620px">
@@ -268,7 +282,7 @@
     </section>
 <section id="top5" class="pn" aria-labelledby="h6">
     <div class="hd">
-      <h2 id="h6" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">06</span>관찰 종목 TOP 5 · 코스피100</h2>
+      <h2 id="h6" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">06</span>관찰 종목 TOP 5 · 코스피100<button type="button" class="metric-help" data-metric-help="06" data-metric-label="관찰 종목" aria-label="관찰 종목 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <span class="lb">{{ui.picksAt}} 산출 · 규칙 계산값 · 매수 권유 아님</span>
         <sc-if value="{{pickSignal.on}}"><span class="lb" title="{{pickSignal.title}}" style="white-space:nowrap;padding:2px 7px;border-radius:6px;border:1px solid var(--ln);background:var(--wl)">최근 채점 {{pickSignal.short}}</span></sc-if>
@@ -333,7 +347,7 @@
 
     <section id="relay" class="pn" aria-labelledby="h10" style="flex:4 1 380px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h10" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">10</span>글로벌 릴레이 · {{ui.relayAt}}</h2>
+        <h2 id="h10" style="margin:0;font-size:14px;font-weight:750"><span class="m" style="color:var(--i3);font-weight:500;margin-right:8px">10</span>글로벌 릴레이 · {{ui.relayAt}}<button type="button" class="metric-help" data-metric-help="10" data-metric-label="글로벌 릴레이" aria-label="글로벌 릴레이 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <span style="font-size:12.5px;font-weight:700;color:var(--wn)">{{ui.relayState}}</span>
       </div>
       <sc-for list="{{relay}}" as="r">
@@ -356,7 +370,7 @@
   </div>
 <sc-if value="{{verifyVisible}}"><section id="verify" class="pn" aria-labelledby="h8" style="flex:6 1 560px;display:flex;flex-direction:column">
       <div class="hd">
-        <h2 id="h8" style="margin:0;font-size:14px;font-weight:750">검증 · 성적표</h2>
+        <h2 id="h8" style="margin:0;font-size:14px;font-weight:750">검증 · 성적표<button type="button" class="metric-help" data-metric-help="08" data-metric-label="검증 성적표" aria-label="검증 성적표 도움말" aria-haspopup="dialog" aria-expanded="false">?</button></h2>
         <div role="tablist" aria-label="성적표 종류" style="display:flex;padding:2px;border-radius:8px;border:1px solid var(--ln)"><sc-for list="{{scoreTabs}}" as="t"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:28px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:{{t.bg}};color:{{t.col}}">{{t.label}}</button></sc-for></div>
       </div>
       <sc-if value="{{isPicks}}">

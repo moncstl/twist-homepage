@@ -2681,3 +2681,72 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
 /* 값이 없는 등락률 표시('—')는 지우지 않는다 — 정보는 그대로 두고 자리만 맞춘다. */
 .flow-etf a, .flow-meta a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--line);cursor:pointer}
 .flow-etf a:hover, .flow-meta a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* #158: 메뉴 밀도, 방법론 카드 및 성적표. */
+.sidenav .tree-branch + .tree-branch { margin-top: 3px; }
+.sidenav .side-nav .tree-toggle { min-height: 44px; padding-block: 5px; }
+.sidenav .side-nav .tree-sub { margin-block: 1px 4px; border-left: 0; padding-left: 3px; }
+.sidenav .side-nav .tree-leaf { min-height: 38px; padding-block: 5px; display: flex; align-items: center; word-break: keep-all; }
+.sidenav .side-nav .tree-leaf[aria-current="page"] { box-shadow: none; font-weight: 800; }
+.sidenav .tree-leaf:focus:not(:focus-visible) { outline: none; }
+.sidenav .side-foot { gap: 1px; padding-top: 8px; }
+.sidenav .side-foot .side-btn { padding-inline: 6px; border-color: transparent; background: transparent; font-size: .8125rem; color: var(--muted); }
+.sidenav .side-foot .side-btn:not([hidden]) { gap: .4em; }
+.sidenav .side-foot .side-btn:hover { text-decoration: underline; color: var(--text); }
+
+#guide .g30-card { width: 100%; max-width: none; margin-inline: 0; text-align: start; }
+#guide .g30-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#guide .g30-main { word-break: keep-all; overflow-wrap: break-word; }
+#scorecard .sc-detail.wide { grid-column: 1 / -1; }
+#scorecard .sc-table .tbl-wrap, #score-k100 .tbl-wrap { max-width: 100%; overflow-x: auto; }
+#score-k100 .score-date, #score-k100 .score-stock, #score-k100 .score-stock a,
+#scorecard .sc-table .nm em { white-space: nowrap; word-break: keep-all; }
+#scorecard .score-evidence h3 { margin-block: 0 6px; }
+#scorecard .score-evidence article, #score-k100 { scroll-margin-top: 6rem; }
+.gl-tip { box-sizing: border-box; width: min(300px, calc(100vw - 32px)); white-space: pre-line; max-height: calc(100dvh - 16px); overflow: auto; }
+@media (max-width: 760px) {
+  .sidenav .side-nav .tree-leaf, .sidenav .side-foot .side-btn { min-height: 44px; }
+  #guide .g30-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Portfolio form and stock combobox (UI follow-up #158). */
+#pfForm{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:end}
+#pfForm>label{grid-column:span 3}
+#pfForm>.pf-search-field{grid-column:span 3;position:relative;min-width:0}
+#pfForm>.pf-form-actions{grid-column:span 9;display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+#pfForm>.pf-form-actions .btn{margin:0;min-height:44px}
+#pfOptions{position:absolute;z-index:2;inset:100% 0 auto;min-width:min(300px,75vw);max-height:min(230px,35dvh);overflow:auto;padding:4px;margin:4px 0 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004}
+#pfOptions li{padding:9px 10px;margin:0;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+#pfOptions li[aria-selected="true"],#pfOptions li:hover{outline:1px solid currentColor;outline-offset:-2px;border-radius:5px}
+#pfRisk>summary{cursor:pointer;padding:10px 8px;min-height:44px;line-height:1.45;word-break:keep-all}
+#pfRisk[open]>summary{border-bottom:1px solid var(--line);font-weight:700}
+@media(max-width:650px){
+  #pfForm>label{grid-column:span 6}
+  #pfForm>.pf-search-field,#pfForm>.pf-form-actions{grid-column:1/-1}
+  #pfOptions{min-width:0}
+}
+
+.stock-quote-summary .d-kv{align-items:stretch}
+.metric-observation-trend .d-spark{width:100%;height:auto;min-height:75px}
+.candle-quote-links .candle-quote-note{margin:6px 0;color:var(--muted,inherit);font-size:.875rem;word-break:keep-all}
+.candle-quote-links .obj-action{white-space:nowrap}
+
+/* #158: 릴레이·일정·테마·섹터는 각 화면의 원래 자료를 보존한다. */
+#global .relay-head{min-height:68px}
+#global .relay-head small{word-break:keep-all}
+#global .relay-list .rl:has(> .rl-link){display:block;padding:0}
+#global .relay-list .rl-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 8px;padding:7px 2px;color:inherit;text-decoration:none}
+#global .relay-list .rl-link:hover .rl-name,#global .relay-list .rl-link:focus-visible .rl-name{text-decoration:underline}
+#global .relay-list .rl-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#themes > .wrap{width:100%;max-width:none;margin-inline:0;text-align:start}
+#themes .theme-card{position:relative;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#themes .theme-card h4 a::after{content:"";position:absolute;inset:0}
+#themes .theme-card ul a{position:relative;z-index:1;text-decoration:underline}
+#themes .theme-card:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+#sectors .flow-card .flow-etf{min-block-size:3.4em;overflow-wrap:anywhere;word-break:keep-all}
+#sectors .flow-etf-note{display:block;margin-top:2px;color:var(--muted)}
+#calendar .macro-cmp .hit-tag{word-break:keep-all;overflow-wrap:normal}
+#sectors .flow-sector-recent{font-size:12px;margin:.25rem 0}
+#tradeDesk .td-events-days:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:6px}
+#tradeDesk .td-event-day{min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px}
+#tradeDesk .td-event-day a{display:block;word-break:keep-all;overflow-wrap:anywhere}

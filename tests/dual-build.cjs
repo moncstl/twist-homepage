@@ -192,7 +192,12 @@ else {
     }
     for (const id of ['won-usd', 'us-ten-year', 'nasdaq-mini-position']) {
       const d = (snap.macro || {})[id];
-      if (!same(d, ['from', 'as_of', 'points', 'zero'])) { snapIssues.push(`${id} 키`); continue; }
+      const keys = ['from', 'as_of', 'points', 'zero'];
+      if (!same(d, keys) && !same(d, [...keys,'quote'])) { snapIssues.push(`${id} 키`); continue; }
+      if (Object.hasOwn(d,'quote')) {
+        const q=d.quote;
+        if (!same(q,['value','previous','previous_date']) || !Number.isFinite(q.value) || !Number.isFinite(q.previous) || !date.test(q.previous_date) || q.previous_date<d.from || q.previous_date>=d.as_of) snapIssues.push(`${id} 캡션 값/비교일`);
+      }
       if (!(date.test(d.from) && date.test(d.as_of)) || !(d.from <= d.as_of && d.as_of <= snap.kr_session)) snapIssues.push(`${id} 구간`);
       if (!Array.isArray(d.points) || d.points.length < 6 || d.points.length > 42) snapIssues.push(`${id} 점 개수`);
       else if (!d.points.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)) snapIssues.push(`${id} 점 값`);

@@ -3,6 +3,7 @@
  const markets={KOSPI:"코스피",KOSDAQ:"코스닥"}, roles={foreign:"외국인",institution:"기관",individual:"개인"};
  const ids=["won-usd","us-ten-year","nasdaq-mini-position"], date=/^\d{4}-\d{2}-\d{2}$/;
  const same=(x,k)=>x&&Object.keys(x).length===k.length&&k.every(n=>Object.hasOwn(x,n));
+ const readQuote=x=>same(x,["value","previous","previous_date"])&&Number.isFinite(x.value)&&Number.isFinite(x.previous)&&date.test(x.previous_date);
  const short=d=>d.slice(5).replace("-","/");
  /* 세션일과 조회 시각이 다를 수 있다(장 마감 뒤 다음 날 조립). 두 날짜를 섞지 않고 따로 적는다. */
  const seen=x=>x.kr_observed_at.slice(0,10)===x.kr_session
@@ -18,7 +19,7 @@
    Date.parse(x.kr_observed_at)<Date.now()+120000&&
    same(x.flow_bands,Object.keys(markets))&&Object.values(x.flow_bands).every(o=>
     same(o,Object.keys(roles))&&Object.values(o).every(n=>Number.isInteger(n)&&Math.abs(n)<=3))&&
-   same(x.macro,ids)&&Object.values(x.macro).every(o=>same(o,["from","as_of","points","zero"])&&date.test(o.from)&&date.test(o.as_of)&&
+   same(x.macro,ids)&&Object.values(x.macro).every(o=>(same(o,["from","as_of","points","zero"]) || same(o,["from","as_of","points","zero","quote"]) && readQuote(o.quote) && o.quote.previous_date>=o.from && o.quote.previous_date<o.as_of)&&date.test(o.from)&&date.test(o.as_of)&&
     o.from<=o.as_of&&o.as_of<=x.kr_session&&Array.isArray(o.points)&&o.points.length>=6&&o.points.length<=42&&
     o.points.every(n=>Number.isInteger(n)&&n>=0&&n<=100)&&(o.zero===null||Number.isInteger(o.zero)&&o.zero>=0&&o.zero<=100));
  }
@@ -58,10 +59,26 @@
    for(const [when,px,anchor] of [[d.from,13,"start"],[d.as_of,307,"end"]])
     make("text",{x:px,y:96,"text-anchor":anchor,"font-family":"system-ui","font-size":"13",fill:"#4a6074"}).textContent=short(when);
    old.replaceWith(svg);t.dateTime=d.as_of;t.textContent=d.as_of+" 기준";
+   const caption=document.querySelector('[data-db-quote="'+id+'"]');
+   if(!caption)continue;
+   const q=d.quote;
+   if(!q){caption.textContent="수치 미확인 · 이 차트의 원천 관측값이 연결되지 않았습니다.";continue;}
+   const fmt=(n,p)=>n.toLocaleString("ko-KR",{minimumFractionDigits:p,maximumFractionDigits:p});
+   const signed=(n,p)=>(n>0?"+":n<0?"−":"")+fmt(Math.abs(n),p);
+   const labels={"won-usd":["원","직전 관측 대비"],"us-ten-year":["%","직전 관측 대비"],"nasdaq-mini-position":["계약","전주 대비"]}[id];
+   const digits=id==="nasdaq-mini-position"?0:2;
+   const diff=q.value-q.previous;
+   const comparable=q.previous!==0 && (id!=="nasdaq-mini-position" || Math.sign(q.value)===Math.sign(q.previous));
+   // A signed weekly position is not a price return; label the absolute basis explicitly.
+   const rate=comparable?signed((id==="nasdaq-mini-position"?Math.abs(q.value)-Math.abs(q.previous):diff)/Math.abs(q.previous)*100,2)+"%":"등락률 해당 없음";
+   const display=labels[0]==="%"?fmt(q.value,digits)+"%":fmt(q.value,digits)+" "+labels[0];
+   const change=id==="us-ten-year"?signed(diff,2)+"%p · "+rate:id==="nasdaq-mini-position"?signed(diff,0)+"계약 · 규모 "+rate:rate;
+   caption.replaceChildren(node("strong","",display),node("small","",labels[1]+" "+change+" · 비교일 "+q.previous_date));
   }
  }
  fetch("data/home-market-snapshot.json",{cache:"no-cache",credentials:"omit"})
   .then(r=>{if(!r.ok)throw Error();return r.json()})
   .then(x=>{if(!valid(x))throw Error();flow(x);macro(x);document.documentElement.dataset.marketSnapshot=x.kr_session;})
-  .catch(()=>{document.querySelector("#home-kr-close-note").textContent="집계를 확인하지 못했습니다. 이전 수치를 오늘 자료로 표시하지 않습니다.";});
+  .catch(()=>{const n=document.querySelector("#home-kr-close-note");if(n)n.textContent="집계를 확인하지 못했습니다. 이전 수치를 오늘 자료로 표시하지 않습니다.";
+   document.querySelectorAll("[data-db-quote]").forEach(c=>{c.textContent="수치 미확인 · 자료를 불러오지 못했습니다.";});});
 })();

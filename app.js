@@ -312,8 +312,35 @@
     var rows = ((DATA.scorecard || {}).bench || {}).view || [];
     var k100 = rows.filter(function (r) { return r.primary; })[0] || {};
     document.querySelectorAll('[data-bind="mdd-kospi100"]').forEach(function (el) { el.textContent = signed(k100.mdd); });
-    var calAsOf = (DATA.calendar || {}).as_of;
+    var calAsOf = (DATA.schedule_meta || {}).as_of || (DATA.meta || {}).market_date;
     document.querySelectorAll('[data-bind="calendar.as_of"]').forEach(function (el) { el.textContent = calAsOf ? '기준 ' + calAsOf : '기준 —'; });
+    function sectorBasis() {
+      var asOf = DATA.sectors?.as_of;
+      var market = DATA.meta?.market_date;
+      document.querySelectorAll('[data-bind="sectors.as_of"], [data-bind="sectors.confirmed"]').forEach(function (el) {
+        el.textContent = asOf ? '확정 자금 ' + asOf + (market && market > asOf ? ' · 최신 거래일 ' + market + ' 자료 미확인' : '') : '확정 자금 기준일 미확인';
+      });
+    }
+    sectorBasis();
+    function themeBasis() {
+      var asOf = DATA.themes?.as_of;
+      var badge = document.querySelector('[data-bind="themes.as_of"]');
+      if (badge) badge.textContent = asOf ? asOf + ' 기준' : '테마 자료 기준일 미확인';
+    }
+    themeBasis();
+    document.addEventListener('mr:data', function (ev) { if (ev.detail === 'board') themeBasis(); });
+    var themes = document.getElementById('themes');
+    if (themes) {
+      if ('IntersectionObserver' in window) {
+        var lookout = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) {
+            lookout.disconnect();
+            loadPart('board').then(themeBasis);
+          }
+        });
+        lookout.observe(themes);
+      } else loadPart('board').then(themeBasis);
+    }
   })();
 
   /* v5 P0: 모바일 첫 화면의 지표별 기준 시각 — 한 줄 칩을 누르면 펼친다(목록은 지우지 않고 접기만). */
@@ -632,7 +659,7 @@
           var rng = (m.l != null && m.h != null) ? '예상 ' + comma(m.l, Math.abs(m.l) >= 1000 ? 0 : 2)
             + '~' + comma(m.h, Math.abs(m.h) >= 1000 ? 0 : 2) + ' · ' : '';
           return esc(m.n) + ' — ' + rng + '실제 ' + (m.a != null ? comma(m.a, Math.abs(m.a) >= 1000 ? 0 : 2) : '—')
-            + ' <b class="' + (m.a == null || m.hit == null ? '' : m.hit ? 'up' : 'down') + '">' + (m.a == null || m.hit == null ? '채점 대기' : m.hit ? '범위 안' : '범위 밖') + '</b>';
+            + ' <b class="' + (m.a == null || m.hit == null ? '' : m.hit ? 'up' : 'down') + '">' + (m.a == null ? '미발표/확인 대기' : m.hit == null ? '채점 대기' : m.hit ? '범위 안' : '범위 밖') + '</b>';
         }).join('<br>') + '</div></div>';
     }
     if ((d.events || []).length) {
@@ -827,7 +854,7 @@
     if (window.RadarChart) h += RadarChart.html('stock', d.c, d.m);
 
     /* 시세 */
-    h += '<section class="card d-card"><h3>시세·등락 <em>' + (s0.length > 2 ? '최근 ' + s0.length + '거래일' : '최근 20거래일') + '</em></h3>'
+    h += '<section class="card d-card wide stock-quote-summary"><h3>시세·등락 <em>' + (s0.length ? '최근 ' + s0.length + '거래일' : '보유 시세 자료 없음') + '</em></h3>'
       + '<div class="' + cls(d.chg) + '">' + sparkPath(d.series || [], 320, 56) + '</div>'
       + '<div class="d-kv">'
       + kv('현재가', lastClose != null ? won(lastClose) + '원' : '—', d.d ? d.d + ' 종가' : '')
@@ -836,9 +863,9 @@
       + '</div>'
       + '<p class="d-hint">' + (function () {
           var s2 = d.series || [];
-          if (s2.length < 2) return '최근 20거래일 종가 흐름입니다.';
+          if (s2.length < 2) return '종가 흐름을 그릴 관측값이 충분하지 않습니다. 가격 차트의 기준일은 별도로 표시합니다.';
           var mn = Math.min.apply(null, s2), mx = Math.max.apply(null, s2);
-          return '최근 ' + s2.length + '거래일 종가 흐름 — 최저 ' + won(mn) + '원 · 최고 ' + won(mx) + '원';
+          return '최근 ' + s2.length + '거래일 종가 흐름 — 최저 ' + won(mn) + '원 · 최고 ' + won(mx) + '원. 가격 차트의 기준일은 별도로 표시합니다.';
         })() + '</p></section>';
 
     /* 펀더멘털 */
@@ -1472,7 +1499,19 @@
     }
     if (typeof modalOpen === 'function' && modalOpen()) closeModal();
     var box, html;
-    if (kind === 'stock') { box = (DET.stocks || {})[code]; html = box ? renderStock(box) : detailNotFound(kind, code); }
+    if (kind === 'stock') {
+      box = (DET.stocks || {})[code];
+      var themeStock = /^[A-Z0-9]{6}$/.test(code) && document.querySelector('#themes .theme-card ul a[href="#detail/stock/' + code + '"]');
+      html = box ? renderStock(box) : detailNotFound(kind, code);
+      if (!box && themeStock) {
+        var title = esc(themeStock.textContent);
+        html = '<div class="wrap d-wrap"><header class="d-top"><button class="d-back" type="button" data-dback>← 돌아가기</button>'
+          + '<div class="d-title"><h2>' + title + '</h2><p class="d-sub">테마 구성 종목 · ' + code + '</p></div></header>'
+          + '<section class="card d-card wide"><h3>종목 자료</h3><p>사이트에 저장된 상세 시세는 없습니다.</p>'
+          + '<a class="obj-action" href="https://finance.naver.com/item/main.naver?code=' + code + '" rel="noopener noreferrer" target="_blank">Npay 증권 종목 상세 ↗</a> '
+          + '<a class="obj-action" href="#view/explore/themes">테마 레이더</a></section></div>';
+      }
+    }
     else if (kind === 'etf') { box = (DET.etfs || {})[code]; html = box ? renderEtf(box) : detailNotFound(kind, code); }
     else if (kind === 'sector' || kind === 'theme') {
       var named = window.RadarRelations && RadarRelations.entityInfo(kind, code, DATA);
@@ -1482,7 +1521,24 @@
         + '<div class="d-title"><h2>'+esc(box.n)+'</h2><p class="d-sub">'+label+' · 연결된 종목과 ETF</p></div></div></div>';
       if (kind === 'sector') html = renderSector(named?.id || code);
     }
-    else { box = (DET.indices || {})[code]; html = box ? renderIndex(box) : detailNotFound(kind, code); }
+    else {
+      box = (DET.indices || {})[code];
+      var relayRegion = (DATA.relay?.regions || []).find(function (r) {
+        return (r.items || []).some(function (x) { return x.symbol === code; });
+      });
+      var relayIndex = relayRegion?.items.find(function (x) { return x.symbol === code; });
+      if (box) html = renderIndex(box);
+      else if (relayIndex) {
+        // This saved observation does not imply a current price, breadth or foreign-investor total.
+        box = {n:relayIndex.name};
+        html = '<div class="wrap d-wrap"><header class="d-top"><button type="button" class="d-back" data-dback>← 돌아가기</button>'
+          + '<div class="d-title"><h2>' + esc(relayIndex.name) + '</h2><p class="d-sub">' + esc(relayRegion.label) + ' · 글로벌 증시 릴레이</p></div></header>'
+          + '<section class="card d-card wide"><h3>최근 기록된 관측</h3><div class="d-kv">'
+          + kv('지수 수치', relayIndex.price == null ? '—' : comma(relayIndex.price, 2), relayIndex.price == null ? '가격 원본 미제공' : '')
+          + kv('등락', pct(relayIndex.pct), '') + kv('관측 시각', esc(relayIndex.as_of || '미확인'), esc(relayIndex.status || ''))
+          + '</div><p class="d-hint">릴레이에 저장된 값입니다. 실시간 시세가 아닙니다.</p></section></div>';
+      } else html = detailNotFound(kind, code);
+    }
     if (window.RadarChart) RadarChart.unmount(dRoot);
     var lookupQuoteMarket = false;
     if (!box && window.RadarChart && !['sector','theme'].includes(kind)) {
@@ -1503,7 +1559,7 @@
     var back = dRoot.querySelector('[data-dback]');
     if (back) back.addEventListener('click', goBack);
     var info = window.RadarRelations && RadarRelations.entityInfo(kind, code, DATA);
-    var ttl = (box?.n || info?.name || code);
+    var ttl = (box?.n || themeStock?.textContent || info?.name || code);
     enterDetail(kind === 'sector' ? '업종 자금이동' : kind === 'theme' ? '테마 레이더' : kind === 'index' ? '시장' : '종목 탐색', ttl,
       '#view/'+({sector:'market/sectors',theme:'explore/themes',index:'market/global',etf:'explore/etf',stock:'explore/picks'}[kind]||'home'));
     addRelations(dRoot, kind, code, location.hash);
@@ -1561,8 +1617,96 @@
 
 
 
+  var macroSnapshotRequest, indicatorSnapshotRequest;
+  var marketDate = /^\d{4}-\d{2}-\d{2}$/;
+  var metricSeriesKey = { US10Y:'us10y', VIX:'vix', USDKRW:'usdkrw', NASDAQ:'nasdaq', SPX:'sp500', SP500:'sp500', SOX:'sox' };
+  var metricIssuer = { CAT:['Caterpillar','https://www.caterpillar.com/en/investors.html'],
+    GEV:['GE Vernova','https://www.gevernova.com/investors'] };
+  function marketSnapshot(path, schema, field) {
+    return fetch(path, { cache:'no-cache', credentials:'omit' })
+      .then(function(r) { if (!r.ok) throw Error('snapshot'); return r.json(); })
+      .then(function(x) { return x && x.schema === schema && x[field] && typeof x[field] === 'object' ? x : null; })
+      .catch(function() { return null; });
+  }
+  function macroSnapshot() {
+    return macroSnapshotRequest || (macroSnapshotRequest = marketSnapshot('data/macro-latest.json','macro_latest/v1','items'));
+  }
+  function indicatorSnapshot() {
+    return indicatorSnapshotRequest || (indicatorSnapshotRequest = marketSnapshot('data/indicator-series.json','indicator_series/v1','series'));
+  }
+  function macroQuote(x, key) {
+    var q = x && Object.hasOwn(x.items,key) && x.items[key];
+    return q && Number.isFinite(q.value) && marketDate.test(q.as_of || '') ? q : null;
+  }
+  function paintMacroHeader() {
+    if (!document.querySelector('[data-macro-card]')) return;
+    macroSnapshot().then(function(x) {
+      document.querySelectorAll('[data-macro-card]').forEach(function(tile) {
+        var key = tile.dataset.macroCard, q = macroQuote(x,key);
+        if (!q) return; // Retain the explicitly dated HTML fallback.
+        var value = tile.querySelector('.stat-value'), change = document.createElement('span');
+        change.className = 'chg ' + cls(q.chg);
+        change.textContent = Number.isFinite(q.chg) ? pct(q.chg) : '등락 미확인';
+        value.replaceChildren(comma(q.value,key === 'NQ' ? 1 : 2) + ' ',change);
+        tile.querySelector('.stat-foot').textContent = q.as_of + ' 기준 · 저장된 확정치';
+        var stamp = document.querySelector('[data-macro-date="'+key+'"]');
+        if (stamp) stamp.textContent = q.as_of + ' 기준';
+        var cards = (DATA.market && DATA.market.cards) || [];
+        var backing = cards.find(function(c) { return c.key === key; });
+        if (backing) Object.assign(backing,{value:q.value,pct:q.chg,as_of:q.as_of});
+      });
+      document.dispatchEvent(new CustomEvent('mr:data',{detail:'macro-quotes'}));
+    });
+  }
+  function paintMetricObservations(node, key, card) {
+    Promise.all([macroSnapshot(),indicatorSnapshot()]).then(function(payload) {
+      if (!node.isConnected) return;
+      var macro = payload[0], input = payload[1], macroKey = key === 'SPX' ? 'SP500' : key;
+      var q = macroQuote(macro,macroKey);
+      var seriesKey = Object.hasOwn(metricSeriesKey,key) ? metricSeriesKey[key] : key.toLowerCase();
+      var series = input && Object.hasOwn(input.series,seriesKey) && input.series[seriesKey];
+      var byDate = new Map();
+      if (series && Array.isArray(series.rows)) series.rows.forEach(function (r) {
+        if (r && marketDate.test(r.d || '') && Number.isFinite(r.v)) byDate.set(r.d,r.v);
+      });
+      var dates = [...byDate.keys()].sort(), day = dates.at(-1), before = dates.at(-2);
+      var latest = day && byDate.get(day), previous = before && byDate.get(before);
+      var useQuote = q && (!day || q.as_of >= day);
+      var date = useQuote ? q.as_of : day || card.as_of || '';
+      var value = useQuote ? q.value : day ? latest : card.value;
+      var unit = (useQuote ? q.unit : series && series.unit) || '';
+      var ratio = useQuote && Number.isFinite(q.chg) ? q.chg
+        : !useQuote && day && Number.isFinite(previous) && previous > 0 ? (latest / previous - 1) * 100
+        : !useQuote && !day && Number.isFinite(card.pct) ? card.pct : null;
+      var reason = !input && !macro ? '공개 자료 파일을 읽지 못했습니다.'
+        : (input && input.missing && Object.hasOwn(input.missing,seriesKey) && input.missing[seriesKey])
+        || '이 지표와 일치하는 공개 관측 자료가 연결되지 않았습니다.';
+      var asOf = date || (input && marketDate.test(input.as_of || '') ? '자료 점검 ' + input.as_of : '미확인');
+      var chartDates = dates.slice(-60);
+      node.innerHTML = '<div class="d-kv">'
+        + kv('수치', Number.isFinite(value) ? comma(value,unit === '%' ? 3 : 2) + (unit ? ' '+esc(unit) : '') : '미확인','')
+        + kv(useQuote || !before ? '전일 대비' : '직전 관측 대비', Number.isFinite(ratio) ? pct(ratio)
+          : !useQuote && day && Number.isFinite(previous) ? (latest > previous ? '+' : '') + comma(latest - previous,2) + (unit ? ' '+esc(unit) : '') : '미확인',
+          !useQuote && before ? before + ' 관측과 비교' : '')
+        + kv('기준일',esc(asOf),'') + '</div>'
+        + (Number.isFinite(value) ? (useQuote ? '<p class="d-hint">저장된 시장 요약 · 실시간 아님</p>' : '')
+          : '<p class="d-hint">' + esc(reason) + '</p>')
+        + (dates.length > 1 ? '<div class="metric-observation-trend"><h4>공개 관측 추세</h4>'
+          + '<p class="d-hint">차트 ' + chartDates[0] + ' ~ ' + day + (date !== day ? ' · 상단 관측 기준일과 다릅니다.' : '') + '</p>'
+          + sparkPath(chartDates.map(function(d) { return byDate.get(d); }),640,100)
+          + '<button type="button" class="obj-action" data-observation-history>기간별 수치와 일별 이력</button></div>' : '');
+      var historyButton = node.querySelector('[data-observation-history]');
+      if (historyButton) {
+        historyButton.hidden = !window.RadarIndicator;
+        if (!historyButton.hidden) historyButton.addEventListener('click',function() { window.RadarIndicator.open(seriesKey); });
+      }
+    });
+  }
+  paintMacroHeader();
+
   function openMetric(key) {
     var card = (((DATA.market || {}).cards) || []).find(function (x) { return x.key === key; });
+    if (!card && Object.hasOwn(metricIssuer,key)) card = {label:metricIssuer[key][0]+' · '+key, source:'기업 시세 및 연결 지표'};
     if (!card && key === 'BTC') card = {label:'비트코인 · KRW-BTC', source:'Upbit 공개 시세'};
     if (!card && /^[A-Z][A-Z0-9._-]{0,15}$/.test(key)) card = {label:key, source:'종가 상관 자료 · 종목 간 동행성'};
     if (!card) return false;
@@ -1573,13 +1717,13 @@
     dRoot.innerHTML = '<div class="wrap d-wrap"><header class="d-top"><button type="button" class="d-back" data-dback>← 돌아가기</button>'
       + '<div class="d-title"><h2>' + esc(card.label) + '</h2><p class="d-sub">' + esc(card.source || '공개 지표') + '</p></div></header>'
       + (window.RadarChart && (key === 'BTC'|| RadarChart.externalMetric(key)) ? RadarChart.html('metric', key) : '')
-      + (key === 'BTC' ? '<section class="card d-card"><a class="obj-action" href="#metric/VIX">VIX 변동성 지표</a></section></div>' : '<section class="card d-card wide"><h3>최근 관측값 <em>기존 대시보드 스냅샷</em></h3><div class="d-kv">'
-      + kv('수치', card.value == null ? '—' : comma(card.value, card.digits == null ? 2 : card.digits), '')
-      + kv('등락', card.pct == null ? '—' : pct(card.pct), '') + kv('기준시각', esc(card.as_of || '미확인'), card.state)
-      + '</div><p class="d-hint">' + esc(card.note || '') + '</p>'
+      + (key === 'BTC' ? '<section class="card d-card"><a class="obj-action" href="#metric/VIX">VIX 변동성 지표</a></section></div>' : '<section class="card d-card wide"><h3>최근 관측값</h3><div data-metric-observation><p class="d-hint">공개 관측값 확인 중…</p></div>'
+      + (Object.hasOwn(metricIssuer,key) ? '<p><a class="obj-action" href="'+esc(metricIssuer[key][1])+'" target="_blank" rel="noopener noreferrer">기업 공식 투자자 정보 ↗</a> <a class="obj-action" href="https://www.tradingview.com/symbols/NYSE-'+esc(key)+'/" target="_blank" rel="noopener noreferrer">외부 가격 차트 ↗</a></p>' : '')
       + '<a class="obj-action" href="#view/market/global">글로벌 시장에서 비교 →</a>'
       + '</section></div>');
     mountPriceChart(dRoot, 'metric', key);
+    var observations = dRoot.querySelector('[data-metric-observation]');
+    if (observations) paintMetricObservations(observations,key,card);
     enterDetail('글로벌 시장', card.label, '#view/market/global');
     if (!['BTC','NQ','VIX'].includes(key)) addRelations(dRoot, 'metric', key, location.hash);
     dRoot.querySelector('[data-dback]').addEventListener('click', goBack);
@@ -1604,15 +1748,31 @@
       '<a class="obj-action" href="' + esc(e.url) + '" rel="noopener">원본 발표 일정 ↗</a>' : '';
     var date = e ? esc(e.date || '미확인') : '—';
     var calDate = e && /^\d{4}-\d{2}-\d{2}$/.test(e.date||'') ? e.date : '';
+    var eventDay = /^\d{4}-\d{2}-\d{2}/.exec(at)?.[0] || '';
+    function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g,''); }
+    var macro = (DATA.scorecard?.macro?.rows || []).filter(function (x) { return norm(x.event_name) === norm(name); });
+    var exact = macro.filter(function (x) { return x.event_date === eventDay && x.event_time_kst === at.slice(11,16); });
+    var recorded = exact.length === 1 ? exact[0] : null;
+    var range = recorded?.forecast_low != null && recorded?.forecast_high != null ? esc(recorded.forecast_low) + ' ~ ' + esc(recorded.forecast_high) :
+      (e?.forecast != null ? esc(e.forecast) : '자료 없음');
+    var actual = e?.actual ?? recorded?.actual_val;
+    var asOf = DATA.schedule_meta?.as_of || DATA.meta?.market_date;
+    var historical = macro.filter(function (x) { return eventDay && x.event_date < eventDay; })
+      .sort(function (a,b) { return b.event_date.localeCompare(a.event_date); });
+    var historyHtml = historical.length ? '<ul>' + historical.map(function (x) {
+      var historicalRange = x.forecast_low != null && x.forecast_high != null ? esc(x.forecast_low) + ' ~ ' + esc(x.forecast_high) : '자료 없음';
+      return '<li>' + esc(x.event_date) + ' · 예상 ' + historicalRange + ' · 실제 ' + (x.actual_val == null ? '미확인' : esc(x.actual_val)) + '</li>';
+    }).join('') + '</ul>' : '<p class="d-hint">자료 없음 · 공개 자료에 같은 이름의 이전 발표 이력이 없습니다.</p>';
     dRoot.innerHTML = '<div class="wrap d-wrap"><header class="d-top"><button type="button" class="d-back" data-dback>← 돌아가기</button>'
       + '<div class="d-title"><h2>' + esc(name) + '</h2><p class="d-sub">경제 이벤트 · 발표와 한국장 반영일을 분리합니다</p></div></header>'
       + '<section class="d-card wide"><h3>발표 정보</h3><div class="d-kvs">'
       + kv('발표 시각', e ? esc(e.announce_label || at) : '이 날짜의 원본 기록 없음', '')
-      + kv('한국장 반영일', date, '') + kv('예상', e && e.forecast != null ? esc(e.forecast) : '—', '')
-      + kv('실제', e?.actual != null ? esc(e.actual) : '—', e?.actual==null?'원본 미확인':'') + kv('서프라이즈', e?.surprise != null ? esc(e.surprise) : '—', '')
+      + kv('한국장 반영일', date, '') + kv('예상 범위', range, '') + kv('자료 기준일', esc(asOf || '자료 없음'), '')
+      + kv('실제', actual == null ? '미발표/확인 대기' : esc(actual), '') + kv('서프라이즈', e?.surprise != null ? esc(e.surprise) : '—', '')
       + '</div><p class="d-hint">' + (e ? esc(e.announce_basis || '') : '지나간 일정이나 삭제된 링크일 수 있습니다.') + '</p>'
       + '<div class="entity-actions">' + source + (e&&e.announce_at ? '<button type="button" class="obj-action" data-ics-name="'+esc(e.name)+'" data-ics-at="'+esc(e.announce_at)+'">일정 저장</button>' : '')
       + '<a class="obj-action" href="#view/market/calendar">전체 일정</a></div></section>'
+      + '<section class="card d-card wide"><h3>역대 발표 이력</h3>' + historyHtml + '</section>'
       + (calDate && window.RadarRelations ? '<div data-event-relations></div>' : '') + '</div>';
     enterDetail('경제 일정', name, '#view/market/calendar');
     if (calDate && window.RadarRelations) RadarRelations.mount(dRoot.querySelector('[data-event-relations]'),RadarRelations.events(DATA,calDate,e));
@@ -1686,7 +1846,8 @@
       if (match.length !== 1) return;
       var a = document.createElement('a'); a.href = eventHref(match[0]); a.className = 'obj-action';
       a.textContent = match[0].name;
-      original.replaceWith(a);
+      a.textContent = '발표 상세';
+      cell.append(' ',a);
     });
   }
 
@@ -1734,7 +1895,7 @@
     if (!s) { dRoot.innerHTML = '<div class="wrap d-wrap"><p class="d-hint">이 스토리는 오늘 목록에 없습니다.</p><button type="button" class="linkbtn" data-dback>← 돌아가기</button></div>'; bindBack(); return; }
     var conf = { observed: '관측', inferred: '추론' };
     var h = '<div class="wrap d-wrap"><button type="button" class="linkbtn" data-dback>← 돌아가기</button>'
-      + '<h2 class="st-title">' + esc(s.title) + '</h2><p class="d-hint">' + esc(s.as_of) + ' 기준 · ' + esc((DATA.stories || {}).rule || '') + '</p><ol class="st-nodes">';
+      + '<h2 class="st-title">' + esc(s.title) + '</h2><p class="d-hint">' + esc(s.as_of) + ' 기준 · ' + esc((DATA.stories || {}).rule || '') + '</p><ol class="st-nodes ui158-story-nodes">';
     (s.nodes || []).forEach(function (n) {
       h += '<li><b>' + esc(n.step) + '</b><p>' + esc(n.text) + '</p><small>' + esc(n.src) + ' · ' + esc(n.as_of) + ' · ' + (conf[n.confidence] || esc(n.confidence)) + '</small></li>';
     });
@@ -2624,16 +2785,82 @@
   }
   window.SiteCore.evidence = { paint: paintEvidenceNotes };
 
-  function updatePfOptions() {
-    var options = $('#pfOptions');
-    options.replaceChildren();
-    MR.IDX.filter(function (item) { return /^[A-Z0-9]{6}$/i.test(item.t) && !item.nd; }).forEach(function (item) {
-      var option = document.createElement('option');
-      option.value = item.t;
-      option.label = item.n + ' ' + (item.hs || '');
-      options.append(option);
-    });
+  var pfInput = $('#pfCode'), pfList = $('#pfOptions'), pfChoices = [], pfActive = -1;
+  function pfCandidates() {
+    return MR.IDX.filter(function (item) { return /^[A-Z0-9]{6}$/i.test(item.t) && !item.nd; });
   }
+  function closePfOptions() {
+    pfList.hidden = true;
+    pfInput.setAttribute('aria-expanded', 'false');
+    pfInput.removeAttribute('aria-activedescendant');
+    pfActive = -1;
+  }
+  function setPfActive(index) {
+    pfActive = index;
+    Array.from(pfList.children).forEach(function (item, i) {
+      item.setAttribute('aria-selected', String(i === index));
+    });
+    var active = pfList.children[index];
+    if (active) {
+      pfInput.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function choosePfOption(index) {
+    var row = pfChoices[index];
+    if (!row) return;
+    pfInput.value = row.n + ' (' + row.t + ')';
+    closePfOptions();
+  }
+  function updatePfOptions() {
+    closePfOptions();
+    pfList.replaceChildren();
+    if (document.activeElement !== pfInput) return;
+    var key = pfInput.value.trim().toLocaleLowerCase('ko');
+    // Search keys (including Hangul initials) never become visible option labels.
+    pfChoices = pfCandidates().filter(function (item) {
+      return !key || [item.t, item.n, item.hs].some(function (part) {
+        return String(part || '').toLocaleLowerCase('ko').includes(key);
+      });
+    }).slice(0, 12);
+    pfChoices.forEach(function (item, i) {
+      var option = document.createElement('li');
+      option.id = 'pfOption-' + i;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.optionIndex = i;
+      option.textContent = item.n + ' (' + item.t + ')';
+      pfList.append(option);
+    });
+    if (pfChoices.length) {
+      pfList.hidden = false;
+      pfInput.setAttribute('aria-expanded', 'true');
+    }
+  }
+  pfInput.addEventListener('input', updatePfOptions);
+  pfInput.addEventListener('focus', updatePfOptions);
+  pfInput.addEventListener('blur', closePfOptions);
+  pfInput.addEventListener('keydown', function (event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (pfList.hidden) updatePfOptions();
+      if (pfList.hidden) return;
+      event.preventDefault();
+      var n = pfChoices.length;
+      setPfActive(pfActive < 0 ? (event.key === 'ArrowUp' ? n - 1 : 0) :
+        (pfActive + (event.key === 'ArrowUp' ? n - 1 : 1)) % n);
+    } else if (event.key === 'Enter' && !pfList.hidden && pfActive >= 0) {
+      event.preventDefault(); choosePfOption(pfActive);
+    } else if (event.key === 'Escape' && !pfList.hidden) {
+      event.preventDefault(); event.stopPropagation(); closePfOptions();
+    }
+  });
+  pfList.addEventListener('mousedown', function (event) { event.preventDefault(); });
+  pfList.addEventListener('click', function (event) {
+    var option = event.target.closest('[data-option-index]');
+    if (option) choosePfOption(Number(option.dataset.optionIndex));
+  });
+  pfForm.addEventListener('reset', closePfOptions);
   function openPortfolio() {
     if (pfDialog.open) return;
     updatePfOptions();
@@ -2669,7 +2896,12 @@
   pfForm.addEventListener('submit', function (event) {
     event.preventDefault();
     var query = $('#pfCode').value.trim();
-    var match = MR.IDX.find(function (item) { return item.t === query || item.n === query || item.hs === query; });
+    var normalized = query.toLocaleLowerCase('ko');
+    var match = pfCandidates().find(function (item) {
+      return [item.t, item.n, item.hs, item.n + ' (' + item.t + ')'].some(function (value) {
+        return value && String(value).toLocaleLowerCase('ko') === normalized;
+      });
+    });
     var row = { c: (match?.t || query).toUpperCase(), qty: $('#pfQty').valueAsNumber,
       avg: $('#pfAvg').valueAsNumber, note: $('#pfNote').value.trim() };
     var manual=$('#pfWeight').valueAsNumber;
@@ -3498,6 +3730,7 @@
   /* v6 W2 지연 데이터가 도착하면 그 데이터를 쓰는 화면만 다시 그린다(검색 색인·관심 목록·L1·L2 요약·상세 도구) */
   document.addEventListener('mr:data', function (ev) {
     var n = ev.detail;
+    if (n === 'macro-quotes') { paintMood(); paintRisk(); paintL2(); return; }
     if (n === 'search' || n === 'search_rich') IDX.forEach(function (e) { if (e && e.t) idxBy[e.t] = e; });
     try { renderWatch(); } catch (e) {}
     try { paintL2(); paintCheck(); } catch (e) {}
@@ -3583,67 +3816,100 @@
   /* 섹터 자금이동 카드의 '대표주'·'대표 ETF' 이름을 해당 상세로 연결한다(2026-12-15).
      이름→코드 사전은 공개 검색 색인(search_index)과 종목 마스터에서 만든다. 코드를 모르면 글자만 둔다. */
   (function linkSectorCards() {
-    var byName = new Map();
-    function put(name, kind, code) {
-      if (!name || !code) return;
-      var key = String(name).trim();
-      if (!key || byName.has(key)) return;
-      byName.set(key, { kind: kind, code: String(code) });
-    }
-    (IDX || []).forEach(function (e) {
-      if (!e || !e.n || !e.t) return;
-      var kind = e.m === 'ETF' ? 'etf' : 'stock';
-      if (/^[0-9A-Z]{6}$/i.test(String(e.t))) put(e.n, kind, e.t);
-    });
-    var ins = (DATA.master || {}).instruments || {};
-    Object.keys(ins).forEach(function (code) { if (Array.isArray(ins[code])) put(ins[code][0], 'stock', code); });
-    function link(text, kind, code, label) {
+    var cards = document.querySelectorAll('#sectors .flow-card');
+    if (!cards.length) return;
+    var sectors = DATA.sectors || {};
+    var latestObservation;
+    var observationalDay;
+    var supplement = document.createElement('p');
+    supplement.className = 'mini-note';
+    supplement.textContent = '확정 자금과 최신 거래일의 업종 등락은 서로 다른 자료입니다.';
+    document.querySelector('#sectors .flow-grid')?.before(supplement);
+    function link(text, kind, code) {
       var a = document.createElement('a');
       a.href = '#detail/' + kind + '/' + encodeURIComponent(code);
       a.textContent = text;
-      a.setAttribute('aria-label', label + ' 상세 보기');
+      a.setAttribute('aria-label', text + ' 상세 보기');
       return a;
     }
     function paint() {
-      document.querySelectorAll('#sectors .flow-card').forEach(function (card) {
-        card.querySelectorAll('.flow-meta b, .flow-etf').forEach(function (el) {
-          if (el.dataset.linked === '1' || el.querySelector('a')) return;
-          var raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
-          if (!raw || raw === '—') return;
-          var name = raw.replace(/^대표 ETF ·\s*/, '').replace(/\s*[—–-]\s*$/, '').trim();
-          var hit = byName.get(name);
-          if (!hit) return;
-          el.dataset.linked = '1';
-          if (el.classList.contains('flow-etf')) {
-            el.textContent = '대표 ETF · ';
-            el.append(link(name, hit.kind, hit.code, name));
-          } else {
-            el.textContent = '';
-            el.append(link(name, hit.kind, hit.code, name));
+      var etfs = DATA.details?.etfs || {};
+      var searchEtfs = (IDX || []).filter(function (x) { return x?.m === 'ETF'; });
+      cards.forEach(function (card) {
+        var item = (sectors.inflow || []).find(function (x) { return x.name === card.dataset.sector; });
+        if (!item) return;
+        var lead = Array.from(card.querySelectorAll('.flow-meta b')).find(function (b) { return b.textContent.trim() === item.lead; });
+        var indexed = (IDX || []).find(function (x) { return x?.m !== 'ETF' && x?.n === item.lead && /^[A-Z0-9]{6}$/.test(x.t); });
+        if (lead && indexed && !lead.querySelector('a')) lead.replaceChildren(link(item.lead, 'stock', indexed.t));
+        var observation = (latestObservation || []).find(function (x) { return String(x.id) === String(item.id); });
+        if (observation && Number.isFinite(observation.c)) {
+          var recent = card.querySelector('[data-sector-recent]');
+          if (!recent) {
+            recent = document.createElement('p'); recent.className = 'flow-sector-recent';
+            recent.dataset.sectorRecent = 'true';
+            card.querySelector('.flow-meta')?.after(recent);
           }
-        });
+          recent.textContent = '최신 업종 등락 ' + pct2(observation.c) + ' · ' + observationalDay;
+        }
+        var line = card.querySelector('.flow-etf');
+        if (!line) {
+          line = document.createElement('div'); line.className = 'flow-etf'; card.append(line);
+        }
+        var quote = Object.values(etfs).find(function (x) { return x?.n === item.etf && Number.isFinite(x.chg) && /^\d{4}-\d{2}-\d{2}$/.test(x.d); });
+        var etfCode = searchEtfs.find(function (x) { return x.n === item.etf && /^[A-Z0-9]{6}$/.test(x.t); })?.t || quote?.c
+          || observation?.etfs?.find(function (x) { return x.n === item.etf && x.m === 'KR' && /^[A-Z0-9]{6}$/.test(x.t); })?.t;
+        var val = Number.isFinite(item.etf_chg) ? item.etf_chg : quote?.chg;
+        var dt = Number.isFinite(item.etf_chg) ? sectors.as_of : quote?.d;
+        var note = document.createElement('small'); note.className = 'flow-etf-note';
+        var display = document.createElement('b');
+        display.className = cls(val);
+        display.textContent = pct2(val);
+        note.textContent = Number.isFinite(val) ? (dt || '기준일 미확인') + ' 기준' :
+          (item.etf ? '공개 등락 자료 미확인' : '대표 ETF 미지정');
+        line.replaceChildren('대표 ETF · ', item.etf && etfCode ? link(item.etf,'etf',etfCode) : item.etf || '미지정', ' ', display, note);
       });
     }
     paint();
-    document.addEventListener('mr:data', paint);
-    /* 색인·마스터는 이 화면에서 아직 안 받았을 수 있다 — 받은 뒤 한 번 더 칠한다. */
-    if (!byName.size && MR && MR.load) {
-      Promise.all([MR.load('master'), MR.load('search')]).then(function () {
-        (IDX || []).forEach(function (e) {
-          if (!e || !e.n || !e.t || !/^[0-9A-Z]{6}$/i.test(String(e.t))) return;
-          put(e.n, e.m === 'ETF' ? 'etf' : 'stock', e.t);
+    document.addEventListener('mr:data', function (ev) {
+      if (ev.detail === 'detail' || ev.detail === 'search') paint();
+    });
+    function loadData() {
+      if (MR?.load) Promise.all([MR.load('detail'), MR.load('search')]);
+      fetch('data/daily/heatmap_sector.json', { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw Error('sector observations unavailable');
+        return r.json();
+      }).then(function (days) {
+        if (!Array.isArray(days)) return;
+        var latest = days.filter(function (x) {
+          return /^\d{4}-\d{2}-\d{2}$/.test(x?.d) && Array.isArray(x.items) && x.items.length;
+        }).sort(function (a,b) { return b.d.localeCompare(a.d); })[0];
+        if (!latest) return;
+        latestObservation = latest.items; observationalDay = latest.d;
+        supplement.textContent = '최신 업종 등락 ' + observationalDay + ' 기준 · 확정 자금 집계 ' + (sectors.as_of || '기준일 미확인') + '와 별도입니다.';
+        document.querySelectorAll('[data-bind="sectors.as_of"], [data-bind="sectors.confirmed"]').forEach(function (el) {
+          el.textContent = '확정 자금 ' + (sectors.as_of || '기준일 미확인') + ' · 업종 등락 ' + observationalDay;
         });
-        var ins = (DATA.master || {}).instruments || {};
-        Object.keys(ins).forEach(function (code) { if (Array.isArray(ins[code])) put(ins[code][0], 'stock', code); });
         paint();
-      });
+      }).catch(function () { supplement.textContent += ' 최신 업종 등락은 확인하지 못했습니다.'; });
     }
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (x) { return x.isIntersecting; })) { observer.disconnect(); loadData(); }
+      });
+      cards.forEach(function (card) { observer.observe(card); });
+    } else loadData();
   })();
-
   makeSectionActions();
 
   /* ── 18) P1-2 용어 툴팁 — 정의는 여기 한 곳. 숫자·수치는 넣지 않는다(기간 상수 '20일'·'1·5거래일' 제외) ── */
   var GLOSSARY = {
+    grade: ['채점', '무엇: 결과를 확인해 점수를 매긴 건수입니다.\n읽기: 10/30은 30건 중 10건을 채점했다는 뜻입니다.\n주의: 아직 채점하지 않은 건은 틀린 것으로 세지 않습니다.'],
+    prediction: ['예측 적중(방향)', '무엇: 예상한 상승·하락 방향이 맞은 건수입니다.\n읽기: 맞힌 건수와 채점한 건수를 같이 봅니다.\n주의: 방향을 맞혀도 이익이 났다는 뜻은 아닙니다.'],
+    execution: ['가상 체결(경로)', '무엇: 장중 가격 움직임까지 반영한 가상 거래 결과입니다.\n읽기: 종가가 회복해도 장중 손절선에 닿으면 가상 손실이 될 수 있습니다.\n주의: 실제 계좌 거래나 손익이 아닙니다.'],
+    'realized-rr': ['평균 손익비', '무엇: 이긴 거래의 평균 이익과 진 거래의 평균 손실을 비교합니다.\n읽기: 1이면 한 번 이겼을 때와 한 번 졌을 때의 평균 크기가 같습니다.\n주의: 승률은 따로 봅니다.'],
+    'grading-criteria': ['채점 기준', '무엇: 어떤 결과를 맞음이나 틀림으로 판단했는지 설명합니다.\n읽기: 어느 시점의 가격인지와 장중 움직임을 반영했는지 확인합니다.\n주의: 채점 기준이 다른 전략은 같은 비율로만 비교하지 않습니다.'],
+    'macro-range': ['거시지표 예상 범위 적중', '무엇: 발표된 숫자가 미리 본 범위에 들어왔는지 확인합니다.\n읽기: 실제로 나온 값이 표시된 건수부터 봅니다.\n주의: 범위 적중과 시장 방향 적중은 다릅니다.'],
+    'gauge-direction': ['롱·숏 국면 방향 적중', '무엇: 점수가 가리킨 시장 방향을 실제 움직임과 비교합니다.\n읽기: 다음 거래일 방향과 맞은 건수를 함께 봅니다.\n주의: 같은 방향이라고 수익을 보장하지 않습니다.'],
     mdd: ['MDD(최대 낙폭)', '건별 가상 체결 수익률을 신호 순서대로 누적했을 때, 고점에서 가장 크게 떨어진 폭입니다.'],
     stop: ['무효가', '가격이 닿으면 그 시나리오가 틀린 것으로 보는 가격, 곧 신호가 깨지는 선입니다. ATR 손절밴드와는 다른 값입니다.'],
     atr: ['ATR 손절밴드', '최근 20일 평균 변동폭(ATR)으로 잡은 참고 손절 폭입니다. 변동성 기준이라 무효가와 다른 값입니다.'],

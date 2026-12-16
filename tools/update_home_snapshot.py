@@ -34,6 +34,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import os
 import re
 import sqlite3
@@ -96,6 +97,7 @@ def normalise(series: list[tuple[str, float]], zero_line: bool) -> dict:
         "as_of": series[-1][0],
         "points": [scale(v) for v in values],
         "zero": scale(0) if zero_line else None,
+        "quote": {"value": values[-1], "previous": values[-2], "previous_date": series[-2][0]},
     }
 
 
@@ -246,13 +248,20 @@ def validate(doc: dict) -> list[str]:
     if set(macro) != {"won-usd", "us-ten-year", "nasdaq-mini-position"}:
         problems.append("macro 계열 구성 오류")
     for name, series in macro.items():
-        if set(series) != {"from", "as_of", "points", "zero"}:
+        if set(series) not in ({"from", "as_of", "points", "zero"}, {"from", "as_of", "points", "zero", "quote"}):
             problems.append(f"{name} 키 구성 오류")
             continue
         if not (date_re.match(series["from"]) and date_re.match(series["as_of"])):
             problems.append(f"{name} 날짜 형식 오류")
         elif not (series["from"] <= series["as_of"] <= kr):
             problems.append(f"{name} 구간이 세션일을 넘습니다")
+        if "quote" in series:
+            q = series["quote"]
+            if not isinstance(q, dict) or set(q) != {"value", "previous", "previous_date"} or not all(
+                    type(q[k]) in (float, int) and math.isfinite(q[k]) for k in ("value", "previous")) or not (
+                    isinstance(q["previous_date"], str) and date_re.fullmatch(q["previous_date"]) and
+                    series["from"] <= q["previous_date"] < series["as_of"]):
+                problems.append(f"{name} quote 오류")
         pts = series["points"]
         if not isinstance(pts, list) or not (6 <= len(pts) <= MAX_POINTS):
             problems.append(f"{name} 점 개수 오류({len(pts)})")

@@ -23,11 +23,63 @@
   }
   /* @private-only:end */
 
-  const header = document.querySelector('.site-chrome');
+  const header = document.querySelector('.site-chrome, [data-sc-sidebar]');
   if (!header) return;
 
   const root = header.dataset.scRoot || '';
   const url = (path) => new URL(root + path, document.baseURI).href;
+
+  // Dedicated pages keep their own header/search and share one site-wide side menu.
+  if (!document.querySelector('.sidenav')) {
+    const groups = [
+      ['홈', [['오늘 상황판', 'index.html']]],
+      ['시장', [['글로벌 릴레이·유동성', 'market-detail.html#view/market/global'], ['경제 일정(2주)', 'market-detail.html#view/market/calendar'], ['업종 자금이동', 'market-detail.html#view/market/sectors'], ['업종 히트맵', 'heatmap.html'], ['공시·공식 뉴스', 'market-detail.html#view/market/sources']]],
+      ['종목 탐색', [['기업 관계도(수주·공시)', 'relations.html'], ['관찰 구간 TOP 5', 'market-detail.html#view/explore/picks'], ['수급·공매도', 'market-detail.html#view/explore/flow'], ['ETF 2안', 'market-detail.html#view/explore/etf'], ['테마 레이더', 'market-detail.html#view/explore/themes'], ['ETF 일일 원장', 'market-detail.html#view/explore/etf-lab']]],
+      ['리서치', [['우리 리포트', 'reports/index.html'], ['시황 브리핑', 'market-briefing.html'], ['그림 용어집', 'glossary/index.html'], ['돈의 궤도', 'orbit.html']]],
+      ['검증', [['전략 성적표', 'market-detail.html#view/verify/scorecard'], ['영상 허브', 'market-detail.html#view/verify/content'], ['보는 법·방법론', 'market-detail.html#view/verify/guide'], ['큰손 13F 보유', 'market-detail.html#view/verify/battle']]],
+      ['내 보드', [['관심종목·계획', 'market-detail.html#view/my/watch']]],
+    ];
+    const currentPath = location.pathname.replace(/\/index\.html$/, '/');
+    const reportsPath = new URL(url('reports/')).pathname;
+    const isCurrent = (path) => {
+      if (path === 'reports/index.html') return currentPath.startsWith(reportsPath);
+      const target = new URL(url(path));
+      return !target.hash && currentPath === target.pathname.replace(/\/index\.html$/, '/');
+    };
+    const layout = document.createElement('details');
+    layout.className = 'sc-site-side';
+    const label = document.createElement('summary');
+    label.textContent = '시장 레이더 메뉴';
+    layout.append(label);
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', '시장 레이더 전체 메뉴');
+    groups.forEach(([title, links]) => {
+      const group = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = title;
+      group.open = links.some(([, path]) => isCurrent(path));
+      group.append(summary);
+      const ul = document.createElement('ul');
+      links.forEach(([name, path]) => {
+        const item = document.createElement('li');
+        const a = document.createElement('a');
+        a.textContent = name;
+        a.href = url(path);
+        if (isCurrent(path)) a.setAttribute('aria-current', 'page');
+        item.append(a);
+        ul.append(item);
+      });
+      group.append(ul);
+      nav.append(group);
+    });
+    layout.append(nav);
+    const wide = window.matchMedia('(min-width: 1120px)');
+    const fit = () => { layout.open = wide.matches; };
+    fit();
+    wide.addEventListener('change', fit);
+    document.body.classList.add('sc-with-side');
+    header.after(layout);
+  }
 
   /* ── 1) 전역 기준 시각 ─────────────────────────────────── */
   const dateEl = header.querySelector('[data-sc-date]');

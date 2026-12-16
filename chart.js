@@ -30,6 +30,8 @@
   }
   function loadChart(key) {
     if (requests.has(key)) return requests.get(key);
+    // NQ/VIX raw bars are not distributed: use provider links and separate approved observations.
+    if (key==='metric-NQ'||key==='metric-VIX') return Promise.resolve({fault:'missing'});
     /* 지수 일별 원본은 개인용 폴더에 먼저 두고(공개 화면에는 지수 포인트 원본을 싣지 않는다),
        없으면 기존 공개 차트 폴더를 본다. 다른 자산은 지금처럼 data/charts 하나만 본다. */
     /* 공개용은 지수 포인트 원본을 싣지 않는다 — 없는 파일을 부르지 않고 바로 '공개하지 않음'으로 간다
@@ -211,9 +213,10 @@
   function quoteLinksPanel(kind, code, market){
     const links=quoteLinks(kind,code,market);
     if(!links.length)return '';
-    return '<nav class="candle-quote-links candle-periods" aria-label="'+word('외부 시세 제공처','External quote providers')+'">'+
+    return '<nav class="candle-quote-links" aria-label="'+word('외부 시세 제공처','External quote providers')+'">'+
+      '<p class="candle-quote-note">'+word('새 탭에서 열립니다. 제공처별로 시세 지연 또는 미지원이 있을 수 있습니다.','Opens in a new tab. Quotes may be delayed or unavailable at individual providers.')+'</p><div class="candle-periods">'+
       links.map(([label,url])=>'<a class="obj-action" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('')+
-      '<small>'+word('새 탭에서 열립니다. 제공처별로 시세 지연 또는 미지원이 있을 수 있습니다.','Opens in a new tab. Quotes may be delayed or unavailable at individual providers.')+'</small></nav>';
+      '</div></nav>';
   }
   function externalPricePanel(key) {
     if(!Object.hasOwn(externalPriceSymbols,key))return '';
