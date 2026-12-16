@@ -65,11 +65,13 @@
         { label: '글로벌 릴레이·유동성', href: '#view/market/global', leaf: 'market/global' },
         { label: '경제 일정(2주)', href: '#view/market/calendar', leaf: 'market/calendar' },
         { label: '업종 자금이동', href: '#view/market/sectors', leaf: 'market/sectors' },
+        { label: '업종 히트맵', href: 'heatmap.html' },
         { label: '공시·공식 뉴스', href: '#view/market/sources', leaf: 'market/sources' }
       ] },
     { key: 'stocks', label: '종목', en: 'Stocks', href: '#view/explore/picks', icon: 'stocks', note: '종목·수급·ETF·테마', branch: 'explore', desk: 'top5', tab: 'stocks',
       children: [
         { label: '관찰 구간 TOP 5', href: '#view/explore/picks', leaf: 'explore/picks' },
+        { label: '기업 관계도(수주·공시)', href: 'relations.html' },
         { label: '수급·공매도', href: '#view/explore/flow', leaf: 'explore/flow' },
         { label: 'ETF 2안', href: '#view/explore/etf', leaf: 'explore/etf' },
         { label: 'ETF 일일 원장', href: '#view/explore/etf-lab', leaf: 'explore/etf-lab' },

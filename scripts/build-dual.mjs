@@ -33,6 +33,9 @@ const SKIP_TOP = new Set([
 /* 상업용에서만 빼는 것 */
 const PRIVATE_ONLY_FILES = new Set(['notes.html', 'implementation.html']);
 const PRIVATE_ONLY_DIRS = new Set(['vendor']);
+/* 상업용에서 빠져야 하는 경로(폴더 중첩 표기). data/private 은 지수 일별 원본처럼
+   공개 화면에 싣지 않는 자료를 두는 곳이다(홈 정책: 현물 지수 원본 가격 차트 미표시). */
+const PRIVATE_ONLY_PATHS = ['data/private'];
 const TEXT_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.webmanifest', '.txt', '.xml']);
 
 const log = (...a) => console.log(...a);
@@ -224,6 +227,7 @@ function build() {
     }
   }
   /* 4) vendor 번들 + 라이선스 */
+  for (const rel of PRIVATE_ONLY_PATHS) fs.rmSync(path.join(pub, rel), { recursive: true, force: true });
   bundleVendor(pub, htmlFiles, stats);
   fs.rmSync(path.join(pub, 'vendor'), { recursive: true, force: true });
   licenses(pub);
@@ -234,6 +238,7 @@ function build() {
   /* 5) 산출물 기록 */
   const report = {
     built_at: new Date().toISOString(),
+    private_only_paths: PRIVATE_ONLY_PATHS,
     source: { main: (() => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })() },
     private: { files: walk(priv).length, bytes: walk(priv).reduce((n, f) => n + fs.statSync(path.join(priv, f)).size, 0) },
     public: { files: walk(pub).length, bytes: walk(pub).reduce((n, f) => n + fs.statSync(path.join(pub, f)).size, 0) },

@@ -2461,14 +2461,21 @@ body.detail-open{padding-bottom:var(--tabbar-h,64px)}
 .side-nav .tree-leaf[aria-current="page"]{background:color-mix(in srgb,var(--accent) 18%,var(--surface));font-weight:780;box-shadow:inset 3px 0 var(--accent)}
 .menu-word{display:none}
 .relation-mount:empty{display:none}
-.relation-hub{min-width:0;margin:12px 0 20px;padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow-wrap:anywhere}
+/* 한글 어절이 한 글자만 다음 줄로 떨어지지 않게 한다('…반영 같은 / 날' 방지).
+   긴 주소·코드는 break-word 로 끊고, 좁은 화면에서는 어절 유지가 우선이다. */
+.relation-hub{min-width:0;margin:12px 0 20px;padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:13px;background:var(--surface);word-break:keep-all;overflow-wrap:break-word}
 .relation-head h3{margin:0;color:var(--text);font-size:1.125rem}
 .relation-head p{margin:3px 0 10px;color:var(--muted);font-size:.875rem;line-height:1.5}
-.relation-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-.relation-group{padding:9px;border:1px solid var(--line-soft,var(--line));border-radius:9px;min-width:0}
+.relation-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+/* 그룹이 하나뿐이면 오른쪽을 비워 두지 않고 전체 폭을 쓴다 */
+.relation-groups>.relation-group:only-child{grid-column:1 / -1}
+.relation-group{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid var(--line-soft,var(--line));border-radius:9px;min-width:0;word-break:keep-all;overflow-wrap:break-word}
+.relation-group h4{margin:0}
 .relation-group h4{margin:0 0 7px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.9375rem;color:var(--text);line-height:1.4}
 .relation-group h4 span{color:var(--muted);font-size:.8125rem;font-variant-numeric:tabular-nums}
-.relation-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.relation-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1 1 auto;align-content:start}
+/* 한 그룹만 있을 때는 카드가 화면 폭만큼 늘어나지 않게 최소 폭 기준으로 여러 열을 쓴다 */
+.relation-group:only-child .relation-cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .relation-cards li{margin:0;min-width:0}
 .relation-cards a{display:grid;align-content:start;gap:3px;height:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;color:var(--text);line-height:1.35}
 .relation-cards a:hover,.relation-cards a:focus-visible,.radar-start a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
@@ -2506,7 +2513,8 @@ body.detail-open{padding-bottom:var(--tabbar-h,64px)}
 @media(max-width:720px){.relation-groups{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:359px){.relation-cards{grid-template-columns:minmax(0,1fr)}}
 .relation-card-copy{display:grid;align-content:start;gap:3px}
-.relation-more{display:block;margin-top:4px;min-height:44px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.relation-more{display:block;margin-top:auto;min-height:40px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.relation-group:only-child .relation-more{align-self:flex-start;margin-top:4px}
 main .footer{display:none}
 .tech-controls{margin:8px 0}
 .tech-controls summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--text)}
@@ -2660,3 +2668,16 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
   .side-foot .install-btn{display:flex; align-items:center; gap:6px}
   .side-foot .install-btn[hidden]{display:none}
 }
+
+/* 상세·카드 공통: 한글 어절 유지(2026-12-15) — 한 글자만 다음 줄로 떨어지는 문제 방지 */
+.d-kv span, .d-kv em, .d-hint, .d-sub, .d-tbl td, .d-tbl th,
+.td-row .td-meta, .stat-foot, .l1-card p, .l1-num span, .d-chip span,
+.card h3 em, .card p, .empty-note { word-break:keep-all; overflow-wrap:break-word; }
+.d-price b, .d-tbl td.num, .d-kv b { overflow-wrap:normal; }
+
+/* 섹터 자금이동 카드(2026-12-15) — 대표 ETF 줄 유무와 상관없이 카드 바닥을 맞춘다 */
+.flow-grid .flow-card{display:flex;flex-direction:column}
+.flow-grid .flow-card .flow-etf{margin-top:auto}
+/* 값이 없는 등락률 표시('—')는 지우지 않는다 — 정보는 그대로 두고 자리만 맞춘다. */
+.flow-etf a, .flow-meta a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--line);cursor:pointer}
+.flow-etf a:hover, .flow-meta a:hover{border-bottom-color:var(--accent);color:var(--accent)}

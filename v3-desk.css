@@ -127,3 +127,9 @@ body.td-present[data-site-view=home]:not(.detail-open) .side-scrim:not([hidden])
 @media(min-width:601px) and (max-width:1010px){
 .td-table .td-desktop-only{display:none}
 }
+
+/* 누를 수 있는 수급 행 — 누르면 기간별(5~240일) 누적 순매수 시트가 열린다(2026-12-15) */
+.td-row.td-flow-act{cursor:pointer; border-radius:6px; margin:0 -6px; padding-inline:6px; transition:background .12s ease}
+.td-row.td-flow-act:hover{background:var(--td-soft, rgba(0,0,0,.04))}
+.td-row.td-flow-act:focus-visible{outline:2px solid var(--td-ink, currentColor); outline-offset:1px}
+.td-row.td-flow-act .td-num{text-decoration:underline; text-decoration-color:rgba(0,0,0,.18); text-underline-offset:3px}

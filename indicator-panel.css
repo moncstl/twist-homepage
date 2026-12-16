@@ -1,0 +1,37 @@
+/* 지표 시계열 패널(2026-12-15) — 위험·수급 행을 눌렀을 때 열리는 표·추세 */
+.ind-panel{
+  width:min(760px,94vw); max-height:86vh; padding:0; border:1px solid var(--line);
+  border-radius:14px; background:var(--surface); color:var(--text); box-shadow:0 18px 48px rgba(15,23,42,.28);
+  overflow:auto; word-break:keep-all; overflow-wrap:break-word;
+}
+.ind-panel::backdrop{background:rgba(15,17,21,.42)}
+.ind-head{position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 16px; border-bottom:1px solid var(--line); background:var(--surface)}
+.ind-head h2{margin:0; font-size:1.02rem; line-height:1.35}
+.ind-close{flex:none; min-height:34px; padding:4px 12px; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface-2); color:var(--muted); font:inherit; font-size:12.5px; cursor:pointer}
+.ind-close:hover{border-color:var(--accent); color:var(--text)}
+.ind-body{padding:12px 16px 18px}
+.ind-sum{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:0 0 4px}
+.ind-sum b{font-size:1.35rem; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.ind-sum span{color:var(--muted); font-size:12px; line-height:1.5}
+.ind-note{margin:6px 0 10px; color:var(--muted); font-size:12px; line-height:1.6}
+.ind-cap{margin:0 0 10px; color:var(--muted); font-size:11.5px}
+.ind-trend{display:block; width:100%; height:150px; margin:2px 0 2px}
+.ind-trend .ind-axis{stroke:var(--line-soft); stroke-width:1; vector-effect:non-scaling-stroke}
+.ind-trend .ind-line{fill:none; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke}
+.ind-trend .ind-dot{fill:var(--accent)}
+.ind-tablewrap{max-width:100%; overflow-x:auto; margin:4px 0 10px}
+.ind-table{width:100%; border-collapse:collapse; font-size:12.5px; min-width:460px}
+.ind-table th{text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11.5px; font-weight:750}
+.ind-table td{padding:6px; border-bottom:1px dashed var(--line-soft); vertical-align:middle}
+.ind-table td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.ind-cov{display:inline-block; white-space:nowrap; padding:1px 7px; border:1px solid var(--line-soft); border-radius:999px; font-size:11px; color:var(--muted)}
+.ind-cov.part{border-color:var(--accent); color:var(--accent); font-weight:700}
+.ind-cov.none{border-style:dashed}
+.ind-daily summary{cursor:pointer; min-height:34px; font-size:12.5px; font-weight:750; color:var(--muted)}
+.ind-daily summary em{font-style:normal; font-weight:600}
+@media (max-width:600px){
+  .ind-panel{width:100vw; max-width:100vw; max-height:92vh; border-radius:14px 14px 0 0}
+  .ind-body{padding:12px 12px 20px}
+}

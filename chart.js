@@ -9,6 +9,8 @@
   const intradayReviewHours = [9,10,11,12,13];
   const intradayReviewMin = 30;
   const word=(ko,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ko;
+  /* 개인용에서 공개용 문구('공개 가격 원본은 제공하지 않습니다')가 나오면 자료가 있는데도 없다고 읽힌다. */
+  const publicBuild=((typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-build'))||'')==='public';
   function historyPage(data, page) {
     const pages=Math.max(1,Math.ceil(data.length/PAGE_SIZE));
     const p=Math.min(pages-1,Math.max(0,page));
@@ -28,21 +30,33 @@
   }
   function loadChart(key) {
     if (requests.has(key)) return requests.get(key);
-    const req=fetch('data/charts/'+key+'.json').then(async r=>{
-      if (!r.ok) return {fault:r.status===404?'missing':'failed'};
-      const raw=await r.json();
-      if (!raw||typeof raw!=='object'||Array.isArray(raw)) return {fault:'failed'};
-      const positivePrice=/^(stock|etf)-/.test(key);
-      const daily=rows(raw.daily,false,positivePrice);
-      const periods=Object.fromEntries(labels.slice(1).map(([k])=>[k,rows(raw.minute?.[k],true,positivePrice)]));
-      if (!daily.length&&!Object.values(periods).some(x=>x.length)) return {fault:'failed'};
-      return {model:{...raw,daily,minute:periods,
-        intradayReview:intradayReviewMarkets.has(key)?reviewIntradayCoverage(raw):null}};
-    }).catch(()=>({fault:'failed'})).then(result=>{
-      if (result.fault&&requests.get(key)===req) requests.delete(key);
+    /* 지수 일별 원본은 개인용 폴더에 먼저 두고(공개 화면에는 지수 포인트 원본을 싣지 않는다),
+       없으면 기존 공개 차트 폴더를 본다. 다른 자산은 지금처럼 data/charts 하나만 본다. */
+    /* 공개용은 지수 포인트 원본을 싣지 않는다 — 없는 파일을 부르지 않고 바로 '공개하지 않음'으로 간다
+       (404 요청을 남기지 않아 콘솔에도 아무것도 찍히지 않는다). */
+    const paths = /^index-/.test(key)
+      ? (publicBuild ? [] : ['data/private/charts/' + key + '.json', 'data/charts/' + key + '.json'])
+      : ['data/charts/' + key + '.json'];
+    if (!paths.length) return Promise.resolve({ fault: 'missing' });
+    const readOne = (i) => fetch(paths[i], { credentials: 'omit' }).then(async r => {
+      if (!r.ok) {
+        if (r.status === 404 && i + 1 < paths.length) return readOne(i + 1);
+        return { fault: r.status === 404 ? 'missing' : 'failed' };
+      }
+      const raw = await r.json();
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { fault: 'failed' };
+      const positivePrice = /^(stock|etf)-/.test(key);
+      const daily = rows(raw.daily, false, positivePrice);
+      const periods = Object.fromEntries(labels.slice(1).map(([k]) => [k, rows(raw.minute?.[k], true, positivePrice)]));
+      if (!daily.length && !Object.values(periods).some(x => x.length)) return { fault: 'failed' };
+      return { model: { ...raw, daily, minute: periods,
+        intradayReview: intradayReviewMarkets.has(key) ? reviewIntradayCoverage(raw) : null } };
+    });
+    const req = readOne(0).catch(() => ({ fault: 'failed' })).then(result => {
+      if (result.fault && requests.get(key) === req) requests.delete(key);
       return result;
     });
-    requests.set(key,req);
+    requests.set(key, req);
     return req;
   }
   const imports = new Map(), requests = new Map(), mounted = new WeakMap();
@@ -602,9 +616,12 @@
       retry.hidden=noPrice;
       retry.disabled=loading||noPrice;
       loadNote.textContent=noPrice?
-        (issuerPanel?word('공개 가격 원본은 제공하지 않습니다. 외부 시세와 공식 발표·공시를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.',
-          'Public price files are not provided. View external quotes or official filings, or open your CSV to calculate indicators in this tab.'):
-          word('공개 가격 원본은 제공하지 않습니다. 외부 시세를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.','Public price files are not provided. View external quotes, or open your CSV to calculate indicators in this tab.')):
+        (publicBuild?
+          (issuerPanel?word('공개 가격 원본은 제공하지 않습니다. 외부 시세와 공식 발표·공시를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.',
+            'Public price files are not provided. View external quotes or official filings, or open your CSV to calculate indicators in this tab.'):
+            word('공개 가격 원본은 제공하지 않습니다. 외부 시세를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.','Public price files are not provided. View external quotes, or open your CSV to calculate indicators in this tab.')):
+          word('이 대상의 일별 원본이 아직 연결되지 않았습니다. 아래 외부 시세·공시를 보거나, 내 시세 CSV를 불러와 이 탭에서 지표를 계산할 수 있습니다.',
+            'The daily source for this instrument is not connected yet. Use the external quotes and filings below, or open your CSV to calculate indicators in this tab.')):
         fault==='missing'?word('이 대상의 차트 파일이 아직 없습니다.','No full chart file is available for this instrument.'):
         (fault?word('차트 데이터를 불러오지 못했습니다.','The chart data could not be loaded.'):'');
       technical=analyzeWindow(period==='daily'?daily:full,series);
