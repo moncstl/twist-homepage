@@ -61,8 +61,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
 <link rel="stylesheet" href="ui-158-entity-links.css?v=1">
 <script defer src="ui-158-entity-links.js?v=1"></script>
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="shared-page-ui.css?v=1">
 </head>
 <body>
+<a class="tw-skip" href="#tw-main">본문으로 바로가기</a>
 <header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:900px">
 <div class="sc-inner">
 <a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
@@ -75,7 +77,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
 <ul class="sc-results" data-sc-results></ul>
 </div>
 </header>
-<div class="wrap">
+<main id="tw-main" class="wrap tw-page" tabindex="-1">
 
 <h1>커뮤니티</h1>
 <p class="lead">종목·시장 이야기를 사이트에 남기고, 텔레그램으로 알림을 받는 자리입니다. <b>지금은 화면만 열려 있습니다.</b></p>
@@ -120,11 +122,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}
 
 <div class="actions"><a href="vision.html">왜 개인정보를 받지 않는지</a><a href="notes.html" data-private-only>공지·개발 노트</a></div>
 
-<footer>
+<footer role="contentinfo">
 <nav aria-label="사이트 안내"><a href="vision.html">만드는 이유</a><a href="notes.html" data-private-only>공지·개발 노트</a><a href="community.html">커뮤니티</a><a href="ask.html">AI에게 묻기</a><a href="guide.html">보는 법</a><a href="market-briefing.html">마감 시황</a></nav>
 투자 권유가 아닙니다. 모든 수치는 기준 시각과 함께 보세요.
 </footer>
-</div>
+</main>
 <script src="write-auth.js?v=1" defer></script>
 <script src="write-api.js?v=1" defer></script>
 <script>

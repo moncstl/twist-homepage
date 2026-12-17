@@ -56,8 +56,10 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
 <link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script><link rel="stylesheet" href="ui-158-entity-links.css?v=1">
 <script defer src="ui-158-entity-links.js?v=1"></script>
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="shared-page-ui.css?v=1">
 </head>
 <body>
+<a class="tw-skip" href="#tw-main">본문으로 바로가기</a>
 <header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:980px">
 <div class="sc-inner">
 <a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
@@ -70,7 +72,7 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
 <ul class="sc-results" data-sc-results></ul>
 </div>
 </header>
-<div class="wrap">
+<main id="tw-main" class="wrap tw-page" tabindex="-1">
 <header>
   <h1>뉴스 데스크</h1>
   <div class="topnav"><a href="chart.html">우리 차트</a><a href="heatmap.html">히트맵</a><a href="guide.html">보는 법</a></div>
@@ -95,7 +97,7 @@ input[type=search]{font:inherit;color:var(--text);background:var(--panel);border
 <div class="feed" id="feed"></div>
 <button class="more" id="more" type="button" hidden>더 보기</button>
 <p class="note">출처: 우리 DB · 네이버증권 등 · 라벨은 원문에 붙은 종목·섹터 태그를 그대로 씁니다.</p>
-</div>
+</main>
 
 <div id="entityModal" class="modal" hidden>
   <div class="modal-back" data-close></div>

@@ -31,15 +31,17 @@ dt{color:var(--muted)}
 .fund{padding:.7rem 0;border-top:1px solid var(--border)}
 .fund:last-child{padding-bottom:0}
 .fund p{margin:.1rem 0;font-size:.9rem}
-.fund a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:680}
+.fund > a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:680}
 .notes{padding-top:1rem;margin-top:1rem;border-top:1px solid var(--border)}
 </style>
 <link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script><link rel="stylesheet" href="reading-path.css?v=1"><link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
 <link rel="stylesheet" href="ui-158-entity-links.css?v=1">
 <script defer src="ui-158-entity-links.js?v=1"></script>
+<link rel="stylesheet" href="shared-page-ui.css?v=1">
 </head>
 <body>
+<a class="tw-skip" href="#tw-main">본문으로 바로가기</a>
 <header class="site-chrome" data-sc-root="" style="--sc-max:1088px">
 <div class="sc-inner">
 <a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
@@ -52,7 +54,7 @@ dt{color:var(--muted)}
 <ul class="sc-results" data-sc-results></ul>
 </div>
 </header>
-<main class="shell">
+<main id="tw-main" tabindex="-1" class="shell tw-page">
 <header>
 <p class="kicker">SEC EDGAR · FORM N-PORT</p>
 <h1>ETF 편입 공시 이력</h1>
@@ -65,37 +67,43 @@ dt{color:var(--muted)}
 <article class="panel" data-period="2026-09-30">
 <h2>기준일 <time datetime="2026-09-30">2026-09-30</time></h2>
 <dl><dt>SEC 제출일</dt><dd><time datetime="2026-11-27">2026-11-27</time></dd></dl>
-<div class="fund"><h3>IVV</h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029094/0002071691-26-029094-index.htm">IVV 9월 SEC 공시 원문</a></div>
-<div class="fund"><h3>ITOT</h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029118/0002071691-26-029118-index.htm">ITOT 9월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-ivv">IVV</a></h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029094/0002071691-26-029094-index.htm">IVV 9월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-itot">ITOT</a></h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029118/0002071691-26-029118-index.htm">ITOT 9월 SEC 공시 원문</a></div>
 </article>
 <article class="panel" data-period="2026-06-30">
 <h2>기준일 <time datetime="2026-06-30">2026-06-30</time></h2>
 <dl><dt>SEC 제출일</dt><dd><time datetime="2026-08-25">2026-08-25</time></dd></dl>
-<div class="fund"><h3>IVV</h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019760/0002071691-26-019760-index.html">IVV 6월 SEC 공시 원문</a></div>
-<div class="fund"><h3>ITOT</h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019750/0002071691-26-019750-index.htm">ITOT 6월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-ivv">IVV</a></h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019760/0002071691-26-019760-index.html">IVV 6월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-itot">ITOT</a></h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019750/0002071691-26-019750-index.htm">ITOT 6월 SEC 공시 원문</a></div>
 </article>
 <article class="panel" data-period="2026-03-31">
 <h2>기준일 <time datetime="2026-03-31">2026-03-31</time></h2>
 <dl><dt>SEC 제출일</dt><dd><time datetime="2026-05-28">2026-05-28</time></dd></dl>
-<div class="fund"><h3>IVV</h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012459/0002071691-26-012459-index.htm">IVV 3월 SEC 공시 원문</a></div>
-<div class="fund"><h3>ITOT</h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012496/0002071691-26-012496-index.htm">ITOT 3월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-ivv">IVV</a></h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012459/0002071691-26-012459-index.htm">IVV 3월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-itot">ITOT</a></h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012496/0002071691-26-012496-index.htm">ITOT 3월 SEC 공시 원문</a></div>
 </article>
 <article class="panel" data-period="2025-12-31">
 <h2>기준일 <time datetime="2025-12-31">2025-12-31</time></h2>
 <dl><dt>SEC 제출일</dt><dd><time datetime="2026-02-25">2026-02-25</time></dd></dl>
-<div class="fund"><h3>IVV</h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004238/0002071691-26-004238-index.htm">IVV 12월 SEC 공시 원문</a></div>
-<div class="fund"><h3>ITOT</h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004244/0002071691-26-004244-index.htm">ITOT 12월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-ivv">IVV</a></h3><p>iShares Core S&amp;P 500 ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004238/0002071691-26-004238-index.htm">IVV 12월 SEC 공시 원문</a></div>
+<div class="fund"><h3><a href="#filings-itot">ITOT</a></h3><p>iShares Core S&amp;P Total U.S. Stock Market ETF</p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004244/0002071691-26-004244-index.htm">ITOT 12월 SEC 공시 원문</a></div>
 </article>
+</section>
+<section class="panel notes" id="filings-ivv" aria-labelledby="filings-ivv-title" tabindex="-1">
+<h2 id="filings-ivv-title">IVV 공시 이력</h2><p>이 사이트에서 확인한 SEC 공시입니다. 종목 시세나 일별 보유내역은 제공하지 않습니다.</p><ul><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029094/0002071691-26-029094-index.htm">2026-09-30 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019760/0002071691-26-019760-index.html">2026-06-30 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012459/0002071691-26-012459-index.htm">2026-03-31 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004238/0002071691-26-004238-index.htm">2025-12-31 기준 SEC 공시 원문</a></li></ul>
+</section>
+<section class="panel notes" id="filings-itot" aria-labelledby="filings-itot-title" tabindex="-1">
+<h2 id="filings-itot-title">ITOT 공시 이력</h2><p>이 사이트에서 확인한 SEC 공시입니다. 종목 시세나 일별 보유내역은 제공하지 않습니다.</p><ul><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126029118/0002071691-26-029118-index.htm">2026-09-30 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019750/0002071691-26-019750-index.htm">2026-06-30 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126012496/0002071691-26-012496-index.htm">2026-03-31 기준 SEC 공시 원문</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004244/0002071691-26-004244-index.htm">2025-12-31 기준 SEC 공시 원문</a></li></ul>
 </section>
 <section class="panel notes" id="exposure" aria-labelledby="exposure-title">
 <h2 id="exposure-title">NVDA 합산 노출 예시</h2>
 <p><time datetime="2026-06-30">2026-06-30</time>과 <time datetime="2025-12-31">2025-12-31</time> SEC 공시에서 계산한 값입니다. 각 ETF가 공시한 NVDA 평가액을 같은 ETF의 순자산으로 나눴습니다.</p>
 <h3>2026-06-30 기준</h3>
-<dl><dt>IVV 내 NVDA</dt><dd>7.51%</dd><dt>ITOT 내 NVDA</dt><dd>6.63%</dd><dt>IVV 50% + ITOT 50% 가정</dt><dd><strong>7.07%</strong></dd></dl>
+<dl><dt><a href="#filings-ivv">IVV</a> 내 NVDA</dt><dd>7.51%</dd><dt><a href="#filings-itot">ITOT</a> 내 NVDA</dt><dd>6.63%</dd><dt>IVV 50% + ITOT 50% 가정</dt><dd><strong>7.07%</strong></dd></dl>
 <p>합산 비중은 반올림 전 수치로 계산했습니다. 실제 투자자의 보유내역이나 최신 노출이 아닙니다.</p>
 <p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019760/iSCoreSP500.htm">IVV 평가액·순자산이 있는 공시 부속표</a> · <a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126019750/iSCoreSPTotUSStMk.htm">ITOT 공시 부속표</a></p>
 <h3>2025-12-31 기준</h3>
-<dl><dt>IVV 내 NVDA</dt><dd>7.74%</dd><dt>ITOT 내 NVDA</dt><dd>6.85%</dd><dt>IVV 50% + ITOT 50% 가정</dt><dd><strong>7.29%</strong></dd></dl>
+<dl><dt><a href="#filings-ivv">IVV</a> 내 NVDA</dt><dd>7.74%</dd><dt><a href="#filings-itot">ITOT</a> 내 NVDA</dt><dd>6.85%</dd><dt>IVV 50% + ITOT 50% 가정</dt><dd><strong>7.29%</strong></dd></dl>
 <p><a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004238/iSh_Core_SP_500_ETF.htm">IVV 공시 부속표</a> · <a href="https://www.sec.gov/Archives/edgar/data/1100663/000207169126004244/iSh_Core_SP_Tot_US_SM_ETF.htm">ITOT 공시 부속표</a></p>
 </section>
 <section class="notes" aria-labelledby="basis">

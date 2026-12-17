@@ -26,7 +26,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 .chip[disabled]{opacity:.3;cursor:not-allowed}
 /* 키보드로 움직일 때 어디에 초점이 있는지 보이게 한다(마우스 클릭에는 테두리를 안 그린다) */
 .chip:focus-visible,.ranges button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none}
+canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:pan-y pinch-zoom}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:8px 2px 0}
 .legend b{color:var(--text)}
 .events{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -119,10 +119,12 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
 <link rel="stylesheet" href="site-chrome.css?v=1"><script defer src="site-chrome.js?v=1"></script><link rel="stylesheet" href="ui-158-entity-links.css?v=1">
-<script defer src="ui-158-entity-links.js?v=1"></script>
+<script defer src="ui-158-entity-links.js?v=2"></script>
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="shared-page-ui.css?v=1">
 </head>
 <body>
+<a class="tw-skip" href="#tw-main">본문으로 바로가기</a>
 <header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:1100px">
 <div class="sc-inner">
 <a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
@@ -135,7 +137,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 <ul class="sc-results" data-sc-results></ul>
 </div>
 </header>
-<div class="wrap">
+<main id="tw-main" class="wrap tw-page" tabindex="-1">
 <header>
   <h1>우리 차트 · 1년 일봉</h1>
   <div class="topnav"><a href="heatmap.html">히트맵</a><a href="news.html">뉴스</a><a href="reports/2026-12-10-fomc-after.html">픽클 리서치</a><a href="guide.html">보는 법</a></div>
@@ -204,7 +206,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
 </section>
 
 <p class="note" id="note">불러오는 중…</p>
-</div>
+</main>
 <div id="entityModal" class="modal" hidden>
   <div class="modal-back" data-close></div>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="emTitle">
@@ -253,6 +255,13 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var showMA = true, DPR = Math.min(window.devicePixelRatio || 1, 2);
   var data = null, macro = [], news = [], videos = [], reports = [], blogs = [], sector = [], theme = [], indices = [];
   var context = {}, benchmarks = {}, research = [];
+  var chartEntities = new Map();
+  function instrumentHref(code) {
+    var kind = chartEntities.get(code);
+    var hash = kind && window.RadarEntityLinks?.detailHref(kind, code);
+    return hash ? 'market-detail.html' + hash : '';
+  }
+
   var markerHits = [];
   var view = { lo: 0, hi: 0 };
 
@@ -753,7 +762,12 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     var title = ev.t || ev.k || '기록';
     var tags = '', body = '', links = '';
     var info = context[data && data.symbol] || {};
-    if (data && data.symbol) tags += '<a class="tag stock" href="chart.html?code=' + encodeURIComponent(data.symbol) + '">' + esc(info.name || data.symbol) + ' · ' + esc(info.sectorName || '종목') + '</a>';
+    if (data && data.symbol) {
+      var href = instrumentHref(data.symbol);
+      var stockLabel = esc(info.name || data.symbol);
+      tags += href ? '<a class="tag stock" href="' + esc(href) + '">' + stockLabel + ' 상세</a>' :
+        '<span class="tag stock">' + stockLabel + '</span>';
+    }
     if (info.sectorName) tags += '<a class="tag sector" href="heatmap.html?sector=' + encodeURIComponent(info.sectorName) + '">' + esc(info.sectorName) + '</a>';
     if (ev.items && ev.items.length) {
       body = ev.items.map(function (r) { return '[' + r.k + '] ' + r.t + (r.tp ? ' · 목표가 ' + Number(r.tp).toLocaleString() + '원' : '') + (r.op ? ' · ' + r.op : ''); }).join('\n');
@@ -828,7 +842,13 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     });
   }
 
-  getJSON('data/daily/index.json').then(function (meta) {
+  Promise.all([getJSON('data/daily/index.json'), getJSON('data/search.json')]).then(function (files) {
+    var meta = files[0];
+    for (var row of files[1].search_index || []) {
+      if (!row.nd && ['KOSPI','KOSDAQ','ETF'].includes(row.m)) {
+        chartEntities.set(row.t, row.m === 'ETF' ? 'etf' : 'stock');
+      }
+    }
     var codes = Object.keys(meta || {});
     if (!codes.length) { note.textContent = 'index.json을 찾지 못했습니다.'; return; }
     sel.innerHTML = codes.map(function (c) {
@@ -888,13 +908,18 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     tip.style.top = Math.max(pad, Math.min(top, window.innerHeight - th - pad)) + 'px';
   });
   canvas.addEventListener('mouseleave', function () { tip.hidden = true; });
+  var suppressMarkerClick = false;
   canvas.addEventListener('click', function (e) {
+    if (suppressMarkerClick && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); return; }
     var r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     var best = null;
     markerHits.forEach(function (m) { if (Math.abs(m.x - mx) <= 7 && Math.abs(m.y - my) <= 11) best = m; });
-    if (best) openEntity(best.ev);
+    if (best) { e.stopPropagation(); openEntity(best.ev); }
   });
-  document.getElementById('entityModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeEntity(); });
+  document.getElementById('entityModal').addEventListener('click', function (e) {
+    if (e.target.closest('a[href]')) { e.stopPropagation(); return; }
+    if (e.target.closest('[data-close]')) closeEntity();
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEntity(); });
 
   /* ---------- 확대·이동 ---------- */
@@ -923,16 +948,21 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
   var ptrs = {}, lastMid = null, lastDist = 0;
   function ptrList() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
   canvas.addEventListener('pointerdown', function (e) {
+    if (!ptrList().length) suppressMarkerClick = false;
     if (!data || mkLockOn) return;
-    canvas.setPointerCapture(e.pointerId);
-    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+    ptrs[e.pointerId] = { x:e.clientX, y:e.clientY, startX:e.clientX, startY:e.clientY };
+    if (ptrList().length>1) suppressMarkerClick = true;
     canvas.style.cursor = 'grabbing';
     lastMid = null; lastDist = 0;
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!ptrs[e.pointerId] || !data || mkLockOn) return;
     var prev = ptrs[e.pointerId];
-    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var dx=e.clientX-prev.startX, dy=e.clientY-prev.startY;
+    ptrs[e.pointerId] = { x:e.clientX,y:e.clientY,startX:prev.startX,startY:prev.startY };
+    if (Math.hypot(dx,dy)>8) suppressMarkerClick=true;
+    if (!suppressMarkerClick || (e.pointerType==='touch' && Math.abs(dy)>Math.abs(dx))) return;
     var list = ptrList();
     var iw3 = canvas.clientWidth - 8 - 58;
     if (list.length === 1) {
@@ -954,6 +984,7 @@ canvas{display:block;width:100%;height:auto;background:var(--panel);border:1px s
     }
   });
   function ptrEnd(e) {
+    if (e.type==='pointercancel' && ptrs[e.pointerId]) suppressMarkerClick=true;
     if (ptrs[e.pointerId]) delete ptrs[e.pointerId];
     if (!ptrList().length) canvas.style.cursor = 'grab';
     lastMid = null; lastDist = 0;

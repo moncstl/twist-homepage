@@ -10,7 +10,10 @@
   const intradayReviewMin = 30;
   const word=(ko,en)=>document.documentElement.lang.toLowerCase().startsWith('en')?en:ko;
   /* 개인용에서 공개용 문구('공개 가격 원본은 제공하지 않습니다')가 나오면 자료가 있는데도 없다고 읽힌다. */
-  const publicBuild=((typeof document!=='undefined'&&document.documentElement&&document.documentElement.getAttribute&&document.documentElement.getAttribute('data-build'))||'')==='public';
+  const buildTag=(typeof document!=='undefined'&&document.documentElement?.getAttribute?.('data-build'))||'';
+  const publicBuild=buildTag==='public';
+  // GitHub Pages may serve untagged public source HTML. Only an explicit private build may read private index data.
+  const mayReadPrivateIndex=buildTag==='private';
   function historyPage(data, page) {
     const pages=Math.max(1,Math.ceil(data.length/PAGE_SIZE));
     const p=Math.min(pages-1,Math.max(0,page));
@@ -37,7 +40,7 @@
     /* 공개용은 지수 포인트 원본을 싣지 않는다 — 없는 파일을 부르지 않고 바로 '공개하지 않음'으로 간다
        (404 요청을 남기지 않아 콘솔에도 아무것도 찍히지 않는다). */
     const paths = /^index-/.test(key)
-      ? (publicBuild ? [] : ['data/private/charts/' + key + '.json', 'data/charts/' + key + '.json'])
+      ? (mayReadPrivateIndex ? ['data/private/charts/' + key + '.json', 'data/charts/' + key + '.json'] : [])
       : ['data/charts/' + key + '.json'];
     if (!paths.length) return Promise.resolve({ fault: 'missing' });
     const readOne = (i) => fetch(paths[i], { credentials: 'omit' }).then(async r => {
@@ -619,7 +622,7 @@
       retry.hidden=noPrice;
       retry.disabled=loading||noPrice;
       loadNote.textContent=noPrice?
-        (publicBuild?
+        ((publicBuild||(/^index-/.test(key)&&!mayReadPrivateIndex))?
           (issuerPanel?word('공개 가격 원본은 제공하지 않습니다. 외부 시세와 공식 발표·공시를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.',
             'Public price files are not provided. View external quotes or official filings, or open your CSV to calculate indicators in this tab.'):
             word('공개 가격 원본은 제공하지 않습니다. 외부 시세를 확인하거나, 내 시세 CSV를 불러와 이 탭에서 기술지표를 계산할 수 있습니다.','Public price files are not provided. View external quotes, or open your CSV to calculate indicators in this tab.')):
