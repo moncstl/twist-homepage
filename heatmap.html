@@ -150,9 +150,12 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       e.preventDefault();e.stopImmediatePropagation();
     }
   },true);
-  var catalog = new Set();
-  function typedHref(kind, id) {
-    if (!catalog.has(kind + ':' + id)) return null;
+  var catalog = new Set(), marketMaster = {};
+  function typedHref(kind, id, label) {
+    var masterRow = kind === 'sector' ? marketMaster.sectors?.[id]?.n
+      : kind === 'stock' ? marketMaster.instruments?.[id]?.[0] : null;
+    // Only verified catalog IDs, or a typed heatmap row whose exact ID and name match the public master.
+    if (!catalog.has(kind + ':' + id) && (!masterRow || masterRow !== label || catalog.has('etf:' + id))) return null;
     var hash = window.RadarEntityLinks?.detailHref(kind, id);
     return hash ? 'market-detail.html' + hash : null;
   }
@@ -162,7 +165,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     });
   }
   function typedLabel(kind, id, label, extra) {
-    var href = typedHref(kind, id), copy = esc(label) + (extra || '');
+    var href = typedHref(kind, id, label), copy = esc(label) + (extra || '');
     return href ? '<a class="ui158-entity-link' + (extra ? ' chip' : '') + '" href="' + esc(href) + '">' + copy + '</a>'
       : (extra ? '<span class="chip">' + copy + '</span>' : '<span data-no-entity-link>' + copy + '</span>');
   }
@@ -253,7 +256,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     var sTiles = squarify(items, 0, 0, W, H);
     sTiles.forEach(function (t) {
       var d = t.item.d;
-      var href = mode === 'stock' ? typedHref('stock', d.code) : null;
+      var href = mode === 'stock' ? typedHref('stock', d.code, d.n) : null;
       var el = document.createElement(href ? 'a' : 'button');
       if (href) el.href = href;
       else el.type = 'button';
@@ -281,7 +284,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
             sItems.forEach(function (s) { s.area = s.area / st * iw * ih; });
             squarify(sItems, ix, iy, iw, ih).forEach(function (c) {
               var sd = c.item.d;
-              var stockHref = typedHref('stock', sd.code);
+              var stockHref = typedHref('stock', sd.code, sd.n);
               var se = document.createElement(stockHref ? 'a' : 'div');
               se.className = 'tile stock';
               if (stockHref) {
@@ -345,7 +348,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     var rows = cur.items.filter(function (d) { return d[sortKey] != null; })
       .slice().sort(function (a, b) { return b[sortKey] - a[sortKey]; }).slice(0, 12);
     tb.innerHTML = rows.map(function (d) {
-      return '<tr><td>' + d.n + '</td><td>' + (d.c > 0 ? '+' : '') + d.c + '%</td><td>' + d.b + '%</td><td>' + d.t + '%</td><td>' + fmt(d.v) + '</td></tr>';
+      return '<tr><td>' + typedLabel('sector', String(d.id ?? ''), d.n) + '</td><td>' + (d.c > 0 ? '+' : '') + d.c + '%</td><td>' + d.b + '%</td><td>' + d.t + '%</td><td>' + fmt(d.v) + '</td></tr>';
     }).join('');
   }
   Array.prototype.forEach.call(document.querySelectorAll('.rank-btns button'), function (b) {
@@ -454,7 +457,10 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   });
   window.addEventListener('resize', function () { render(); });
   document.addEventListener('DOMContentLoaded', function () {
-    fetch('data/search.json').then(function (res) {
+    var loadMaster = fetch('data/master.json').then(function (res) {
+      if (res.ok) return res.json();
+    }).then(function (data) { marketMaster = data?.master || {}; }).catch(function () {});
+    var loadSearch = fetch('data/search.json').then(function (res) {
       if (!res.ok) throw Error('entity catalog');
       return res.json();
     }).then(function (data) {
@@ -463,7 +469,8 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
           catalog.add((row.m === 'ETF' ? 'etf' : 'stock') + ':' + row.t);
         }
       }
-    }).catch(function () {}).finally(function () { load('sector'); });
+    }).catch(function () {});
+    Promise.all([loadMaster, loadSearch]).then(function () { load('sector'); });
   }, {once:true});
 })();
 </script>

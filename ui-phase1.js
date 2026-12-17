@@ -739,7 +739,11 @@
     /* #3: 아래 타일도 성적표 원본(site-data scorecard)에서 그린다 — 고정 문자열(8/10건·대기 20건)을 쓰지 않는다. */
     const grid = $('.sc-grid', sec);
     if (grid && grid.dataset.fromData !== '1') {
-      const macro = D?.scorecard?.macro || {};
+      // Compare only the detailed rows on this screen. The aggregate has a different population.
+      const macroRows = Array.isArray(D?.scorecard?.macro?.rows) ? D.scorecard.macro.rows : [];
+      const macroGraded = macroRows.filter(row => row?.status === 'evaluated' &&
+        Number.isFinite(row.actual_val) && [0, 1, false, true].includes(row.hit_range));
+      const macroHits = macroGraded.filter(row => row.hit_range === 1 || row.hit_range === true).length;
       const gauge = D?.scorecard?.gauge || {};
       grid.dataset.fromData = '1';
       const tiles = [
@@ -749,9 +753,10 @@
           'EV ' + (Number.isFinite(sc.ev) ? (sc.ev > 0 ? '+' : '') + sc.ev.toFixed(2) + '%' : '—') +
           ' · MDD ' + (Number.isFinite(sc.mdd) ? (sc.mdd * 100).toFixed(2) + '%' : '—'),
           '목표 도달 ' + (sc.target ?? '—') + ' · 손절 ' + (sc.stop ?? '—') + '건'],
-        ['거시지표 예상 범위 적중', (macro.hit_range ?? '—') + '/' + (macro.n ?? '—') + '건',
-          '방향 적중 ' + (macro.hit_bias ?? '—') + '/' + (macro.n ?? '—') + '건',
-          '대기 ' + (macro.pending ?? '—') + '건 · ' + (macro.period || '')],
+        ['거시지표 예상 범위 적중', macroRows.length ? macroHits + '/' + macroGraded.length + '건' : '—',
+          '이 표의 채점 건수 기준', macroRows.length
+            ? '전체 ' + macroRows.length + '건 · 미집계 ' + (macroRows.length - macroGraded.length) + '건'
+            : '검증 가능한 상세 표본 없음'],
         ['롱·숏 국면 방향 적중', (gauge.hit ?? '—') + '/' + (gauge.n ?? '—') + '건',
           '발표 다음 거래일 코스피 방향', '대기 ' + (gauge.pending ?? '—') + '건 · ' + (gauge.period || '')]
       ];
@@ -778,8 +783,8 @@
         note.style.margin = '2px 0 8px';
         grid.before(note);
       }
-      note.innerHTML = '위 머리 숫자와 이 타일은 <b>같은 원본(scorecard 누적 집계)</b>입니다. ' +
-        '아래 “전략별 성적” 표는 채점 창이 다른 원 채점(행마다 기간·표본 표시)이라 건수가 다를 수 있습니다.';
+      note.textContent = '미국 거시지표 타일은 아래 거시지표 표에서 실제값이 확인된 채점 건만 셉니다. ' +
+        '다른 타일과 전략별 성적표는 각 표시 기간과 채점 기준을 따릅니다.';
     }
   }
 
