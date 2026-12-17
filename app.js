@@ -1498,7 +1498,7 @@
     attempt(1);
   }
 
-  function openDetail(kind, code, sec) {
+  function openDetail(kind, code, sec, masterTried) {
     if (!dRoot) return;
     if (dRoot.hidden) _savedScrollY = window.scrollY || 0;
     // v6 W2: 상세·타임라인은 data/detail.json·board.json 에 있다 — 처음 열 때 1회 받고 다시 그린다
@@ -1515,19 +1515,28 @@
       });
       return;
     }
+    if (kind === 'stock' && !DET.stocks?.[code] && !PART_OK.master && !masterTried) {
+      var masterHash = location.hash;
+      loadPart('master').then(function () {
+        if (location.hash === masterHash) openDetail(kind, code, sec, true);
+      });
+      return;
+    }
     if (typeof modalOpen === 'function' && modalOpen()) closeModal();
     var box, html;
     if (kind === 'stock') {
       box = (DET.stocks || {})[code];
       var themeStock = /^[A-Z0-9]{6}$/.test(code) && document.querySelector('#themes .theme-card ul a[href="#detail/stock/' + code + '"]');
       html = box ? renderStock(box) : detailNotFound(kind, code);
-      if (!box && themeStock) {
-        var title = esc(themeStock.textContent);
+      var knownName = /^[A-Z0-9]{6}$/.test(code) && !DET.etfs?.[code] && DATA.master?.instruments?.[code]?.[0];
+      if (!box && (themeStock || knownName)) {
+        var title = esc(knownName || themeStock.textContent);
         html = '<div class="wrap d-wrap"><header class="d-top"><button class="d-back" type="button" data-dback>← 돌아가기</button>'
-          + '<div class="d-title"><h2>' + title + '</h2><p class="d-sub">테마 구성 종목 · ' + code + '</p></div></header>'
+          + '<div class="d-title"><h2>' + title + '</h2><p class="d-sub">종목 코드 · ' + code + '</p></div></header>'
           + '<section class="card d-card wide"><h3>종목 자료</h3><p>사이트에 저장된 상세 시세는 없습니다.</p>'
           + '<a class="obj-action" href="https://finance.naver.com/item/main.naver?code=' + code + '" rel="noopener noreferrer" target="_blank">Npay 증권 종목 상세 ↗</a> '
-          + '<a class="obj-action" href="#view/explore/themes">테마 레이더</a></section></div>';
+          + (themeStock ? '<a class="obj-action" href="#view/explore/themes">테마 레이더</a>' : '')
+          + '</section></div>';
       }
     }
     else if (kind === 'etf') { box = (DET.etfs || {})[code]; html = box ? renderEtf(box) : detailNotFound(kind, code); }
@@ -2781,7 +2790,20 @@
       var r = Number(link.r), n = Number(link.n);
       var li = document.createElement('li');
       var name = document.createElement('span');
-      name.textContent = (link.name || '—') + ' ↔ ' + (link.us || '—');
+      var confirmedRoutes = new Map([
+        ['종목:SK하이닉스', '#detail/stock/000660'], ['종목:LG전자', '#detail/stock/066570'],
+        ['시장:코스피', '#detail/index/KOSPI'], ['시장:나스닥', '#metric/NASDAQ'], ['시장:VIX', '#metric/VIX']
+      ]);
+      function label(value) {
+        var href = confirmedRoutes.get(link.scope + ':' + value);
+        if (!href) return document.createTextNode(value || '—');
+        var anchor = document.createElement('a');
+        anchor.className = 'ui158-entity-link';
+        anchor.href = href;
+        anchor.textContent = value;
+        return anchor;
+      }
+      name.append(label(link.name), ' ↔ ', label(link.us));
       var rho = document.createElement('b');
       rho.textContent = Number.isFinite(r) ? 'ρ ' + (r >= 0 ? '+' : '−') + Math.abs(r).toFixed(2) : 'ρ —';
       var meta = document.createElement('em');
