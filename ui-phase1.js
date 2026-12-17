@@ -369,7 +369,7 @@
     const stale = days != null && days >= 3;
     if (stale) {
       chip.classList.add('stale');
-      chip.textContent = days + '일 전';
+      chip.textContent = d + ' 기준';
       chip.title = '기준 ' + d + ' · ' + days + '거래일 전 자료입니다';
     } else {
       chip.textContent = d + ' 기준';

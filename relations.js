@@ -504,8 +504,11 @@
       renderEdgePanel(e);
       setHash(`relation/${id}`);
       if (fromTable || window.matchMedia('(max-width:900px)').matches) {
-        const target = fromTable ? GRAPH : PANEL;
-        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (fromTable) PANEL?.focus({ preventScroll: true });
+        if (PANEL?.scrollIntoView) PANEL.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          block: 'center',
+        });
       }
     }
 

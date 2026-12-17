@@ -411,7 +411,7 @@
     const sourceLink=reference?'<p class="candle-official-source" hidden><a href="'+reference[0]+'" target="_blank" rel="noopener noreferrer">'+word(reference[1],reference[2])+'</a></p>':'';
     return '<section id="sec-chart" class="card d-card wide candle-box" data-chart="'+key+'" aria-label="가격 차트">'+
       '<div class="candle-top"><div><h3>가격 차트</h3><p class="candle-meta">데이터 불러오는 중…</p></div>'+
-      '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div></div>'+
+      '<div class="candle-periods" role="group" aria-label="봉 간격">'+labels.map(([k,l])=>'<button type="button" data-period="'+k+'" aria-pressed="'+(k==='daily')+'">'+text(l)+'</button>').join('')+'</div><p class="candle-interval-note" hidden></p></div>'+
       '<details class="tech-controls"><summary>'+text('기술분석 오버레이')+'</summary><div>'+controls.map(([k,l])=>'<label><input type="checkbox" data-tech="'+k+'"'+(['20','60'].includes(k)?' checked':'')+'>'+text(l)+'</label>').join('')+'</div><p class="tech-note"></p></details>'+
       '<div class="candle-history" hidden><div class="candle-periods" role="group" aria-label="'+word('분봉 기간 이동','Intraday history')+'">'+
       '<button type="button" data-history="older">'+word('이전 구간','Older')+'</button>'+
@@ -611,7 +611,11 @@
       const noPrice=fault==='missing'&&!daily.length&&!labels.slice(1).some(([k])=>minFor(k).length);
       if(issuerPanel&&noPrice&&!openedDisclosureFallback){issuerPanel.open=true;openedDisclosureFallback=true;}
       if(provider)provider.hidden=!key.startsWith('metric-')&&!noPrice;
-      intervalGroup.hidden=noPrice;
+      const dailyOnly=!labels.slice(1).some(([k])=>minFor(k).length);
+      intervalGroup.hidden=noPrice||dailyOnly;
+      const intervalNote=find('.candle-interval-note');
+      intervalNote.hidden=noPrice||!dailyOnly||loading||!series.length||fault==='failed';
+      intervalNote.textContent=intervalNote.hidden?'':word('일봉만 제공 · 분봉 원본 없음','Daily only · intraday data unavailable');
       techControls.hidden=noPrice;
       root.dataset.priceState=noPrice?'official-price-unavailable':fault==='failed'?'retryable':
         series.length?'available':loading?'loading':'period-unavailable';
@@ -655,6 +659,7 @@
         const k=b.dataset.period;
         b.setAttribute('aria-pressed',String(k===period));
         b.disabled=k!=='daily'&&!minFor(k).length;
+        b.hidden=b.disabled;
         b.title=b.disabled?'이 간격의 분봉 원본이 없습니다.':'';
       });
       graph.hidden=!series.length; nav.hidden=!series.length; empty.hidden=Boolean(series.length)||loading||noPrice;

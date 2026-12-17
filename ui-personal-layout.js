@@ -74,7 +74,7 @@
     const status=document.createElement('span');status.className='personal-status';status.setAttribute('role','status');
     const list=document.createElement('ol');list.className='personal-layout-list';list.hidden=true;
     const quick=document.createElement('nav');quick.className='personal-jump';quick.setAttribute('aria-label','이 페이지의 섹션으로 이동');
-    const toggle=button('섹션 편집',()=>{edit=!edit;held=null;render();});
+    const toggle=button('섹션 편집',()=>{edit=!edit;held=null;render();});toggle.className='personal-edit';
     const reset=button('기본 배치',()=>{order=[...defaults];hidden=new Set(defaultsHidden);apply('기본 배치로 되돌렸습니다.','reset');});reset.dataset.command='reset';
     bar.append(toggle,reset,status,quick,list);
     // Keep the toolbar outside editable cards and after existing heading/summary.
@@ -97,7 +97,7 @@
         node.toggleAttribute('data-personal-hidden',hidden.has(id));
       }
       toggle.textContent=edit?'섹션 편집 완료':'섹션 편집';toggle.setAttribute('aria-expanded',String(edit));
-      reset.hidden=!edit;list.hidden=!edit;quick.hidden=edit;
+      reset.hidden=!edit;list.hidden=!edit;quick.hidden=false;
       quick.replaceChildren(...order.filter(id=>!hidden.has(id)&&!nodes.get(id).node.hidden).map(id=>button(nodes.get(id).title,()=>jump(id))));
       if(!edit){list.replaceChildren();return;}
       list.replaceChildren(...order.map((id,i)=>{
