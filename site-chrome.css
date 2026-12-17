@@ -232,13 +232,14 @@
   margin: 8px 14px;
   padding: 0 8px;
   color: inherit;
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border-radius: 12px;
   font: 500 .875rem/1.35 system-ui, sans-serif;
   word-break: keep-all;
 }
 .sc-site-side summary { box-sizing: border-box; padding: 10px 6px; min-height: 44px; cursor: pointer; }
-.sc-site-side nav { color: inherit; padding-block-end: 8px; }
+.sc-site-side > nav { display: block; color: inherit; padding-block-end: 8px; }
 .sc-site-side ul { margin: 0; padding: 0; list-style: none; }
 .sc-site-side a {
   box-sizing: border-box;
@@ -258,6 +259,14 @@
   body.sc-with-side { padding-inline-start: 196px; }
   .sc-site-side { position: fixed; z-index: 12; inset: 14px auto 14px 10px; width: 174px; overflow-y: auto; margin: 0; }
   .sc-site-side > summary { font-weight: 750; }
-  .sc-site-side nav > details > summary { min-height: 36px; padding-block: 8px; }
-  .sc-site-side a { min-height: 34px; }
+  .sc-site-side nav > details > summary { min-height: 44px; padding-block: 10px; }
+  .sc-site-side a { min-height: 36px; }
 }
+
+.sc-site-side > nav > details > summary { display:flex; align-items:center; gap:8px; border-radius:9px; }
+.sc-site-side > nav > details > summary::marker { content:""; }
+.sc-site-side > nav > details > summary::-webkit-details-marker { display:none; }
+.sc-site-side > nav > details > summary::after{ content:""; width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; margin-inline-start:auto; margin-inline-end:4px; transform:rotate(-45deg); }
+.sc-site-side > nav > details[open] > summary { background:color-mix(in srgb,currentColor 10%,transparent); }
+.sc-site-side > nav > details[open] > summary::after { transform:rotate(45deg); }
+.sc-side-number{ font-variant-numeric:tabular-nums; opacity:.7; min-width:22px; }

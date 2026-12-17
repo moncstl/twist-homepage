@@ -2747,6 +2747,12 @@ html[lang|="ko"] .v3-compare [lang="en"],html[lang|="en"] .v3-compare [lang="ko"
 #sectors .flow-etf-note{display:block;margin-top:2px;color:var(--muted)}
 #calendar .macro-cmp .hit-tag{word-break:keep-all;overflow-wrap:normal}
 #sectors .flow-sector-recent{font-size:12px;margin:.25rem 0}
-#tradeDesk .td-events-days:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:6px}
-#tradeDesk .td-event-day{min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px}
-#tradeDesk .td-event-day a{display:block;word-break:keep-all;overflow-wrap:anywhere}
+#tradeDesk .td-events-days:not([hidden]){display:grid;grid-template-columns:1fr;gap:8px}
+#tradeDesk .td-event-day{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#tradeDesk .td-event-day>b{font-size:.78rem;font-variant-numeric:tabular-nums}
+#tradeDesk .td-event-day a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:4px 0;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+#tradeDesk .td-event-day a+a{border-top:1px solid var(--line)}
+#tradeDesk .td-event-time{font-size:.76rem;color:var(--muted)}
+.cal-grid .ev{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+
+.candle-interval-note:not([hidden]){margin:0;color:var(--muted);font-size:.78rem;white-space:normal;text-align:end}

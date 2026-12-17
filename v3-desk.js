@@ -323,17 +323,33 @@
   });
   events.append(eventMode,eventsList,eventsGrid); showMode(false);
   const eventDays = new Map();
-  for (const x of [...sourceSchedule].sort((a,b) => String(a.announce_at || a.date).localeCompare(String(b.announce_at || b.date)))) {
-    const day = String(x.announce_at || x.date).slice(0,10);
+  const kstClock = new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'});
+  const exactTime = x => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(x.announce_at||'') ? Date.parse(x.announce_at) : NaN;
+  const dateFor = x => {
+    const instant = exactTime(x);
+    return Number.isFinite(instant) ? new Date(instant+9*3600000).toISOString().slice(0,10) : String(x.date || x.announce_at).slice(0,10);
+  };
+  const kstDay = () => new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  const todayKey = kstDay();
+  const orderedEvents = sourceSchedule.slice().sort((a,b)=>dateFor(a).localeCompare(dateFor(b))||(exactTime(a)||Infinity)-(exactTime(b)||Infinity));
+  const todayAndLater = orderedEvents.filter(x=>dateFor(x)>=todayKey);
+  if (!todayAndLater.some(x=>dateFor(x)===todayKey)) {
+    const group = el('div','td-event-day');
+    group.append(el('b','',todayKey+' · 오늘 (KST)'),el('span','td-meta','이 일정 목록에서 확인된 항목 없음'));
+    eventsGrid.append(group);
+  }
+  for (const x of todayAndLater) {
+    const day = dateFor(x);
     if (!eventDays.has(day)) {
       const group = el('div','td-event-day');
       group.append(el('b','',day)); eventsGrid.append(group); eventDays.set(day,group);
     }
-    eventDays.get(day).append(link(exactEvent(x),x.name));
+    const item=link(exactEvent(x),x.name);item.title=x.name;
+    const time=exactTime(x);
+    item.append(el('span','td-event-time',Number.isFinite(time)?kstClock.format(time)+' KST':'정확한 시각 미확인'));
+    eventDays.get(day).append(item);
   }
-  const kstDay = () => new Intl.DateTimeFormat('fr-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(new Date());
-  const upcoming = sourceSchedule.filter(x => x.announce_at ? Date.parse(x.announce_at) >= Date.now() : x.date >= kstDay())
-    .sort((a,b) => String(a.announce_at || a.date).localeCompare(String(b.announce_at || b.date)));
+  const upcoming = todayAndLater.filter(x=>!Number.isFinite(exactTime(x))||exactTime(x)>=Date.now());
   const renderSaved = () => {
     eventList.replaceChildren();
     if (!saved.length) return empty(eventList,'담아 둔 시장 일정이 없습니다.');
@@ -357,7 +373,7 @@
   }
   if (!upcoming.length) empty(eventsList,'현재 스냅샷에 다음 발표가 없습니다. 전체 일정에서 기존 기록을 볼 수 있습니다.');
   upcoming.slice(0,7).forEach(x => {
-    const when = x.announce_at ? x.announce_label || x.announce_at : x.date + ' · 시각 미확인';
+    const when = Number.isFinite(exactTime(x)) ? kstClock.format(exactTime(x))+' KST' : dateFor(x)+' · 정확한 시각 미확인';
     const r = row(eventsList,x.name,when,x.forecast == null ? null : String(x.forecast),'',exactEvent(x));
     const key = eventKey(x), active = saved.some(s => s?.key === key);
     const b = el('button','td-save-event',active ? '✓ 담음' : '+ 담기');
@@ -365,13 +381,13 @@
     b.addEventListener('click',() => toggleEvent({key,name:x.name,when})); r.append(b);
   });
   renderSaved();
-  const nextDated = upcoming.find(x => x.announce_at);
+  const nextDated = upcoming.find(x => Number.isFinite(exactTime(x)));
   if (nextDated) {
     const counter = el('p','td-meta td-countdown'); events.prepend(counter);
     const until = Date.parse(nextDated.announce_at);
     /* #22: 초 단위로 흔들리지 않게 1분 단위로, 하루 이상 남았으면 날짜 고정 표기.
        탭이 안 보이면 멈추고, 다시 보이면 그때 한 번만 계산한다. */
-    const dayText = (d2) => (d2.getMonth() + 1) + '/' + d2.getDate() + ' ' + String(d2.getHours()).padStart(2, '0') + ':' + String(d2.getMinutes()).padStart(2, '0');
+    const dayText = (d2) => kstClock.format(d2) + ' KST';
     const update = () => {
       const left = until - Date.now();
       if (!Number.isFinite(left)) { counter.textContent = ''; return; }

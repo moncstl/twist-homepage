@@ -1,6 +1,8 @@
 [data-personal-hidden],.personal-layout [hidden]{display:none!important}
 .personal-layout{margin-block:1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;color:inherit;text-align:start}
 .personal-layout button{font:inherit;min-height:44px;border:1px solid currentColor;border-radius:.55rem;background:transparent;color:inherit;padding:.35rem .7rem;cursor:pointer}
+.personal-layout .personal-edit{background:var(--pn2,#eef3fb);color:var(--ink,#182944);border-color:var(--line,#cdd9eb);font-weight:700}
+.personal-layout .personal-edit[aria-expanded=true]{background:var(--ink,#182944);color:var(--pn,#fff)}
 .personal-layout button:disabled{opacity:.45;cursor:default}
 .personal-layout button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .personal-layout-list{box-sizing:border-box;flex:1 0 100%;list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
@@ -10,7 +12,8 @@
 .personal-status{font-size:.85em}
 
 .personal-jump{flex:1 0 100%;display:flex;gap:.4rem;flex-wrap:wrap;padding-block:.25rem}
-.personal-jump button{font-size:.86em}
+.personal-jump button{font-size:.86em;border-color:var(--line,#cdd9eb);border-radius:999px;background:var(--pn,#fff);color:var(--ink,#182944)}
+.personal-jump button:hover,.personal-layout .personal-edit:hover{border-color:currentColor}
 .personal-shortcuts{margin-block:1rem;padding:1rem}
 .personal-shortcuts ul{display:flex;flex-wrap:wrap;gap:.45rem 1rem;list-style:none;margin:.5rem 0 0;padding:0}
 .personal-shortcuts a{display:inline-flex;align-items:center;min-height:44px}

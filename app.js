@@ -823,7 +823,7 @@
     var out = [], has = function (id) { return !!document.getElementById(id); };
     function a(href, t) { out.push('<a href="' + esc(href) + '">' + esc(t) + '</a>'); }
     /* 차트 — 이 화면의 차트 구역을 바로 연다 */
-    a('#detail/stock/' + encodeURIComponent(d.c) + '?sec=chart', '차트');
+    /* 가격 차트 이동은 상세 머리글에 한 번만 둔다. */
     /* 수급 — 이 종목의 오늘 수급 표가 있으면 그 자리로, 없으면 수급 화면으로 */
     if (has('flow-st-' + d.c)) a('#flow-st-' + d.c, '오늘 수급'); else a('#view/explore/flow', '수급·공매도');
     /* 업종 — 오늘 상위 업종이면 그 카드로 */
@@ -833,7 +833,7 @@
     else a('#view/market/sectors', '업종 자금이동');
     /* 리포트 — 우리 리포트(별도 페이지)와 일정 중 하나만 더 붙여 최대 4개 */
     a('reports/index.html', '우리 리포트');
-    return '<section class="card d-card wide d-hub"><h3>이 종목에서 이어 보기 <em>차트·수급·업종·리포트</em></h3>'
+    return '<section class="card d-card wide d-hub"><h3>이 종목에서 이어 보기 <em>수급·업종·리포트</em></h3>'
       + '<div class="hub-links">' + out.join('') + '</div></section>';
   }
 
@@ -1022,9 +1022,11 @@
     if ((d.sectors || []).length) {
       h += '<section class="card d-card wide"><h3>연관 섹터 흐름 <em>' + esc(d.flow_date || '') + '</em></h3><div class="d-chips">';
       d.sectors.forEach(function (x) {
-        h += '<a class="d-chip" href="#detail/sector/' + esc(encodeURIComponent(x.n)) + '"><b>' + esc(x.n) + '</b>'
+        var sectors = DATA.master?.sectors || {};
+        var key = Object.keys(sectors).find(function(k){return /^\d+$/.test(k)&&sectors[k].n===x.n;});
+        h += (key ? '<a class="d-chip" href="#detail/sector/'+esc(key)+'">' : '<span class="d-chip">') + '<b>' + esc(x.n) + '</b>'
           + (x.chg != null ? '<span class="' + cls(x.chg) + '">' + pct2(x.chg) + '</span>' : '')
-          + (x.score != null ? '<em>자금점수 ' + x.score.toFixed(0) + '</em>' : '') + picta(x.state) + '</a>';
+          + (x.score != null ? '<em>자금점수 ' + x.score.toFixed(0) + '</em>' : '') + picta(x.state) + (key ? '</a>' : '</span>');
       });
       h += '</div><p class="d-hint">이 ETF가 담는 업종의 당일 자금 흐름입니다. 칩을 누르면 섹터 레이더로 이동합니다.</p></section>';
     }
@@ -1418,7 +1420,7 @@
     var quote=naver||(kind==='metric'&&code==='NQ'?'https://www.cmegroup.com/markets/equities/nasdaq/e-mini-nasdaq-100.html':
       kind==='metric'&&code==='VIX'?'https://www.cboe.com/tradable-products/vix/vix-historical-data/':
       kind==='metric'&&code==='BTC'?'https://upbit.com/exchange?code=CRIX.UPBIT.KRW-BTC':'');
-    if (t&&quote) {
+    if (t&&quote&&!t.querySelector('.candle-quote-links a[href^="https://finance.naver.com/item/"]')) {
       var a=document.createElement('a'); a.className='obj-action price-source-action';a.href=quote;a.target='_blank';a.rel='noopener noreferrer';
       a.textContent='공개 시세 보기';a.setAttribute('aria-label','공개 시세 보기');
       t.append(a);
@@ -1515,7 +1517,7 @@
       });
       return;
     }
-    if (kind === 'stock' && !DET.stocks?.[code] && !PART_OK.master && !masterTried) {
+    if ((kind === 'etf' || kind === 'stock' && !DET.stocks?.[code]) && !PART_OK.master && !masterTried) {
       var masterHash = location.hash;
       loadPart('master').then(function () {
         if (location.hash === masterHash) openDetail(kind, code, sec, true);
@@ -2308,7 +2310,7 @@
     var i = (DET.indices || {})[code]; return i ? (i.n || code) : code;
   }
 
-  function openDrawer(kind, code) {
+  function openDrawer(kind, code, masterTried) {
     if (!drawer || (!drawer.hidden && drawer.dataset.route === location.hash)) return;
     var instrument = ['stock', 'etf', 'index'].includes(kind);
     if (instrument && MR.ready && (!MR.ready('detail') || !MR.ready('board'))) {
@@ -2318,6 +2320,13 @@
         if (requested !== location.hash) return;
         if (ok.every(Boolean)) openDrawer(kind, code);
         else showDrawer(kind, code, esc(entityLabels['entity.unavailable']));
+      });
+      return;
+    }
+    if (kind === 'etf' && !PART_OK.master && !masterTried) {
+      var etfHash = location.hash;
+      loadPart('master').then(function () {
+        if (location.hash === etfHash) openDrawer(kind, code, true);
       });
       return;
     }

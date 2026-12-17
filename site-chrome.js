@@ -34,9 +34,9 @@
     const groups = [
       ['홈', [['오늘 상황판', 'index.html']]],
       ['시장', [['글로벌 릴레이·유동성', 'market-detail.html#view/market/global'], ['경제 일정(2주)', 'market-detail.html#view/market/calendar'], ['업종 자금이동', 'market-detail.html#view/market/sectors'], ['업종 히트맵', 'heatmap.html'], ['공시·공식 뉴스', 'market-detail.html#view/market/sources']]],
-      ['종목 탐색', [['기업 관계도(수주·공시)', 'relations.html'], ['관찰 구간 TOP 5', 'market-detail.html#view/explore/picks'], ['수급·공매도', 'market-detail.html#view/explore/flow'], ['ETF 2안', 'market-detail.html#view/explore/etf'], ['테마 레이더', 'market-detail.html#view/explore/themes'], ['ETF 일일 원장', 'market-detail.html#view/explore/etf-lab']]],
+      ['종목 탐색', [['관찰 구간 TOP 5', 'market-detail.html#view/explore/picks'], ['기업 관계도(수주·공시)', 'relations.html'], ['수급·공매도', 'market-detail.html#view/explore/flow'], ['ETF 2안', 'market-detail.html#view/explore/etf'], ['테마 레이더', 'market-detail.html#view/explore/themes'], ['ETF 일일 원장', 'market-detail.html#view/explore/etf-lab']]],
       ['리서치', [['우리 리포트', 'reports/index.html'], ['시황 브리핑', 'market-briefing.html'], ['그림 용어집', 'glossary/index.html'], ['돈의 궤도', 'orbit.html']]],
-      ['검증', [['전략 성적표', 'market-detail.html#view/verify/scorecard'], ['영상 허브', 'market-detail.html#view/verify/content'], ['보는 법·방법론', 'market-detail.html#view/verify/guide'], ['큰손 13F 보유', 'market-detail.html#view/verify/battle']]],
+      ['검증', [['전략 성적표', 'market-detail.html#view/verify/scorecard'], ['영상 허브', 'market-detail.html#view/verify/content'], ['보는 법·방법론', 'market-detail.html#view/verify/guide'], ['연결 데이터 예시', 'market-detail.html#view/verify/combo'], ['큰손 13F 보유', 'market-detail.html#view/verify/battle'], ['개인 예측 기록', 'market-detail.html#view/verify/league']]],
       ['내 보드', [['관심종목·계획', 'market-detail.html#view/my/watch']]],
     ];
     const currentPath = location.pathname.replace(/\/index\.html$/, '/');
@@ -53,10 +53,16 @@
     layout.append(label);
     const nav = document.createElement('nav');
     nav.setAttribute('aria-label', '시장 레이더 전체 메뉴');
-    groups.forEach(([title, links]) => {
+    groups.forEach(([title, links], index) => {
       const group = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = title;
+      const number = document.createElement('span');
+      number.className = 'sc-side-number';
+      number.setAttribute('aria-hidden', 'true');
+      number.textContent = String(index+1).padStart(2,'0');
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = title;
+      summary.append(number,titleEl);
       group.open = links.some(([, path]) => isCurrent(path));
       group.append(summary);
       const ul = document.createElement('ul');
