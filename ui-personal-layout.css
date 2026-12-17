@@ -1,0 +1,17 @@
+[data-personal-hidden],.personal-layout [hidden]{display:none!important}
+.personal-layout{margin-block:1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;color:inherit;text-align:start}
+.personal-layout button{font:inherit;min-height:44px;border:1px solid currentColor;border-radius:.55rem;background:transparent;color:inherit;padding:.35rem .7rem;cursor:pointer}
+.personal-layout button:disabled{opacity:.45;cursor:default}
+.personal-layout button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.personal-layout-list{box-sizing:border-box;flex:1 0 100%;list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.personal-layout-list li{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;border-block-end:1px solid currentColor;padding:.35rem 0}
+.personal-layout-list li>span:not(.personal-handle){flex:1 1 9rem}
+.personal-handle{cursor:grab;font-size:1.2rem;line-height:44px;min-width:34px;text-align:center}
+.personal-status{font-size:.85em}
+
+.personal-jump{flex:1 0 100%;display:flex;gap:.4rem;flex-wrap:wrap;padding-block:.25rem}
+.personal-jump button{font-size:.86em}
+.personal-shortcuts{margin-block:1rem;padding:1rem}
+.personal-shortcuts ul{display:flex;flex-wrap:wrap;gap:.45rem 1rem;list-style:none;margin:.5rem 0 0;padding:0}
+.personal-shortcuts a{display:inline-flex;align-items:center;min-height:44px}
+[data-personal-hidden],.personal-layout-list li{scroll-margin-top:5rem}

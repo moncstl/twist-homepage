@@ -1036,6 +1036,21 @@
     return state ? '<em>' + esc(state) + '</em>' : '';
   }
 
+  function officialSeriesLink(code) {
+    var refs = {
+      KOSPI:['금융위원회 지수 자료','https://www.data.go.kr/data/15094807/openapi.do'],
+      KOSDAQ:['금융위원회 지수 자료','https://www.data.go.kr/data/15094807/openapi.do'],
+      '^GSPC':['FRED S&P 500 원문','https://fred.stlouisfed.org/series/SP500'],
+      SP500:['FRED S&P 500 원문','https://fred.stlouisfed.org/series/SP500'],
+      SPX:['FRED S&P 500 원문','https://fred.stlouisfed.org/series/SP500'],
+      VIX:['Cboe VIX 공식 이력','https://www.cboe.com/tradable-products/vix/vix-historical-data/'],
+      NQ:['CME E-mini Nasdaq-100 공식 정보','https://www.cmegroup.com/markets/equities/nasdaq/e-mini-nasdaq-100.html'],
+      'NQ=F':['CME E-mini Nasdaq-100 공식 정보','https://www.cmegroup.com/markets/equities/nasdaq/e-mini-nasdaq-100.html']
+    };
+    var ref=Object.hasOwn(refs,code)?refs[code]:null;
+    return ref ? '<a class="obj-action" href="'+esc(ref[1])+'" rel="noopener noreferrer" target="_blank">'+esc(ref[0])+' ↗</a>' : '';
+  }
+
   function renderIndex(d) {
     var up = d.up || 0, dn = d.down || 0, tot = up + dn;
     var upw = tot ? (up / tot * 100) : 0;
@@ -1046,6 +1061,9 @@
       + '<div class="d-price"><b>' + won(d.px, 2) + '</b><span class="' + cls(d.chg) + '">' + pct2(d.chg) + '</span></div></div>'
       + '<div class="d-grid">';
     if (window.RadarChart) h += RadarChart.html('index', d.c);
+    if (['KOSPI','KOSDAQ'].includes(d.c) && document.documentElement.dataset.build !== 'private') {
+      h += '<section class="card d-card wide"><h3>지수 과거 자료</h3><p>공개판의 지수 가격 원본과 아래 시장 폭·투자자별 수급은 다른 자료입니다. 원문에서 지수 관측 기간을 확인할 수 있습니다.</p>'+officialSeriesLink(d.c)+'</section>';
+    }
 
     h += '<section class="card d-card" id="sec-breadth"><h3>시장 내부 강도 <em>시장 폭 · 누르면 기간별</em></h3><div class="d-kv">'
       + kvAct('상승 종목', up.toLocaleString('ko-KR'), '5~240일 추세', 'breadth')
@@ -1536,7 +1554,8 @@
           + '<section class="card d-card wide"><h3>최근 기록된 관측</h3><div class="d-kv">'
           + kv('지수 수치', relayIndex.price == null ? '—' : comma(relayIndex.price, 2), relayIndex.price == null ? '가격 원본 미제공' : '')
           + kv('등락', pct(relayIndex.pct), '') + kv('관측 시각', esc(relayIndex.as_of || '미확인'), esc(relayIndex.status || ''))
-          + '</div><p class="d-hint">릴레이에 저장된 값입니다. 실시간 시세가 아닙니다.</p></section></div>';
+          + '</div><p class="d-hint">릴레이에 저장된 값입니다. 실시간 시세나 과거 시계열이 아닙니다.</p>'
+          + officialSeriesLink(code) + '</section></div>';
       } else html = detailNotFound(kind, code);
     }
     if (window.RadarChart) RadarChart.unmount(dRoot);
@@ -1694,7 +1713,9 @@
         + (dates.length > 1 ? '<div class="metric-observation-trend"><h4>공개 관측 추세</h4>'
           + '<p class="d-hint">차트 ' + chartDates[0] + ' ~ ' + day + (date !== day ? ' · 상단 관측 기준일과 다릅니다.' : '') + '</p>'
           + sparkPath(chartDates.map(function(d) { return byDate.get(d); }),640,100)
-          + '<button type="button" class="obj-action" data-observation-history>기간별 수치와 일별 이력</button></div>' : '');
+          + '<button type="button" class="obj-action" data-observation-history>기간별 수치와 일별 이력</button></div>'
+          : (!input ? '<p class="d-hint">과거 자료 파일을 불러오지 못했습니다.</p>' :
+             '<p class="d-hint">이 지표와 일치하는 과거 이력은 연결되지 않았습니다.</p>'));
       var historyButton = node.querySelector('[data-observation-history]');
       if (historyButton) {
         historyButton.hidden = !window.RadarIndicator;
@@ -1716,10 +1737,10 @@
     document.body.classList.add('detail-open');
     dRoot.innerHTML = '<div class="wrap d-wrap"><header class="d-top"><button type="button" class="d-back" data-dback>← 돌아가기</button>'
       + '<div class="d-title"><h2>' + esc(card.label) + '</h2><p class="d-sub">' + esc(card.source || '공개 지표') + '</p></div></header>'
-      + (window.RadarChart && (key === 'BTC'|| RadarChart.externalMetric(key)) ? RadarChart.html('metric', key) : '')
+      + (window.RadarChart && (key === 'BTC'|| (!['NQ','VIX'].includes(key) && RadarChart.externalMetric(key))) ? RadarChart.html('metric', key) : '')
       + (key === 'BTC' ? '<section class="card d-card"><a class="obj-action" href="#metric/VIX">VIX 변동성 지표</a></section></div>' : '<section class="card d-card wide"><h3>최근 관측값</h3><div data-metric-observation><p class="d-hint">공개 관측값 확인 중…</p></div>'
       + (Object.hasOwn(metricIssuer,key) ? '<p><a class="obj-action" href="'+esc(metricIssuer[key][1])+'" target="_blank" rel="noopener noreferrer">기업 공식 투자자 정보 ↗</a> <a class="obj-action" href="https://www.tradingview.com/symbols/NYSE-'+esc(key)+'/" target="_blank" rel="noopener noreferrer">외부 가격 차트 ↗</a></p>' : '')
-      + '<a class="obj-action" href="#view/market/global">글로벌 시장에서 비교 →</a>'
+      + officialSeriesLink(key) + '<a class="obj-action" href="#view/market/global">글로벌 시장에서 비교 →</a>'
       + '</section></div>');
     mountPriceChart(dRoot, 'metric', key);
     var observations = dRoot.querySelector('[data-metric-observation]');
@@ -1921,8 +1942,11 @@
   var LG = DATA.league || null, LKEY = 'mr:league';
   function lgLoad() { try { return JSON.parse(localStorage.getItem(LKEY) || '[]') || []; } catch (e) { return []; } }
   function lgSave(a) { try { localStorage.setItem(LKEY, JSON.stringify(a.slice(-60))); } catch (e) {} }
+  function lgHasPrices(base, next) {
+    return Number.isFinite(base) && base > 0 && Number.isFinite(next) && next > 0;
+  }
   function lgJudge(dir, base, next) {
-    if (!dir || base == null || next == null) return null;
+    if (!['long','short'].includes(dir) || !lgHasPrices(base,next)) return null;
     if (next === base) return 'draw';
     return ((next > base) === (dir === 'long')) ? 'hit' : 'miss';
   }
@@ -1931,7 +1955,7 @@
     a.forEach(function (v) {
       if (v.resolved || v.code !== (LG || {}).code) return;
       var nx = cl.filter(function (c) { return c[0] > v.date; })[0];
-      if (!nx) return;
+      if (!nx || !lgHasPrices(v.base,nx[1])) return;
       v.resolved = true; v.next_date = nx[0]; v.next = nx[1];
       v.result = lgJudge(v.direction, v.base, nx[1]);
       v.ai_result = lgJudge((v.basis_snapshot || {}).ai_dir, v.base, nx[1]);
@@ -1948,12 +1972,14 @@
     var w = document.querySelector('#watch .wrap');
     if (!box && w && LG) { box = document.createElement('div'); box.id = 'leagueMy'; box.className = 'league-my'; w.appendChild(box); }
     if (!box) return;
-    var done = a.filter(function (v) { return v.resolved; });
+    var done = a.filter(function (v) { return v.resolved && lgHasPrices(v.base,v.next) && lgJudge(v.direction,v.base,v.next) === v.result && v.result; });
     var cnt = function (k, r) { return done.filter(function (v) { return v[k] === r; }).length; };
     var rows = a.slice(-10).reverse().map(function (v) {
       var lab = { hit: '적중', miss: '빗나감', draw: '무승부' };
-      return '<tr><td>' + esc(v.date) + '</td><td>' + (v.direction === 'long' ? '롱' : '숏') + '</td><td>' + (v.resolved ? (lab[v.result] || '—') : '채점 대기')
-        + '</td><td>' + (v.resolved ? (lab[v.ai_result] || '기준선 없음') : '—') + '</td></tr>';
+      var counted = done.includes(v);
+      var label = counted ? lab[v.result] : (!Number.isFinite(v.base) || v.base <= 0 || v.resolved ? '미집계' : '채점 대기');
+      return '<tr><td>' + esc(v.date) + '</td><td>' + (v.direction === 'long' ? '롱' : '숏') + '</td><td>' + label
+        + '</td><td>' + (counted ? (lab[v.ai_result] || '기준선 없음') : '미집계') + '</td></tr>';
     }).join('');
     box.innerHTML = '<h3>내 리그 기록 <em>이 브라우저에만 저장 · 서버로 보내지 않습니다</em></h3>'
       + '<p class="d-hint">' + esc((LG || {}).rule || '') + '</p>'
@@ -1966,7 +1992,7 @@
     var a = lgLoad().filter(function (v) { return !(v.date === LG.as_of && v.code === LG.code); });
     var base = (LG.closes[LG.closes.length - 1] || [])[1];
     a.push({ date: LG.as_of, code: LG.code, direction: b.getAttribute('data-vote'), base: base,
-             basis_snapshot: { ai_dir: (LG.ai || {}).dir || null, close_src: LG.src }, resolved: false });
+             basis_snapshot: { ai_dir: (LG.ai || {}).dir || null }, resolved: false });
     lgSave(a); lgRender();
   });
   lgRender();
@@ -2410,7 +2436,9 @@
     var parts = parseEntity(entity);
     if (!parts) return;
     var full = ['stock','etf','index','sector','theme'].includes(parts[0]);
-    var hash = (full?'#detail/':'#e/') + parts.map(encodeURIComponent).join('/');
+    var hash = full && window.RadarEntityLinks ? window.RadarEntityLinks.detailHref(parts[0], parts[1]) :
+      (full?'#detail/':'#e/') + parts.map(encodeURIComponent).join('/');
+    if (!hash) return;
     if (location.hash !== hash) history.pushState(full?{mrObject:true}:{entity:true}, '', hash);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   } } };
@@ -4263,9 +4291,9 @@
                   <li>펀드 수익률 — 13F에는 수익률이 없어 표시하지 않습니다</li>
                 </ul>
               </div>
-              <div><strong>보유 상위 종목 (클릭 시 TOP5 이동):</strong>
+              <div><strong>보유 상위 종목 (13F에 보고된 표기):</strong>
                 <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
-                  ${(g.top_holdings || []).map(h => `<a href="#top5" class="etf-pill modal-jump">${h} →</a>`).join("")}
+                  ${(g.top_holdings || []).map(h => `<span class="etf-pill">${esc(h)}</span>`).join("")}
                 </div>
               </div>
             </div>

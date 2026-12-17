@@ -6,13 +6,27 @@
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const char = '[\\p{L}\\p{N}\\p{M}_]';
   const particles = '(?:에서|에게|으로|과|와|은|는|이|가|을|를|의|도|만|에|로)';
+  // Validate the complete, typed identifier: never infer a symbol from an arbitrary number or label.
+  const detailIds = Object.freeze({
+    stock: /^[A-Z0-9]{6}$/,
+    etf: /^[A-Z0-9]{6}$/,
+    index: /^(?:[A-Za-z0-9_.-]{1,32}|\^[A-Z][A-Z0-9.]{0,15}|[A-Z][A-Z0-9]{0,15}=F)$/,
+    sector: /^[0-9]{1,6}$/,
+    theme: /^[0-9]{1,12}$/
+  });
+  function detailHref(kind, id) {
+    if (!Object.hasOwn(detailIds, kind) || typeof id !== 'string' || !detailIds[kind].test(id)) return null;
+    return '#detail/' + kind + '/' + encodeURIComponent(id);
+  }
   function makeIndex(rows, sectors) {
     const entries = new Map();
     function add(name, kind, code) {
       name = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
       if (name.length < 3 || name.length > 100 || !plain.test(name) || generic.has(name)) return;
       const key = name.toLocaleLowerCase('ko');
-      const route = kind + '/' + code;
+      const href = detailHref(kind, code);
+      if (!href) return;
+      const route = href.slice('#detail/'.length);
       if (!entries.has(key)) entries.set(key, { name, route });
       else if (entries.get(key)?.route !== route) entries.set(key, null);
     }
@@ -33,14 +47,15 @@
       return { start: m.index, label: m[0], route: entries.get(key)?.route };
     }).filter(m => m.route);
   }
-  if (typeof module === 'object' && module.exports) module.exports = { makeIndex };
+  if (typeof module === 'object' && module.exports) module.exports = { makeIndex, detailHref };
   if (!root.document) return;
+  root.RadarEntityLinks = Object.freeze({ detailHref });
   const doc = root.document;
   const script = doc.currentScript;
   if (!script) return;
   const base = new URL('.', script.src);
   const prose = 'p, article li, main li, .wrap li, td, .ui158-story-copy, .td-story-details dd, .td-story-details dt';
-  const protectedNode = 'a,button,label,input,select,textarea,summary,h1,h2,h3,h4,h5,h6,script,style,pre,code,kbd,samp,nav,header,footer,dialog,template,svg,[hidden],[role="button"],[role="option"],[contenteditable],[data-no-entity-link]';
+  const protectedNode = 'a,button,label,input,select,textarea,summary,h1,h2,h3,h4,h5,h6,script,style,pre,code,kbd,samp,nav,header,footer,dialog,template,svg,[hidden],[inert],[role="button"],[role="option"],[contenteditable],[data-no-entity-link]';
   const get = async filename => {
     const r = await fetch(new URL('data/' + filename, base));
     if (!r.ok) throw new Error('Entity index unavailable');
@@ -85,9 +100,13 @@
         if (change.type === 'characterData') {
           seen.delete(change.target);
           visit(change.target);
+        } else if (change.type === 'attributes') {
+          // Existing SPA panels are revealed by toggling hidden/inert rather than inserting their DOM.
+          if (!change.target.closest('[hidden],[inert]')) visit(change.target);
         } else change.addedNodes.forEach(visit);
       });
     });
-    observer.observe(doc.body, { subtree: true, childList: true, characterData: true });
+    observer.observe(doc.body, { subtree: true, childList: true, characterData: true,
+    attributes: true, attributeFilter: ['hidden','inert'] });
   });
 })(globalThis);

@@ -19,10 +19,10 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 #map{position:relative;width:100%;height:min(74vh,680px);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tile{position:absolute;overflow:hidden;border-radius:3px;cursor:pointer}
 .tile.sector{border-radius:6px;border:1px solid #0006;z-index:1}
-.tile.stock{z-index:2}
+.tile.stock{z-index:2;text-decoration:none}.tile.stock:not(a){cursor:default}.tile.sector{padding:0;color:inherit;text-align:left}
 .tile.sector>.hd{position:absolute;left:0;top:0;right:0;height:17px;line-height:17px;padding:0 4px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}
 .tile.stock>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;padding:0 2px;pointer-events:none}
-.tile:hover{outline:2px solid #fff;outline-offset:-2px;z-index:5}
+.tile:focus-visible,.tile:hover{outline:2px solid #fff;outline-offset:-2px;z-index:5}
 .legend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:8px;flex-wrap:wrap}
 .bar{height:10px;width:200px;border-radius:999px;background:linear-gradient(90deg,#3f78d8,#2e3540,#e8544e)}
 .tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.8rem;box-shadow:0 8px 24px #0008}
@@ -59,10 +59,12 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,'Malgun Gothic','Noto Sans KR',sans-serif}</style>
 <link rel="stylesheet" href="site-chrome.css?v=issue158"><script defer src="site-chrome.js?v=issue158"></script><link rel="stylesheet" href="ui-158-entity-links.css?v=1">
-<script defer src="ui-158-entity-links.js?v=1"></script>
+<script defer src="ui-158-entity-links.js?v=2"></script>
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="shared-page-ui.css?v=1">
 </head>
 <body>
+<a class="tw-skip" href="#tw-main">본문으로 바로가기</a>
 <header class="site-chrome sc-dark" data-sc-root="" style="--sc-max:1100px">
 <div class="sc-inner">
 <a class="sc-brand" href="index.html" aria-label="세상을비틀다 홈"><svg class="sc-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="8.2" ry="3.3" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-28 12 12)"/><circle cx="18.9" cy="7.6" r="1.5" fill="currentColor"/></svg><span class="sc-word">세상을비틀다</span></a>
@@ -75,7 +77,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 <ul class="sc-results" data-sc-results></ul>
 </div>
 </header>
-<div class="wrap">
+<main id="tw-main" class="wrap tw-page" tabindex="-1">
 <header>
   <h1>히트맵 · 시가총액 지도</h1>
   <div class="topnav"><a href="chart.html">우리 차트</a><a href="guide.html">보는 법</a></div>
@@ -95,7 +97,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 </div>
 
 <div id="tip" class="tip" hidden></div>
-<div id="map" role="img" aria-label="시가총액 히트맵"></div>
+<div id="map" role="group" aria-label="시가총액 히트맵"></div>
 
 <div id="detail" class="detail" hidden></div>
 
@@ -116,7 +118,7 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
 </div>
 <p class="extra" id="extra"></p>
 <p class="note" id="note">불러오는 중…</p>
-</div>
+</main>
 
 <script>
 (function () {
@@ -126,6 +128,45 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
   var FILES = { sector: 'heatmap_sector.json', theme: 'heatmap_theme.json', stock: 'heatmap_stock.json', flow: 'heatmap_sector.json' };
   var SRC_FILES = { own: 'heatmap_sector.json', naver: 'heatmap_sector.json' };
   var cache = {}, mode = 'sector', cur = null, sortKey = 't', src = 'own';
+  // Native links/buttons keep keyboard activation. Suppress only pointer-generated click after a touch swipe/pinch.
+  var mapTouches=new Map(), mapGesture=false;
+  map.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='touch') return;
+    if(!mapTouches.size) mapGesture=false;
+    mapTouches.set(e.pointerId,[e.clientX,e.clientY]);if(mapTouches.size>1) mapGesture=true;
+  },{passive:true});
+  map.addEventListener('pointermove',function(e){
+    var a=mapTouches.get(e.pointerId);
+    if(a&&Math.hypot(e.clientX-a[0],e.clientY-a[1])>8)mapGesture=true;
+  },{passive:true});
+  function endMapTouch(e){
+    if(e.type==='pointercancel'&&mapTouches.has(e.pointerId))mapGesture=true;
+    mapTouches.delete(e.pointerId);
+  }
+  window.addEventListener('pointerup',endMapTouch,{passive:true});
+  window.addEventListener('pointercancel',endMapTouch,{passive:true});
+  map.addEventListener('click',function(e){
+    if(mapGesture&&e.detail!==0&&(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  },true);
+  var catalog = new Set();
+  function typedHref(kind, id) {
+    if (!catalog.has(kind + ':' + id)) return null;
+    var hash = window.RadarEntityLinks?.detailHref(kind, id);
+    return hash ? 'market-detail.html' + hash : null;
+  }
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function (char) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];
+    });
+  }
+  function typedLabel(kind, id, label, extra) {
+    var href = typedHref(kind, id), copy = esc(label) + (extra || '');
+    return href ? '<a class="ui158-entity-link' + (extra ? ' chip' : '') + '" href="' + esc(href) + '">' + copy + '</a>'
+      : (extra ? '<span class="chip">' + copy + '</span>' : '<span data-no-entity-link>' + copy + '</span>');
+  }
+
   // 수급 히트맵 — 업종 순매수(외인+기관)를 크기로, 부호를 색으로 쓴다. 원시 시세는 쓰지 않는다.
   function flowFrom(list) {
     return list.map(function (day) {
@@ -212,15 +253,18 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     var sTiles = squarify(items, 0, 0, W, H);
     sTiles.forEach(function (t) {
       var d = t.item.d;
-      var el = document.createElement('div');
+      var href = mode === 'stock' ? typedHref('stock', d.code) : null;
+      var el = document.createElement(href ? 'a' : 'button');
+      if (href) el.href = href;
+      else el.type = 'button';
       el.className = 'tile sector';
       el.style.cssText = 'left:' + t.x + 'px;top:' + t.y + 'px;width:' + Math.max(0, t.w - 1) + 'px;height:' + Math.max(0, t.h - 1) + 'px;background:' + color(d.c);
-      var hd = document.createElement('div');
+      var hd = document.createElement('span');
       hd.className = 'hd';
       hd.style.color = ink(d.c);
       hd.textContent = d.n + ' ' + (d.c > 0 ? '+' : '') + d.c + '%';
       el.appendChild(hd);
-      el.addEventListener('click', function () { openDetail(d); });
+      if (!href) el.addEventListener('click', function () { openDetail(d); });
       map.appendChild(el);
 
       // 섹터 안 종목 타일 (시총 비례)
@@ -237,9 +281,13 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
             sItems.forEach(function (s) { s.area = s.area / st * iw * ih; });
             squarify(sItems, ix, iy, iw, ih).forEach(function (c) {
               var sd = c.item.d;
-              var se = document.createElement('div');
+              var stockHref = typedHref('stock', sd.code);
+              var se = document.createElement(stockHref ? 'a' : 'div');
               se.className = 'tile stock';
-              se.addEventListener('click', function (e) { e.stopPropagation(); openDetail(d); });
+              if (stockHref) {
+                se.href = stockHref;
+                se.setAttribute('aria-label', sd.n + ' 종목 상세');
+              }
               se.style.cssText = 'left:' + (t.x + c.x) + 'px;top:' + (t.y + c.y) + 'px;width:' +
                 Math.max(0, c.w - 1) + 'px;height:' + Math.max(0, c.h - 1) + 'px;background:' + color(sd.c);
               if (c.w > 30 && c.h > 11) {
@@ -324,20 +372,22 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     if (stocks.length) {
       h += '<div class="sub">종목<span>시총 상위 ' + stocks.length + '</span></div>' +
         '<table><thead><tr><th>종목</th><th>등락</th><th>시총</th></tr></thead><tbody>' +
-        stocks.map(function (s) { return '<tr><td>' + s.n + '</td><td class="' + cls(s.c) + '">' + pct(s.c) + '</td><td>' + fmt(s.v) + '</td></tr>'; }).join('') +
+        stocks.map(function (s) { return '<tr><td>' + typedLabel('stock', s.code, s.n) + '</td><td class="' + cls(s.c) + '">' + pct(s.c) + '</td><td>' + fmt(s.v) + '</td></tr>'; }).join('') +
         '</tbody></table>';
     }
     var etfs = d.etfs || [];
     if (etfs.length) {
       h += '<div class="sub">관련 ETF</div><div class="chips">' +
-        etfs.map(function (e) { return '<span class="chip">' + e.n + '<i>' + e.t + (e.m ? ' · ' + e.m : '') + '</i></span>'; }).join('') + '</div>';
+        etfs.map(function (e) {
+          return typedLabel('etf', e.m === 'KR' ? e.t : null, e.n, '<i>' + esc(e.t) + (e.m ? ' · ' + esc(e.m) : '') + '</i>');
+        }).join('') + '</div>';
     }
     var fl = d.fl || [];
     if (fl.length) {
       h += '<div class="sub">수급<span>외인·기관 순매수 상위 60위 안에 든 종목만</span></div>' +
         '<table><thead><tr><th>종목</th><th>외인</th><th>기관</th></tr></thead><tbody>' +
         fl.map(function (x) {
-          return '<tr><td>' + x.n + '</td><td class="' + cls(x.f) + '">' + (x.f == null ? '—' : (x.f > 0 ? '+' : '') + x.f + '억') +
+          return '<tr><td>' + typedLabel('stock', x.t, x.n) + '</td><td class="' + cls(x.f) + '">' + (x.f == null ? '—' : (x.f > 0 ? '+' : '') + x.f + '억') +
             '</td><td class="' + cls(x.i) + '">' + (x.i == null ? '—' : (x.i > 0 ? '+' : '') + x.i + '억') + '</td></tr>';
         }).join('') + '</tbody></table>';
     } else {
@@ -378,9 +428,9 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
       .catch(function () { note.textContent = '자료를 불러오지 못했습니다.'; });
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-mode]'), function (b) {
     b.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button[data-mode]'), function (x) {
         x.setAttribute('aria-pressed', String(x === b));
       });
       load(b.dataset.mode);
@@ -403,7 +453,18 @@ select,button{font:inherit;color:var(--text);background:var(--panel);border:1px 
     render();
   });
   window.addEventListener('resize', function () { render(); });
-  load('sector');
+  document.addEventListener('DOMContentLoaded', function () {
+    fetch('data/search.json').then(function (res) {
+      if (!res.ok) throw Error('entity catalog');
+      return res.json();
+    }).then(function (data) {
+      for (var row of data.search_index || []) {
+        if (!row.nd && ['KOSPI','KOSDAQ','ETF'].includes(row.m)) {
+          catalog.add((row.m === 'ETF' ? 'etf' : 'stock') + ':' + row.t);
+        }
+      }
+    }).catch(function () {}).finally(function () { load('sector'); });
+  }, {once:true});
 })();
 </script>
 </body>

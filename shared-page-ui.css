@@ -1,0 +1,67 @@
+/* Shared visual and accessibility contract, independent of page topic and data.
+ * Opt in with .tw-page. Never restyle protected navigation, charts, tables,
+ * time/units, disclosure metadata, submit/permission state, or color meaning. */
+:root {
+  --tw-page-gutter: clamp(14px, 2.4vw, 24px);
+  --tw-title-size: clamp(1.65rem, 3.2vw, 2.45rem);
+  --tw-control-radius: 10px;
+  --tw-card-radius: 14px;
+  --tw-touch-size: 44px;
+}
+
+.tw-skip {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tw-touch-size);
+  padding: 0 14px;
+  border-radius: var(--tw-control-radius);
+  background: #172538;
+  color: #fff;
+  font: 700 1rem/1.4 system-ui, sans-serif;
+  text-decoration: underline;
+}
+.tw-skip:not(:focus) { clip-path: inset(50%); }
+.tw-skip:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+.tw-page[tabindex="-1"]:focus { outline: none; }
+
+.tw-page { min-inline-size: 0; }
+.tw-page:is(.wrap,.shell) { padding-inline: var(--tw-page-gutter); }
+.tw-page > :where(h1,header > h1,article > h1,article > header > h1),
+.tw-page > .tw-title {
+  font-size: var(--tw-title-size);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tw-page :where(.panel,.news-card,.report-hero) { border-radius: var(--tw-card-radius); }
+
+.tw-page :where(a[href]:not(.entity-action,.tag),button,input,select,textarea,summary):focus-visible,
+body:has(.tw-page) :where(.modal-card,.em-card) :where(a[href],button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.tw-page :where(.actions > a[href],.actions > button,.tools > :is(button,input),button.more,.chart-destinations a[href]),
+body:has(.tw-page) :where(.modal-x,.modal-links > :is(a[href],button)) {
+  min-block-size: var(--tw-touch-size);
+  border-radius: var(--tw-control-radius);
+}
+.tw-page :where(.actions > a[href], .chart-destinations a[href]) {
+  display: inline-flex;
+  align-items: center;
+}
+.tw-page a[href]:not([aria-disabled="true"]):hover { text-underline-offset: .18em; }
+.tw-page .news-title:hover { text-decoration: underline; text-underline-offset: .18em; }
+
+@media (max-width: 720px) {
+  .tw-page :where(.topnav,.actions,.tools,.chart-destinations) { flex-wrap: wrap; }
+}
+@media (forced-colors: active) {
+  .tw-page :where(a[href],button,input,select,textarea,summary):focus-visible {
+    outline-color: Highlight;
+  }
+}

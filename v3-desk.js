@@ -712,7 +712,7 @@
     dirCard.append(gauge, el('p','td-meta',(ls.as_of ? ls.as_of + ' 기준' : '기준일 미확인') +
       ' · 시험판' + (Number.isFinite(lsEvents) ? ' · 이벤트 ' + n(lsEvents) + '건' : '')));
 
-    const idxCard = card('지수', '#view/home', '차트 →');
+    const idxCard = card('지수', '#detail/index/KOSPI', '코스피 상세 →');
     const idxNums = mood.querySelector('[data-l1="mood-nums"]');
     if (idxNums) {
       idxNums.classList.add('td-decision-nums');
@@ -726,7 +726,7 @@
       idxCard.append(idxNums);
     }
 
-    const riskCard = card('위험 지표', market, '수급·공매도 →');
+    const riskCard = card('위험 지표', '#view/explore/flow', '수급·공매도 →');
     const riskHead = risk.querySelector('[data-l1="risk-head"]');
     if (riskHead) { riskHead.classList.add('td-decision-lead'); riskCard.append(riskHead); }
     /* 종합이 '—'인 이유를 같이 적는다(값이 없는데 빈 칸만 두지 않는다) */
@@ -748,7 +748,7 @@
     /* #24: 투표는 스토리에서 빼서 이 띠에 따로 세운다(한 곳만). */
     const league = $('#league');
     if (league) {
-      const voteCard = card('오늘의 한 표', '#view/verify/league', '내 기록 →');
+      const voteCard = card('오늘의 한 표', '#view/my/watch', '내 기록 →');
       league.classList.add('td-vote-compact');
       /* 카드 제목과 같은 문구가 질문에 또 나오면 지운다 */
       const q = league.querySelector('.lg-q');
