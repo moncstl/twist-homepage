@@ -1,8 +1,4 @@
-/* 세상을비틀다 v3 Unified Frame v2 (2차 1번: CSS 변수 브리지 + 폰트·헤더·테마 통합)
- * 근본 원인: 후기 추가 CSS(home-etf-overlap, ui-personal-layout, market-context, ui-evidence 등)가
- * 미정의 변수(--pn, --pn2, --ink, --i2, --i3, --ln, --paper-card, --onsel)를 참조해
- * 다크 모드에서도 #fff / #eef3fb / #182944 fallback으로 터지던 문제를 단일 브리지로 해소한다.
- */
+/* 세상을비틀다 v3 Unified Frame v3 (2차 1·2번: CSS 변수 브리지 + 이중 메뉴 철거 + 폰트·헤더 통합) */
 :root {
   --v3-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
   --v3-bg-light: #F3F4F6;
@@ -33,7 +29,7 @@
   --onsel: var(--text, #FFFFFF);
 }
 
-/* 다크 모드 변수 브리지: 미정의 변수 fallback 흰색 카드·버튼 충돌 근본 제거 */
+/* 다크 모드 변수 브리지 */
 html[data-theme="dark"],
 :root[data-theme="dark"],
 body[data-theme="dark"] {
@@ -47,7 +43,6 @@ body[data-theme="dark"] {
   --onsel: var(--bg, #101319);
 }
 
-/* market-detail 다크 모드에서 ETF 중복 노출 카드 / 개인 레이아웃 버튼 보강 */
 html[data-theme="dark"] .etf-overlap,
 html[data-theme="dark"] .personal-jump button {
   background: var(--surface, #1b2029);
@@ -65,12 +60,22 @@ html, body {
   font-family: var(--v3-font) !important;
 }
 
+/* F03 / 2차 2번: 상단 .site-chrome 헤더가 있는 페이지에서 중복 좌측 .sc-sidebar 철거 */
+.sc-sidebar,
+#sc-site-side {
+  display: none !important;
+}
+body.sc-with-side {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+
 /* P04: market-summary.html 투명 배경 버그 방지 */
 body.shared-market-home {
   background-color: var(--v3-bg-light);
 }
 
-/* P03 / P04: desktop-dashboard & market-summary 114px 두 줄 깨진 헤더 -> 한 줄 고정 */
+/* P03 / P04: desktop-dashboard & market-summary 두 줄 깨진 헤더 -> 한 줄 고정 */
 body.shared-market-home header,
 body.shared-market-home [role="banner"],
 .v3-desk-header,

@@ -22,7 +22,8 @@
     const entries = new Map();
     function add(name, kind, code) {
       name = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
-      if (name.length < 3 || name.length > 100 || !plain.test(name) || generic.has(name)) return;
+      const safe2 = new Set(['SK', 'KT', 'GS', 'LG', 'CJ']);
+      if ((name.length < 3 && !safe2.has(name)) || name.length > 100 || !plain.test(name) || generic.has(name)) return;
       const key = name.toLocaleLowerCase('ko');
       const href = detailHref(kind, code);
       if (!href) return;
@@ -37,6 +38,17 @@
     }
     for (const [id, row] of Object.entries(sectors || {})) {
       if (/^[0-9]{1,6}$/.test(id)) add(row?.n, 'sector', id);
+    }
+    // Common market index aliases for consistent cross-page linking
+    const indexAliases = [
+      ['코스피', 'KOSPI'], ['KOSPI', 'KOSPI'],
+      ['코스닥', 'KOSDAQ'], ['KOSDAQ', 'KOSDAQ'],
+      ['나스닥', 'IXIC'], ['NASDAQ', 'IXIC'],
+      ['S&P 500', 'GSPC'], ['S&P500', 'GSPC'],
+      ['다우존스', 'DJI']
+    ];
+    for (const [label, code] of indexAliases) {
+      add(label, 'index', code);
     }
     const names = [...entries.values()].filter(Boolean).map(x => x.name).sort((a,b) => b.length - a.length);
     if (!names.length) return () => [];
