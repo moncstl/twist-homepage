@@ -104,6 +104,6 @@ body.shared-market-home [role="banner"] a {
 body[data-page="orbit"],
 html.orbit-page,
 html.orbit-page body {
-  background: var(--v3-bg-dark) !important;
-  color: #f3f1e7 !important;
+  background: #101319 !important;
+  color: #edf1f6 !important;
 }
