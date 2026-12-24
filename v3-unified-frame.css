@@ -1,0 +1,52 @@
+/* 세상을비틀다 v3 Unified Frame (F01 / F03 / F05 / F08 1차 안전 통합 레이어)
+ * 데이터·수치는 건드리지 않고, 전 페이지 공통 폰트·배경·헤더 1줄 정렬·투명 배경·딥그린 팔레트만 정규화한다.
+ */
+:root {
+  --v3-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --v3-bg-light: #F3F4F6;
+  --v3-surface-light: #FFFFFF;
+  --v3-text-light: #17202B;
+  --v3-bg-dark: #2A2D32;
+  --v3-surface-dark: #33373D;
+  --v3-text-dark: #E9EDF2;
+  --v3-up-kr: #E11D48;
+  --v3-down-kr: #2563EB;
+}
+
+/* F05: 전 페이지 Pretendard Variable 단일화 */
+html, body {
+  font-family: var(--v3-font) !important;
+}
+
+/* P04: market-summary.html 투명 배경 버그 방지 */
+body.shared-market-home {
+  background-color: var(--v3-bg-light);
+}
+
+/* P03 / P04: desktop-dashboard & market-summary 114px 두 줄 깨진 헤더 -> 한 줄 고정 */
+body.shared-market-home header,
+body.shared-market-home [role="banner"],
+.v3-desk-header,
+.top-header {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 56px;
+  gap: 8px;
+  overflow-x: auto;
+}
+body.shared-market-home header button,
+body.shared-market-home header a,
+body.shared-market-home [role="banner"] button,
+body.shared-market-home [role="banner"] a {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* P08: orbit.html 독자 딥그린(#101413) 팔레트를 v3 중립 다크(#2A2D32)로 정규화 */
+body[data-page="orbit"],
+html.orbit-page,
+html.orbit-page body {
+  background: var(--v3-bg-dark) !important;
+  color: var(--v3-text-dark) !important;
+}
