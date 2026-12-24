@@ -1,4 +1,4 @@
-/* 세상을비틀다 v3 Unified Frame v3 (2차 1·2번: CSS 변수 브리지 + 이중 메뉴 철거 + 폰트·헤더 통합) */
+/* 세상을비틀다 v3 Unified Frame v4 (핫픽스: orbit 글자색 보호 + .sc-site-side 이중 메뉴 정확 철거) */
 :root {
   --v3-font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
   --v3-bg-light: #F3F4F6;
@@ -17,8 +17,11 @@
 
   --v3-up-kr: #E11D48;
   --v3-down-kr: #2563EB;
+}
 
-  /* 라이트 기본 변수 브리지 */
+/* 라이트 변수 브리지: data-theme="light" 명시 페이지에만 적용 (orbit.html 등 자체 다크 페이지 보호) */
+html[data-theme="light"],
+body[data-theme="light"] {
   --pn: var(--surface, var(--v3-surface-light));
   --pn2: var(--surface-2, var(--v3-surface2-light));
   --paper-card: var(--surface, var(--v3-surface-light));
@@ -29,9 +32,8 @@
   --onsel: var(--text, #FFFFFF);
 }
 
-/* 다크 모드 변수 브리지 */
+/* 다크 모드 변수 브리지: market-detail 등 다크 전환 시 흰색 카드·버튼 충돌 근본 제거 */
 html[data-theme="dark"],
-:root[data-theme="dark"],
 body[data-theme="dark"] {
   --pn: var(--surface, var(--v3-surface-dark));
   --pn2: var(--surface-2, var(--v3-surface2-dark));
@@ -60,12 +62,15 @@ html, body {
   font-family: var(--v3-font) !important;
 }
 
-/* F03 / 2차 2번: 상단 .site-chrome 헤더가 있는 페이지에서 중복 좌측 .sc-sidebar 철거 */
+/* F03 / 2차 2번: 상단 .site-chrome 헤더가 있는 페이지의 중복 좌측 사이드바(.sc-site-side) 정확 철거 */
+.sc-site-side,
+details.sc-site-side,
 .sc-sidebar,
 #sc-site-side {
   display: none !important;
 }
-body.sc-with-side {
+body.sc-with-side,
+html body.sc-with-side {
   padding-left: 0 !important;
   margin-left: 0 !important;
 }
@@ -95,10 +100,10 @@ body.shared-market-home [role="banner"] a {
   flex-shrink: 0;
 }
 
-/* P08: orbit.html 독자 딥그린(#101413) 팔레트를 v3 중립 다크(#2A2D32)로 정규화 */
+/* P08: orbit.html 독자 딥그린(#101413) -> v3 중립 다크(#2A2D32), 글자색은 밝은 색 유지 */
 body[data-page="orbit"],
 html.orbit-page,
 html.orbit-page body {
   background: var(--v3-bg-dark) !important;
-  color: var(--v3-text-dark) !important;
+  color: #f3f1e7 !important;
 }
