@@ -1,0 +1,33 @@
+# 세상을비틀다 (Twist Homepage)
+
+> AI 에이전트 및 브라우저 자동화 도구를 위한 공개 안내 파일입니다.
+> 이 파일과 공개 페이지는 이미 화면에 노출되는 공개 결과 데이터만 제공하며, 내부 계산식·가중치·수집 스케줄·원천 API 키·개인정보는 포함하지 않습니다.
+
+## 주요 공개 페이지
+- [시장 상세 대시보드](https://moncstl.github.io/twist-homepage/market-detail.html#view/home)
+- [데스크톱 대시보드](https://moncstl.github.io/twist-homepage/desktop-dashboard.html)
+- [시장 요약](https://moncstl.github.io/twist-homepage/market-summary.html)
+- [차트](https://moncstl.github.io/twist-homepage/chart.html)
+- [히트맵](https://moncstl.github.io/twist-homepage/heatmap.html)
+- [관계도](https://moncstl.github.io/twist-homepage/relations.html)
+- [내 궤도](https://moncstl.github.io/twist-homepage/orbit.html)
+- [ETF 공시](https://moncstl.github.io/twist-homepage/etf-filings.html)
+- [뉴스](https://moncstl.github.io/twist-homepage/news.html)
+- [리포트 아카이브](https://moncstl.github.io/twist-homepage/reports/index.html)
+- [용어집](https://moncstl.github.io/twist-homepage/glossary/index.html)
+- [가이드](https://moncstl.github.io/twist-homepage/guide.html)
+
+## AI 친화 엔티티 속성 규격 (HTML data-*)
+본문의 종목·ETF·지수·섹터·테마 링크(`a.ui158-entity-link`)는 화면 변경 없이 아래 표준 속성을 제공합니다.
+- `data-entity-type`: `stock` | `etf` | `index` | `sector` | `theme`
+- `data-entity-key`: 표준 식별자 (예: `005930`, `KOSPI`, `IXIC`, `GSPC`)
+- `data-entity-name`: 화면에 표시되는 엔티티 이름 (예: `삼성전자`, `코스피`)
+- `href`: `market-detail.html#detail/{type}/{key}`
+
+## 공개 데이터 파일 (이미 화면에서 렌더링되는 공개 결과만)
+- `data/search.json`: 공개 종목·ETF 검색 인덱스
+- `data/master.json`: 공개 섹터·기본 메타 인덱스
+
+## 원칙
+- 모든 수치는 해당 페이지에 표시된 기준 시점과 함께 해석해야 합니다.
+- 비공개 운영 정보, 내부 산식, 계정·개인 데이터는 공개 대상이 아닙니다.
