@@ -91,6 +91,12 @@
         const a = doc.createElement('a');
         a.href = new URL('market-detail.html#detail/' + hit.route, base).href;
         a.className = 'ui158-entity-link';
+        const parts = hit.route.split('/');
+        if (parts.length >= 2) {
+          a.dataset.entityType = parts[0];
+          a.dataset.entityKey = decodeURIComponent(parts.slice(1).join('/'));
+          a.dataset.entityName = hit.label;
+        }
         a.textContent = hit.label;
         fragment.append(a);
         start = hit.start + hit.label.length;
